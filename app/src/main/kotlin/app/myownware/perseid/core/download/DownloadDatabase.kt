@@ -168,6 +168,9 @@ internal abstract class DownloadDao {
 internal interface StorageDao {
     @Query("SELECT * FROM downloads WHERE state IN ('Failed', 'Cancelled')")
     suspend fun unfinished(): List<DownloadJob>
+
+    @Query("SELECT id FROM downloads")
+    suspend fun jobIds(): List<String>
 }
 
 @Dao

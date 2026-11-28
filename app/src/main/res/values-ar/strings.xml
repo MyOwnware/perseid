@@ -113,6 +113,14 @@
   <string name="settings_quality_best">أفضل جودة متاحة</string>
   <string name="settings_quality_default">أفضل جودة حتى %1$s</string>
   <string name="settings_storage">التخزين</string>
+  <string name="settings_storage_total">يستخدم Perseid مساحة %1$s على هذا الهاتف</string>
+  <string name="settings_storage_app">التطبيق المثبّت: %1$s</string>
+  <string name="settings_storage_engine">محرك التنزيل: %1$s</string>
+  <string name="settings_storage_previous_engine">المحرك السابق: %1$s</string>
+  <string name="settings_storage_partials">التنزيلات الجزئية: %1$s</string>
+  <string name="settings_storage_cache">الملفات المؤقتة: %1$s</string>
+  <string name="settings_storage_database">قاعدة البيانات: %1$s</string>
+  <string name="settings_storage_other">بيانات التطبيق الأخرى: %1$s</string>
   <string name="settings_storage_path">مكان الحفظ: %1$s</string>
   <string name="settings_storage_unfinished">التنزيلات غير المكتملة: %1$s</string>
   <string name="settings_storage_unknown">جارٍ التحقق…</string>

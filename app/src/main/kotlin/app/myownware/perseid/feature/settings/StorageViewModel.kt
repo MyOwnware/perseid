@@ -2,6 +2,7 @@ package app.myownware.perseid.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.myownware.perseid.core.download.StorageUsage
 import app.myownware.perseid.core.download.UnfinishedStorage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,7 +11,7 @@ import java.io.IOException
 import java.io.UncheckedIOException
 
 internal data class StorageState(
-    val bytes: Long? = null,
+    val usage: StorageUsage? = null,
     val clearing: Boolean = false,
     val failed: Boolean = false,
 )
@@ -32,7 +33,7 @@ internal class StorageViewModel(
             values.value =
                 try {
                     if (clear) storage.clear()
-                    StorageState(bytes = storage.size())
+                    StorageState(usage = storage.usage())
                 } catch (_: IOException) {
                     values.value.copy(clearing = false, failed = true)
                 } catch (_: UncheckedIOException) {

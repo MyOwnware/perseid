@@ -1,25 +1,34 @@
 package app.myownware.perseid.core.download
 
+import android.content.Context
 import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Paths
 
 internal class UnfinishedStorage(
+    private val context: Context,
     private val database: DownloadDatabase,
     private val scheduling: Mutex,
 ) {
-    suspend fun size(): Long =
+    suspend fun usage(): StorageUsage =
         withContext(Dispatchers.IO) {
             scheduling.withLock {
-                database.withTransaction { unfinishedBytes(database.storage().unfinished()) }
+                val eligible = database.withTransaction { unfinishedBytes(database.storage().unfinished()) }
+                measureStorage(context, eligible)
             }
         }
+
+    suspend fun removeOrphans() {
+        val staging = File(context.noBackupFilesDir, "transfers")
+        removeOrphanedPartials(staging, database.storage().jobIds().toSet())
+    }
 
     suspend fun clear() =
         withContext(NonCancellable + Dispatchers.IO) {
@@ -42,10 +51,26 @@ internal fun clearUnfinished(jobs: List<DownloadJob>) {
     for (job in jobs.filter(DownloadJob::canClearPartial)) {
         val folder = Paths.get(job.stagingPath)
         if (!Files.exists(folder, LinkOption.NOFOLLOW_LINKS)) continue
-        Files.walk(folder).use { paths ->
-            paths.sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists)
-        }
+        deleteStaging(folder.toFile())
     }
 }
 
 private fun DownloadJob.canClearPartial(): Boolean = state == JobState.Failed || state == JobState.Cancelled
+
+internal fun removeOrphanedPartials(
+    staging: File,
+    jobIds: Set<String>,
+) {
+    if (!Files.isDirectory(staging.toPath(), LinkOption.NOFOLLOW_LINKS)) return
+    staging
+        .listFiles()
+        .orEmpty()
+        .filter { it.name !in jobIds }
+        .forEach(::deleteStaging)
+}
+
+private fun deleteStaging(folder: File) {
+    Files.walk(folder.toPath()).use { paths ->
+        paths.sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists)
+    }
+}

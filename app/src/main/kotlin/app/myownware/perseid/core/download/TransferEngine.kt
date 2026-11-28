@@ -176,6 +176,7 @@ internal fun formatSelector(format: String): String {
 private val TransferFlags =
     listOf(
         "--ignore-config",
+        "--no-cache-dir",
         "--no-plugin-dirs",
         "--no-remote-components",
         "--no-update",

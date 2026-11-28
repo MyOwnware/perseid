@@ -9,7 +9,6 @@ import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
-import java.io.File
 import java.net.URI
 import java.util.UUID
 
@@ -86,7 +85,7 @@ internal class YtDlpPreviewEngine(
             YoutubeDLRequest(url).apply {
                 addOption("--ignore-config")
                 if (client != null) addOption("--extractor-args", "youtube:player_client=$client")
-                addOption("--cache-dir", File(context.noBackupFilesDir, "yt-dlp-cache").absolutePath)
+                addOption("--no-cache-dir")
                 addOption("--no-plugin-dirs")
                 addOption("--no-remote-components")
                 addOption("--no-update")
