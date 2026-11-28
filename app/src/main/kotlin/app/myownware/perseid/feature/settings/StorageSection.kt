@@ -1,6 +1,5 @@
 package app.myownware.perseid.feature.settings
 
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +21,7 @@ import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.design.SecondaryButton
 import app.myownware.perseid.core.download.DOWNLOAD_PATH
+import app.myownware.perseid.core.locale.formatFileSize
 
 @Composable
 internal fun StorageSection(storage: StorageViewModel) {
@@ -37,7 +37,7 @@ internal fun StorageSection(storage: StorageViewModel) {
             verticalArrangement = Arrangement.spacedBy(DesignSize.Small),
         ) {
             Text(stringResource(R.string.settings_storage_path, DOWNLOAD_PATH.trimEnd('/')))
-            val size = state.bytes?.let { Formatter.formatFileSize(LocalContext.current, it) }
+            val size = state.bytes?.let { formatFileSize(LocalContext.current, it) }
             val displaySize = size ?: stringResource(R.string.settings_storage_unknown)
             Text(stringResource(R.string.settings_storage_unfinished, displaySize))
             SecondaryButton(

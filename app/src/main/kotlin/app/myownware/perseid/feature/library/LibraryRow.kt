@@ -48,12 +48,13 @@ import app.myownware.perseid.core.download.DownloadJob
 import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.locale.formatFileSize
 import app.myownware.perseid.core.locale.ltrToken
-import app.myownware.perseid.core.locale.westernDigits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 
 @Composable
 internal fun LibraryRow(
@@ -165,13 +166,23 @@ private fun LibraryMetadata(item: DownloadJob) {
     val locale = LocalConfiguration.current.locales[0]
     val type = stringResource(if (item.type == MediaType.Video) R.string.media_video else R.string.media_audio)
     val size = item.sizeBytes?.let { ltrToken(formatFileSize(context, it), locale) }
-    val date =
-        item.finishedAt?.let {
-            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale.westernDigits()).format(Date(it))
-        }
+    val date = item.finishedAt?.let { savedTimestamp(it, locale) }
     val separator = stringResource(R.string.preview_metadata_separator)
     val style = MaterialTheme.typography.bodySmall
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     Text(listOfNotNull(type, size).joinToString(separator), style = style, color = color)
-    if (date != null) Text(ltrToken(date, locale), style = style, color = color)
+    if (date != null) Text(date, style = style, color = color)
+}
+
+private fun savedTimestamp(
+    finishedAt: Long,
+    locale: Locale,
+): String {
+    val dateAndTime =
+        if (locale.language == "ar") {
+            SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.ROOT)
+        } else {
+            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale)
+        }
+    return ltrToken(dateAndTime.format(Date(finishedAt)), locale)
 }
