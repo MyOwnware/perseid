@@ -73,8 +73,8 @@
   <string name="download_notifications_skip">Télécharger sans notification</string>
   <string name="download_interrupted">Téléchargement interrompu</string>
   <plurals name="download_queued_count">
-    <item quantity="one">+%1$d en attente</item>
-    <item quantity="other">+%1$d en attente</item>
+    <item quantity="one">+%1$s en attente</item>
+    <item quantity="other">+%1$s en attente</item>
   </plurals>
   <string name="download_retrying">Nouvelle tentative prévue</string>
   <string name="download_resume_blocked">Reprise impossible. Le fichier partiel n’a pas pu être vérifié.</string>

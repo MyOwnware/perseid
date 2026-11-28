@@ -50,7 +50,7 @@ internal class DownloadNotifications(
     ): ForegroundInfo {
         val local = localizedContext(context)
         val text = progress?.let { progressText(local, it) } ?: local.getString(R.string.download_running)
-        val queueLabel = local.resources.getQuantityString(R.plurals.download_queued_count, queued, queued)
+        val queueLabel = local.resources.getQuantityString(R.plurals.download_queued_count, queued, queued.toString())
         val notification =
             builder(local, job.title)
                 .setContentText(text)

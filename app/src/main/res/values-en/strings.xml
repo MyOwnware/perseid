@@ -72,8 +72,8 @@
   <string name="download_notifications_skip">Download without notifications</string>
   <string name="download_interrupted">Download interrupted</string>
   <plurals name="download_queued_count">
-    <item quantity="one">+%1$d queued</item>
-    <item quantity="other">+%1$d queued</item>
+    <item quantity="one">+%1$s queued</item>
+    <item quantity="other">+%1$s queued</item>
   </plurals>
   <string name="download_retrying">Retry scheduled</string>
   <string name="download_resume_blocked">Can’t resume safely. The partial file couldn’t be verified.</string>
