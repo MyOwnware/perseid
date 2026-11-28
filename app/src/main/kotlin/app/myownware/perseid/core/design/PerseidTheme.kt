@@ -11,7 +11,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -94,14 +93,22 @@ private fun type(
     line: TextUnit,
     weight: FontWeight = FontWeight.Normal,
 ) = TextStyle(
-    fontFamily = FontFamily.SansSerif,
+    fontFamily = perseidFont(weight),
     fontSize = size,
     lineHeight = line,
     fontWeight = weight,
 )
 
-private val AppTypography =
+private val AppTypography by lazy {
     Typography(
+        displayLarge = type(57.sp, 64.sp),
+        displayMedium = type(45.sp, 52.sp),
+        displaySmall = type(36.sp, 44.sp),
+        headlineLarge = type(32.sp, 40.sp),
+        headlineSmall = type(24.sp, 32.sp),
+        titleLarge = type(22.sp, 28.sp),
+        titleSmall = type(14.sp, 20.sp, FontWeight.Medium),
+        labelSmall = type(11.sp, 16.sp, FontWeight.Medium),
         headlineMedium = type(28.sp, 36.sp, FontWeight.SemiBold),
         titleMedium = type(16.sp, 24.sp, FontWeight.SemiBold),
         bodyLarge = type(14.sp, 20.sp),
@@ -110,6 +117,7 @@ private val AppTypography =
         labelMedium = type(12.sp, 16.sp),
         bodySmall = type(12.sp, 16.sp),
     )
+}
 
 private val ControlShape = RoundedCornerShape(8.dp)
 private val AppShapes = Shapes(extraSmall = ControlShape, small = ControlShape, medium = ControlShape)
