@@ -1,7 +1,12 @@
 package app.myownware.perseid.feature.library
 
+import android.content.ContentResolver
 import android.graphics.BitmapFactory
-import android.text.format.Formatter
+import android.util.Size
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,14 +19,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,14 +37,21 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import app.myownware.perseid.R
+import app.myownware.perseid.core.design.DesignMotion
 import app.myownware.perseid.core.design.DesignSize
+import app.myownware.perseid.core.design.downloadTitle
 import app.myownware.perseid.core.download.DownloadJob
 import app.myownware.perseid.core.engine.MediaType
-import app.myownware.perseid.core.locale.formatDuration
+import app.myownware.perseid.core.locale.formatFileSize
+import app.myownware.perseid.core.locale.ltrToken
+import app.myownware.perseid.core.locale.westernDigits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.text.DateFormat
 import java.util.Date
 
@@ -49,65 +61,117 @@ internal fun LibraryRow(
     onOpen: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
+    showSavedCheck: Boolean = false,
 ) {
-    Column {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = DesignSize.Tiny),
+        horizontalArrangement = Arrangement.spacedBy(DesignSize.Small),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Row(
             Modifier
-                .fillMaxWidth()
+                .weight(1f)
                 .heightIn(min = DesignSize.TouchTarget)
-                .clickable(onClickLabel = stringResource(R.string.download_open), onClick = onOpen)
-                .padding(top = DesignSize.Small),
+                .clickable(onClickLabel = stringResource(R.string.download_open), onClick = onOpen),
             horizontalArrangement = Arrangement.spacedBy(DesignSize.Small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LibraryThumbnail(item.thumbnailPath)
+            LibraryThumbnail(item, showSavedCheck)
             Column {
-                Text(item.title, style = MaterialTheme.typography.titleMedium)
-                item.author?.takeIf(String::isNotBlank)?.let { Text(it) }
+                Text(
+                    downloadTitle(item),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 LibraryMetadata(item)
             }
         }
-        val actions = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onShare, colors = actions) { Text(stringResource(R.string.download_share)) }
-            TextButton(onClick = onDelete, colors = actions) { Text(stringResource(R.string.library_delete)) }
+        IconButton(onClick = onShare, modifier = Modifier.size(DesignSize.TouchTarget)) {
+            Icon(painterResource(R.drawable.ic_share), stringResource(R.string.download_share))
+        }
+        IconButton(onClick = onDelete, modifier = Modifier.size(DesignSize.TouchTarget)) {
+            Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.library_delete))
         }
     }
 }
 
 @Composable
-private fun LibraryThumbnail(path: String?) {
-    val thumbnail by produceState<ImageBitmap?>(null, path) {
-        value = withContext(Dispatchers.IO) { path?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() } }
+private fun LibraryThumbnail(
+    item: DownloadJob,
+    showSavedCheck: Boolean,
+) {
+    val resolver = LocalContext.current.contentResolver
+    val thumbnail by produceState<ImageBitmap?>(null, item.thumbnailPath, item.contentUri) {
+        value =
+            withContext(Dispatchers.IO) {
+                val preview = item.thumbnailPath?.let(BitmapFactory::decodeFile)
+                preview?.asImageBitmap() ?: item.contentUri?.let { savedThumbnail(resolver, it) }
+            }
     }
     Box(
         Modifier
-            .size(width = 80.dp, height = 56.dp)
+            .size(width = 64.dp, height = 36.dp)
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,
     ) {
         val image = thumbnail
         if (image == null) {
-            Icon(painterResource(R.drawable.ic_movie), contentDescription = null)
+            val icon = if (item.type == MediaType.Video) R.drawable.ic_movie else R.drawable.ic_headphones
+            Icon(painterResource(icon), contentDescription = null)
         } else {
             Image(image, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
+        if (showSavedCheck) {
+            val visible = remember { MutableTransitionState(false).apply { targetState = true } }
+            AnimatedVisibility(
+                visible,
+                Modifier.align(Alignment.BottomStart),
+                enter = fadeIn(tween(DesignMotion.STATE_MILLIS)),
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_check),
+                    stringResource(R.string.download_saved),
+                    Modifier
+                        .background(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
+                        .padding(DesignSize.Tiny)
+                        .size(12.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+        }
     }
 }
+
+private fun savedThumbnail(
+    resolver: ContentResolver,
+    uri: String,
+): ImageBitmap? =
+    try {
+        resolver.loadThumbnail(uri.toUri(), Size(THUMBNAIL_WIDTH_PX, THUMBNAIL_HEIGHT_PX), null).asImageBitmap()
+    } catch (_: IOException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    }
+
+private const val THUMBNAIL_WIDTH_PX = 192
+private const val THUMBNAIL_HEIGHT_PX = 108
 
 @Composable
 private fun LibraryMetadata(item: DownloadJob) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val type = stringResource(if (item.type == MediaType.Video) R.string.media_video else R.string.media_audio)
-    val duration = item.durationSeconds?.let { formatDuration(locale, it) }
-    val size = item.sizeBytes?.let { Formatter.formatShortFileSize(context, it) }
-    val date = item.finishedAt?.let { DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(it)) }
+    val size = item.sizeBytes?.let { ltrToken(formatFileSize(context, it), locale) }
+    val date =
+        item.finishedAt?.let {
+            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale.westernDigits()).format(Date(it))
+        }
     val separator = stringResource(R.string.preview_metadata_separator)
-    Text(
-        listOfNotNull(type, duration, size, date).joinToString(separator),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    val style = MaterialTheme.typography.bodySmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Text(listOfNotNull(type, size).joinToString(separator), style = style, color = color)
+    if (date != null) Text(ltrToken(date, locale), style = style, color = color)
 }

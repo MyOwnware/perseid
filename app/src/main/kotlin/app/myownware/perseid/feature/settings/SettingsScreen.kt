@@ -158,6 +158,7 @@ private fun SettingsRows(
         SettingsGroup(R.string.settings_downloads, defaults, onOpen)
         StorageSection(storage)
         SettingsGroup(R.string.settings_app, app, onOpen)
+        SettingsCredit()
     }
 }
 

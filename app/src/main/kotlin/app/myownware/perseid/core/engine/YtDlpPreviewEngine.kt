@@ -2,6 +2,8 @@ package app.myownware.perseid.core.engine
 
 import android.content.Context
 import android.util.Log
+import app.myownware.perseid.R
+import app.myownware.perseid.core.locale.localizedContext
 import com.fasterxml.jackson.databind.JsonNode
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
@@ -29,9 +31,10 @@ internal class YtDlpPreviewEngine(
             } else {
                 readMetadataFor(url)
             }
+        val author = metadata.metadataText("uploader") ?: metadata.metadataText("channel")
         return MediaPreview(
-            title = metadata.metadataText("title") ?: throw PreviewFailure(PreviewError.Unknown),
-            author = metadata.metadataText("uploader") ?: metadata.metadataText("channel"),
+            title = previewTitle(metadata, url, author),
+            author = author,
             durationSeconds = metadata.path("duration").asLong(-1).takeIf { it >= 0 },
             thumbnailUrl = metadata.metadataText("thumbnail"),
             options =
@@ -41,6 +44,33 @@ internal class YtDlpPreviewEngine(
                     metadata.mediaOptions()
                 },
         )
+    }
+
+    private fun previewTitle(
+        metadata: JsonNode,
+        url: String,
+        author: String?,
+    ): String {
+        val id = metadata.metadataText("id")
+        val title = metadata.metadataText("title")?.trim()
+        val description =
+            metadata
+                .metadataText("description")
+                ?.lineSequence()
+                ?.firstOrNull()
+                ?.trim()
+        val usable =
+            sequenceOf(title, description).filterNotNull().firstOrNull { it.isNotBlank() && !it.isEngineFallback(id) }
+        if (usable != null) return usable
+        val site =
+            metadata.metadataText("extractor_key")?.takeUnless { it == "Generic" }
+                ?: URI.create(url).host.removePrefix("www.")
+        val resources = localizedContext(context).resources
+        return if (author == null || author == id) {
+            resources.getString(R.string.preview_title_site, site)
+        } else {
+            resources.getString(R.string.preview_title_by, site, author)
+        }
     }
 
     private suspend fun readMetadataFor(
@@ -81,4 +111,9 @@ internal class YtDlpPreviewEngine(
     private companion object {
         const val SOCKET_TIMEOUT_SECONDS = 12
     }
+}
+
+private fun String.isEngineFallback(id: String?): Boolean {
+    if (id == null) return false
+    return this == id || endsWith(" video #$id", ignoreCase = true)
 }

@@ -34,6 +34,7 @@ import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.design.EmptyState
 import app.myownware.perseid.core.design.SecondaryButton
+import app.myownware.perseid.core.design.downloadTitle
 import app.myownware.perseid.core.download.DownloadJob
 import app.myownware.perseid.core.download.launchSavedMedia
 import kotlinx.coroutines.launch
@@ -69,23 +70,6 @@ private fun LibraryResults(
     snackbars: SnackbarHostState,
 ) {
     var search by rememberSaveable { mutableStateOf("") }
-    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    val deleteFailure = stringResource(R.string.library_delete_failed)
-    val openFailure = stringResource(R.string.download_open_failed)
-    val selected = downloads.firstOrNull { it.id == selectedId }
-
-    fun launchItem(
-        item: DownloadJob,
-        share: Boolean,
-    ) {
-        val media = item.libraryMedia()
-        if (media == null || !launchSavedMedia(context, media, share)) {
-            scope.launch { snackbars.showSnackbar(openFailure) }
-        }
-    }
-
     LibrarySearch(search, { search = it }, filter, viewModel::filter)
     val visible = downloads.matching(filter, search)
     LazyColumn {
@@ -98,20 +82,36 @@ private fun LibraryResults(
             }
         }
         items(visible, key = DownloadJob::id) { item ->
-            LibraryRow(
-                item,
-                onOpen = { launchItem(item, share = false) },
-                onShare = { launchItem(item, share = true) },
-                onDelete = { selectedId = item.id },
-            )
+            LibraryItem(item, viewModel, snackbars)
             HorizontalDivider()
         }
     }
-    if (selected != null) {
-        ConfirmLibraryDelete(selected.title, onCancel = { selectedId = null }) {
-            selectedId = null
+}
+
+@Composable
+internal fun LibraryItem(
+    item: DownloadJob,
+    viewModel: LibraryViewModel,
+    snackbars: SnackbarHostState,
+    showSavedCheck: Boolean = false,
+) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val deleteFailure = stringResource(R.string.library_delete_failed)
+    val openFailure = stringResource(R.string.download_open_failed)
+    val launch: (Boolean) -> Unit = { share ->
+        val media = item.libraryMedia()
+        if (media == null || !launchSavedMedia(context, media, share)) {
+            scope.launch { snackbars.showSnackbar(openFailure) }
+        }
+    }
+    LibraryRow(item, { launch(false) }, { launch(true) }, { confirm = true }, showSavedCheck)
+    if (confirm) {
+        ConfirmLibraryDelete(downloadTitle(item), onCancel = { confirm = false }) {
+            confirm = false
             scope.launch {
-                if (!viewModel.delete(selected)) snackbars.showSnackbar(deleteFailure)
+                if (!viewModel.delete(item)) snackbars.showSnackbar(deleteFailure)
             }
         }
     }

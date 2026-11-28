@@ -26,7 +26,6 @@
   <string name="media_video">Vidéo</string>
   <string name="media_audio">Audio</string>
   <string name="media_resolution">%1$sp</string>
-  <string name="download_paused">En pause</string>
   <string name="download_waiting">En attente de connexion</string>
   <string name="download_android_paused">Android a mis ce téléchargement en pause. Ouvrez Perseid pour le reprendre.</string>
   <string name="download_queued">En file d’attente</string>
@@ -78,7 +77,7 @@
     <item quantity="other">+%1$d en attente</item>
   </plurals>
   <string name="download_retrying">Nouvelle tentative prévue</string>
-  <string name="download_resume_blocked">Ce téléchargement ne peut pas reprendre.</string>
+  <string name="download_resume_blocked">Reprise impossible. Le fichier partiel n’a pas pu être vérifié.</string>
   <string name="download_start_again">Recommencer</string>
   <string name="download_cancel_restart">Annuler</string>
   <string name="download_merging">Assemblage de la vidéo et de l’audio</string>
@@ -130,4 +129,18 @@
   <string name="settings_license_native">Moteur de téléchargement et composants natifs</string>
   <string name="settings_license_ytdlp">yt-dlp et ses composants intégrés</string>
   <string name="settings_license_bouncycastle">Bouncy Castle</string>
+  <string name="download_empty_hint">Collez un lien YouTube, TikTok, Facebook ou X…</string>
+  <string name="download_in_progress">En cours</string>
+  <string name="download_needs_attention">À vérifier</string>
+  <string name="download_recent">Enregistrés récemment</string>
+  <string name="download_see_all">Tout voir ›</string>
+  <string name="download_remove">Retirer</string>
+  <string name="download_android_attention">Android a interrompu le téléchargement.</string>
+  <string name="download_paused">En pause à votre demande</string>
+  <string name="download_pausing">Mise en pause…</string>
+  <string name="settings_credit">Réalisé avec ❤️ par MyOwnware</string>
+  <string name="preview_title_by">%1$s : vidéo de %2$s</string>
+  <string name="preview_title_site">Vidéo %1$s</string>
+  <string name="download_section_label">%1$s · %2$s</string>
+  <string name="download_quality">Qualité</string>
 </resources>

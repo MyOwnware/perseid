@@ -49,6 +49,7 @@ internal fun AboutDialog(
             SecondaryButton(stringResource(R.string.settings_about_issue), onClick = {
                 browser.openUri("$REPOSITORY/issues")
             })
+            SettingsCredit()
         }
     }
 }
@@ -60,3 +61,11 @@ internal fun settingVersion(version: String): String =
     BidiFormatter
         .getInstance(LocalConfiguration.current.locales[0])
         .unicodeWrap(version, TextDirectionHeuristicsCompat.LTR)
+
+@Composable
+internal fun SettingsCredit() {
+    Text(
+        stringResource(R.string.settings_credit),
+        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+    )
+}
