@@ -25,8 +25,7 @@
   <string name="settings_close">إغلاق</string>
   <string name="media_video">فيديو</string>
   <string name="media_audio">صوت</string>
-  <string name="media_resolution">%1$s بكسل</string>
-  <string name="download_paused">متوقف مؤقتًا</string>
+  <string name="media_resolution">%1$sp</string>
   <string name="download_waiting">بانتظار الاتصال</string>
   <string name="download_android_paused">أوقف أندرويد هذا التنزيل مؤقتًا. افتح Perseid للمتابعة.</string>
   <string name="download_queued">في قائمة الانتظار</string>
@@ -81,7 +80,7 @@
     <item quantity="other">+%1$d في قائمة الانتظار</item>
   </plurals>
   <string name="download_retrying">ستتم إعادة المحاولة</string>
-  <string name="download_resume_blocked">لا يمكن متابعة هذا التنزيل.</string>
+  <string name="download_resume_blocked">تعذّرت المتابعة بأمان. لم يمكن التحقق من الملف الجزئي.</string>
   <string name="download_start_again">البدء من جديد</string>
   <string name="download_cancel_restart">إلغاء</string>
   <string name="download_merging">جارٍ دمج الفيديو والصوت</string>
@@ -133,4 +132,18 @@
   <string name="settings_license_native">محرك التنزيل والمكوّنات الأصلية</string>
   <string name="settings_license_ytdlp">yt-dlp والمكوّنات المضمّنة معه</string>
   <string name="settings_license_bouncycastle">Bouncy Castle</string>
+  <string name="download_empty_hint">ألصق رابطًا من يوتيوب أو تيك توك أو فيسبوك أو إكس…</string>
+  <string name="download_in_progress">قيد التنزيل</string>
+  <string name="download_needs_attention">تحتاج إلى مراجعة</string>
+  <string name="download_recent">حُفظت مؤخرًا</string>
+  <string name="download_see_all">عرض الكل ‹</string>
+  <string name="download_remove">إزالة</string>
+  <string name="download_android_attention">أوقف أندرويد التنزيل مؤقتًا.</string>
+  <string name="download_paused">متوقف مؤقتًا بطلب منك</string>
+  <string name="download_pausing">جارٍ الإيقاف مؤقتًا…</string>
+  <string name="settings_credit">صنعه MyOwnware بكل حب ❤️</string>
+  <string name="preview_title_by">فيديو من %1$s بواسطة %2$s</string>
+  <string name="preview_title_site">فيديو من %1$s</string>
+  <string name="download_section_label">%1$s · %2$s</string>
+  <string name="download_quality">الجودة</string>
 </resources>

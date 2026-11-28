@@ -1,62 +1,72 @@
 package app.myownware.perseid.feature.download
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.design.MediaChoice
 import app.myownware.perseid.core.design.MediaChoiceControl
 import app.myownware.perseid.core.design.PrimaryButton
 import app.myownware.perseid.core.engine.MediaOption
-import app.myownware.perseid.core.engine.MediaSize
 import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.engine.TrackMerge
 import app.myownware.perseid.core.locale.formatFileSize
 import app.myownware.perseid.core.locale.formatVideoResolution
+import app.myownware.perseid.core.locale.ltrToken
 
 @Composable
 internal fun MediaSelection(
-    preview: PreviewState.Ready?,
+    preview: PreviewState.Ready,
     model: DownloadViewModel,
     onDownload: () -> Unit,
 ) {
-    val type = preview?.type ?: MediaType.Video
-    if (preview != null) {
-        MediaTypePicker(preview, model::selectType)
-        Crossfade(type, animationSpec = tween(durationMillis = TYPE_TRANSITION_MILLIS), label = "Media type") { shown ->
-            when (shown) {
-                MediaType.Video -> {
-                    VideoOptions(preview, model::selectVideo)
-                }
+    val type = preview.type
+    val view = LocalView.current
+    MediaTypePicker(preview, model::selectType)
+    Crossfade(type, animationSpec = tween(durationMillis = TYPE_TRANSITION_MILLIS), label = "Media type") { shown ->
+        when (shown) {
+            MediaType.Video -> {
+                VideoOptions(preview, model::selectVideo)
+            }
 
-                MediaType.Audio -> {
-                    preview.media.options.audio
-                        ?.let { AudioOption(it) }
-                }
+            MediaType.Audio -> {
+                preview.media.options.audio
+                    ?.let { Text(optionLabel(it, R.string.download_best_audio)) }
             }
         }
     }
     val label = if (type == MediaType.Video) R.string.download_video else R.string.download_audio
     PrimaryButton(
         label = stringResource(label),
-        enabled = preview?.selectedOption != null,
-        onClick = onDownload,
+        enabled = preview.selectedOption != null,
+        modifier = Modifier.fillMaxWidth(),
+        icon = R.drawable.ic_download,
+        onClick = {
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            onDownload()
+        },
     )
 }
 
@@ -86,51 +96,55 @@ private fun VideoOptions(
     preview: PreviewState.Ready,
     onSelect: (Int) -> Unit,
 ) {
-    Column(Modifier.selectableGroup()) {
-        preview.media.options.video.forEachIndexed { index, option ->
-            val selected = index == preview.videoIndex
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = DesignSize.TouchTarget)
-                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(index) }),
-                horizontalArrangement = Arrangement.spacedBy(DesignSize.RowGap),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = selected, onClick = null)
-                VideoOptionDetails(option)
+    val options = preview.media.options.video
+    val current = options.getOrNull(preview.videoIndex) ?: return
+    var open by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(
+            onClick = { open = true },
+            modifier = Modifier.fillMaxWidth().heightIn(min = DesignSize.TouchTarget),
+            shape = MaterialTheme.shapes.small,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        ) {
+            Text(stringResource(R.string.download_quality), Modifier.weight(1f))
+            Text(optionLabel(current, R.string.media_video))
+            Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null)
+        }
+        DropdownMenu(open, { open = false }) {
+            options.forEachIndexed { index, option ->
+                DropdownMenuItem(text = { Text(optionLabel(option, R.string.media_video)) }, onClick = {
+                    onSelect(index)
+                    open = false
+                })
             }
         }
     }
 }
 
 @Composable
-private fun VideoOptionDetails(option: MediaOption) {
+private fun optionLabel(
+    option: MediaOption,
+    fallback: Int,
+): String {
     val context = LocalContext.current
-    val height = option.height
-    Column {
-        Text(height?.let { formatVideoResolution(context, it) } ?: stringResource(R.string.media_video))
-        option.size?.let { SizeText(it) }
-        if (option.merge == TrackMerge.WebM) {
-            Text(stringResource(R.string.download_compatibility), style = MaterialTheme.typography.bodySmall)
+    val quality =
+        option.height?.let { formatVideoResolution(context, it) }
+            ?: stringResource(fallback)
+    val size =
+        option.size?.let {
+            val label = formatFileSize(context, it.bytes)
+            if (it.estimated) stringResource(R.string.download_estimated_size, label) else label
         }
-    }
-}
-
-@Composable
-private fun AudioOption(option: MediaOption) {
-    Column(Modifier.fillMaxWidth().heightIn(min = DesignSize.TouchTarget), verticalArrangement = Arrangement.Center) {
-        Text(stringResource(R.string.download_best_audio))
-        option.size?.let { SizeText(it) }
-    }
-}
-
-@Composable
-private fun SizeText(size: MediaSize) {
-    val formatted = formatFileSize(LocalContext.current, size.bytes)
-    val label = if (size.estimated) stringResource(R.string.download_estimated_size, formatted) else formatted
-    Text(label, style = MaterialTheme.typography.bodySmall)
+    val compatibility = if (option.merge == TrackMerge.WebM) stringResource(R.string.download_compatibility) else null
+    val technical = listOfNotNull(quality, size).joinToString(stringResource(R.string.preview_metadata_separator))
+    val locale = LocalConfiguration.current.locales[0]
+    val label =
+        if (option.height != null) {
+            ltrToken(technical, locale)
+        } else {
+            technical
+        }
+    return listOfNotNull(label, compatibility).joinToString(stringResource(R.string.preview_metadata_separator))
 }
 
 private const val TYPE_TRANSITION_MILLIS = 200

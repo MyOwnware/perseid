@@ -4,6 +4,8 @@ import android.content.Context
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
+import androidx.core.text.BidiFormatter
+import androidx.core.text.TextDirectionHeuristicsCompat
 import app.myownware.perseid.R
 import java.text.NumberFormat
 import java.util.Locale
@@ -12,13 +14,20 @@ import java.util.concurrent.TimeUnit
 internal fun formatPercent(
     fraction: Float,
     locale: Locale,
-): String = NumberFormat.getPercentInstance(locale).format(fraction.toDouble())
+): String {
+    val digits = if (locale.language == "ar") Locale.ROOT else locale
+    return NumberFormat.getPercentInstance(digits).format(fraction.toDouble())
+}
 
 internal fun formatVideoResolution(
     context: Context,
     pixels: Int,
 ): String {
-    val digits = NumberFormat.getIntegerInstance(context.resources.configuration.locales[0])
+    val digits =
+        NumberFormat.getIntegerInstance(
+            context.resources.configuration.locales[0]
+                .westernDigits(),
+        )
     digits.isGroupingUsed = false
     return context.getString(R.string.media_resolution, digits.format(pixels))
 }
@@ -44,6 +53,10 @@ internal fun formatFileSize(
         unit++
     }
     val locale = context.resources.configuration.locales[0]
+    if (locale.language == "ar") {
+        val number = NumberFormat.getNumberInstance(Locale.FRENCH).apply { maximumFractionDigits = 1 }
+        return "${number.format(size)} ${listOf("B", "KB", "MB", "GB", "TB")[unit]}"
+    }
     val numbers =
         android.icu.text.NumberFormat
             .getNumberInstance(locale)
@@ -56,8 +69,10 @@ internal fun formatTransferDetails(
     context: Context,
     metrics: TransferMetrics,
 ): String {
-    val speed = context.getString(R.string.download_speed, formatFileSize(context, metrics.bytesPerSecond))
-    val duration = formatDuration(context.resources.configuration.locales[0], metrics.secondsRemaining)
+    val locale = context.resources.configuration.locales[0]
+    val rate = ltrToken(formatFileSize(context, metrics.bytesPerSecond), locale)
+    val speed = context.getString(R.string.download_speed, rate)
+    val duration = formatDuration(locale, metrics.secondsRemaining)
     val remaining = context.getString(R.string.download_eta, duration)
     return context.getString(R.string.download_progress_details, speed, remaining)
 }
@@ -69,7 +84,7 @@ internal fun formatDuration(
     val hours = TimeUnit.SECONDS.toHours(seconds)
     val minutes = TimeUnit.SECONDS.toMinutes(seconds - TimeUnit.HOURS.toSeconds(hours))
     val secondsInMinute = seconds - TimeUnit.HOURS.toSeconds(hours) - TimeUnit.MINUTES.toSeconds(minutes)
-    val formatter = MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT)
+    val formatter = MeasureFormat.getInstance(locale.westernDigits(), MeasureFormat.FormatWidth.SHORT)
     val second = Measure(secondsInMinute, MeasureUnit.SECOND)
     val hour = Measure(hours, MeasureUnit.HOUR)
     val minute = Measure(minutes, MeasureUnit.MINUTE)
@@ -79,3 +94,30 @@ internal fun formatDuration(
         else -> formatter.formatMeasures(second)
     }
 }
+
+internal fun Locale.westernDigits(): Locale =
+    if (language == "ar") {
+        Locale
+            .Builder()
+            .setLocale(this)
+            .setUnicodeLocaleKeyword("nu", "latn")
+            .build()
+    } else {
+        this
+    }
+
+internal fun formatTimestamp(seconds: Long): String {
+    val hours = TimeUnit.SECONDS.toHours(seconds)
+    val minutes = TimeUnit.SECONDS.toMinutes(seconds - TimeUnit.HOURS.toSeconds(hours))
+    val fraction = seconds - TimeUnit.HOURS.toSeconds(hours) - TimeUnit.MINUTES.toSeconds(minutes)
+    return if (hours > 0) {
+        String.format(Locale.ROOT, "%d:%02d:%02d", hours, minutes, fraction)
+    } else {
+        String.format(Locale.ROOT, "%02d:%02d", minutes, fraction)
+    }
+}
+
+internal fun ltrToken(
+    text: String,
+    locale: Locale,
+): String = BidiFormatter.getInstance(locale).unicodeWrap(text, TextDirectionHeuristicsCompat.LTR)

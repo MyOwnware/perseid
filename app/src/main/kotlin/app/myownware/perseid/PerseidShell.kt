@@ -72,7 +72,7 @@ private enum class Destination(
 @Composable
 internal fun PerseidShell(
     download: DownloadViewModel,
-    library: LibraryViewModel,
+    library: () -> LibraryViewModel,
     settingsContent: @Composable () -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.Download) }
@@ -102,7 +102,7 @@ internal fun PerseidShell(
         ) {
             if (destination == Destination.Library) {
                 LibraryScreen(
-                    library,
+                    library(),
                     snackbars,
                     onDownload = { destination = Destination.Download },
                     modifier =
@@ -115,7 +115,9 @@ internal fun PerseidShell(
                 DestinationContent(
                     destination,
                     settingsContent = settingsContent,
-                    downloadContent = { DownloadScreen(download, snackbars) },
+                    downloadContent = {
+                        DownloadScreen(download, library, snackbars) { destination = Destination.Library }
+                    },
                 )
             }
         }
@@ -186,7 +188,12 @@ private fun DestinationTab(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DesignSize.Tiny),
     ) {
-        Box(Modifier.width(28.dp).height(DesignSize.Tiny).background(if (selected) tint else Color.Transparent))
+        Box(
+            Modifier
+                .width(28.dp)
+                .height(DesignSize.Tiny)
+                .background(if (selected) colors.primary else Color.Transparent),
+        )
         Icon(
             painterResource(tab.icon),
             contentDescription = null,

@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
                 }
             SideEffect { updateSystemBars(dark) }
             PerseidTheme(dark = dark) {
-                PerseidShell(download, library) {
+                PerseidShell(download, { library }) {
                     SettingsScreen(appLanguage(this), ::selectLanguage, engineUpdate, preferences, storage)
                 }
             }

@@ -40,6 +40,7 @@ import app.myownware.perseid.R
 import app.myownware.perseid.core.locale.TransferMetrics
 import app.myownware.perseid.core.locale.formatPercent
 import app.myownware.perseid.core.locale.formatTransferDetails
+import app.myownware.perseid.core.locale.ltrToken
 
 private const val THUMBNAIL_ASPECT_RATIO = 16f / 9f
 
@@ -48,6 +49,7 @@ internal enum class TransferState(
 ) {
     Downloading(null),
     Paused(R.string.download_paused),
+    Pausing(R.string.download_pausing),
     Waiting(R.string.download_waiting),
     AndroidPaused(R.string.download_android_paused),
     Interrupted(R.string.download_interrupted),
@@ -87,7 +89,7 @@ internal fun DownloadRow(
 }
 
 @Composable
-private fun DownloadThumbnail(thumbnail: Painter?) {
+internal fun DownloadThumbnail(thumbnail: Painter?) {
     val colors = MaterialTheme.colorScheme
     Box(
         Modifier
@@ -139,9 +141,12 @@ private fun transferStatus(
 ): String {
     content.state.status?.let { return stringResource(it) }
     val context = LocalContext.current
-    val percentage = formatPercent(progress, LocalConfiguration.current.locales[0])
+    val locale = LocalConfiguration.current.locales[0]
+    val percentage = ltrToken(formatPercent(progress, locale), locale)
+    val action = stringResource(R.string.download_running)
+    val label = stringResource(R.string.download_progress_details, action, percentage)
     val details = content.metrics?.let { formatTransferDetails(context, it) }
-    return if (details == null) percentage else stringResource(R.string.download_progress_details, percentage, details)
+    return if (details == null) label else stringResource(R.string.download_progress_details, label, details)
 }
 
 @Composable
@@ -155,7 +160,7 @@ private fun DownloadRowActions(
         if (state != TransferState.Queued && state != TransferState.AndroidPaused) {
             val downloading = state != TransferState.Paused
             DownloadIconButton(
-                icon = if (downloading) R.drawable.ic_pause else R.drawable.ic_play_arrow,
+                icon = if (downloading) R.drawable.ic_pause else R.drawable.ic_download,
                 description = if (downloading) R.string.download_pause_action else R.string.download_resume_action,
                 onClick = onToggle,
                 enabled = content.toggleEnabled,

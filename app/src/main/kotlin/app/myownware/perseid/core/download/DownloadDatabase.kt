@@ -73,7 +73,7 @@ private val ActiveStates =
 internal abstract class DownloadDao {
     @Query(
         """SELECT * FROM downloads WHERE state NOT IN ('Saved', 'Failed', 'Cancelled')
-            OR rowid = (SELECT rowid FROM downloads WHERE state = 'Saved' ORDER BY rowid DESC LIMIT 1)
+            OR rowid IN (SELECT rowid FROM downloads WHERE state = 'Saved' ORDER BY finishedAt DESC, rowid DESC LIMIT 3)
             OR state = 'Failed'
             ORDER BY state IN ('Saved', 'Failed'), rowid""",
     )
@@ -97,7 +97,7 @@ internal abstract class DownloadDao {
 
     @Query(
         "UPDATE downloads SET state = 'Queued', retries = 0, error = NULL, finishedAt = NULL " +
-            "WHERE id = :id AND state IN ('Paused', 'Failed')",
+            "WHERE id = :id AND state IN ('Paused', 'Failed', 'AndroidPaused')",
     )
     abstract suspend fun requeue(id: String): Int
 
