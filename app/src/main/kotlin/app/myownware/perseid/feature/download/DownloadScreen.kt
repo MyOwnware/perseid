@@ -65,14 +65,16 @@ internal fun DownloadScreen(
         val paste = pasteAction(model)
         LinkInput(state.link, model, paste)
         val start = downloadAction { model.controls.start(model.state.value) }
-        val recent = recentDownloads(state.queue)
-        if (state.link.isBlank() && state.queue.all { it.state == JobState.Saved } && recent.isEmpty()) {
+        val jobs = state.queue.orEmpty()
+        val recent = recentDownloads(jobs)
+        val queueHasOnlySaved = state.queue?.all { it.state == JobState.Saved } == true
+        if (state.link.isBlank() && queueHasOnlySaved && recent.isEmpty()) {
             EmptyDownload(paste)
         }
         PreviewContent(state.preview) { preview ->
             MediaPreviewCard(preview.media) { MediaSelection(preview, model, start) }
         }
-        DownloadStatus(state.queue, model.controls, snackbars) {
+        DownloadStatus(jobs, model.controls, snackbars) {
             RecentlySaved(recent, library, snackbars, onLibrary)
         }
     }

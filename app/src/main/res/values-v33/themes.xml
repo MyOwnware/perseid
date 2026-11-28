@@ -1,0 +1,3 @@
+<resources>
+  <style name="Theme.Perseid" parent="Theme.Perseid.Platform" />
+</resources>
