@@ -27,7 +27,7 @@
   <string name="media_audio">Audio</string>
   <string name="media_resolution">%1$sp</string>
   <string name="download_waiting">Waiting for connection</string>
-  <string name="download_android_paused">Android paused this download. Open Perseid to continue.</string>
+  <string name="download_android_paused">Android stopped the download. Open Perseid to continue.</string>
   <string name="download_queued">Queued</string>
   <string name="download_pause_action">Pause download</string>
   <string name="download_resume_action">Resume download</string>
@@ -134,7 +134,9 @@
   <string name="download_recent">Recently saved</string>
   <string name="download_see_all">See all ›</string>
   <string name="download_remove">Remove</string>
-  <string name="download_android_attention">Android interrupted the download.</string>
+  <string name="download_android_attention">Android stopped the download.</string>
+  <string name="download_start_failed">Couldn’t start the download.</string>
+  <string name="download_start_failed_notification">Couldn’t start the download. Open Perseid to try again.</string>
   <string name="download_paused">Paused at your request</string>
   <string name="download_pausing">Pausing…</string>
   <string name="settings_credit">Made by MyOwnware with ❤️</string>

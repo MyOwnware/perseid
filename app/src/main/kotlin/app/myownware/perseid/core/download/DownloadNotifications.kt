@@ -63,10 +63,12 @@ internal class DownloadNotifications(
         return ForegroundInfo(TRANSFER_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
     }
 
-    fun androidPaused() {
+    fun androidPaused(couldNotStart: Boolean) {
         if (!canNotify()) return
         val local = localizedContext(context)
-        val message = local.getString(R.string.download_android_paused)
+        val messageId =
+            if (couldNotStart) R.string.download_start_failed_notification else R.string.download_android_paused
+        val message = local.getString(messageId)
         val notification =
             builder(local, local.getString(R.string.app_name))
                 .setContentText(message)

@@ -35,6 +35,7 @@ internal fun AttentionDownload(
     val message =
         when {
             removing -> R.string.download_cancelling
+            job.error == DownloadError.CouldNotStart -> R.string.download_start_failed
             job.state == JobState.AndroidPaused -> R.string.download_android_attention
             restart -> R.string.download_resume_blocked
             else -> job.error.message()

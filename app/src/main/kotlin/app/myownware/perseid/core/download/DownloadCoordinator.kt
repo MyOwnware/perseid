@@ -157,15 +157,8 @@ internal class DownloadCoordinator(
     }
 
     private suspend fun schedule() {
-        if (!scheduler.schedule()) pauseForAndroid(dao, notifications)
+        if (!scheduler.schedule()) pauseForAndroid(dao, notifications, DownloadError.CouldNotStart)
     }
-}
-
-private suspend fun pauseForAndroid(
-    dao: DownloadDao,
-    notifications: DownloadNotifications,
-) {
-    if (dao.transitionQueue(RecoverableStates, JobState.AndroidPaused) > 0) notifications.androidPaused()
 }
 
 internal suspend fun settleInterruptedActions(
@@ -250,5 +243,15 @@ private fun preserveAttempt(job: DownloadJob) {
     if (!archive.mkdir()) throw IOException()
     for (file in files) {
         Files.move(file.toPath(), File(archive, file.name).toPath(), StandardCopyOption.ATOMIC_MOVE)
+    }
+}
+
+private suspend fun pauseForAndroid(
+    dao: DownloadDao,
+    notifications: DownloadNotifications,
+    error: DownloadError? = null,
+) {
+    if (dao.transitionQueue(RecoverableStates, JobState.AndroidPaused, schedulingError = error) > 0) {
+        notifications.androidPaused(error == DownloadError.CouldNotStart)
     }
 }

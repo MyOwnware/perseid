@@ -4,11 +4,12 @@ import android.app.Notification
 import android.app.job.JobParameters
 import android.app.job.JobService
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.RequiresApi
+import app.myownware.perseid.BuildConfig
 import app.myownware.perseid.PerseidApp
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -19,16 +20,19 @@ internal class DownloadJobService : JobService() {
     private var transfer: RunningTransfer? = null
 
     override fun onStartJob(params: JobParameters): Boolean {
+        val startedAt = SystemClock.elapsedRealtime()
         showNotification(params, DownloadNotifications(this).starting())
-        val container = (application as PerseidApp).container
-        val coordinator = container.downloads
-        val runner =
-            DownloadRunner(this, container) {
-                showNotification(params, it.notification)
-            }
+        if (BuildConfig.DEBUG) {
+            val elapsed = SystemClock.elapsedRealtime() - startedAt
+            Log.i(DOWNLOAD_TAG, "Transfer job ${params.jobId} posted notification in ${elapsed}ms")
+        }
         val offline = AtomicBoolean()
         val work =
-            CoroutineScope(Dispatchers.IO).launch(start = CoroutineStart.UNDISPATCHED) {
+            CoroutineScope(Dispatchers.IO).launch {
+                val container = (application as PerseidApp).container
+                val coordinator = container.downloads
+                val runner =
+                    DownloadRunner(this@DownloadJobService, container) { showNotification(params, it.notification) }
                 val retry =
                     runner.run({ coordinator.interrupted(offline.get(), params.jobId) }, params.jobId) {
                         jobFinished(params, false)
@@ -47,7 +51,9 @@ internal class DownloadJobService : JobService() {
     }
 
     override fun onStopJob(params: JobParameters): Boolean {
-        Log.i(DOWNLOAD_TAG, "Transfer job stopped with reason ${params.stopReason}")
+        if (BuildConfig.DEBUG) {
+            Log.i(DOWNLOAD_TAG, "Transfer job ${params.jobId} stopped with reason ${params.stopReason}")
+        }
         val offline = params.stopReason == JobParameters.STOP_REASON_CONSTRAINT_CONNECTIVITY
         val active = transfer
         if (active?.id == params.jobId) {

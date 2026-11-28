@@ -29,7 +29,18 @@ internal enum class JobState {
     Retrying,
 }
 
-internal enum class DownloadError { NoSpace, Offline, Refused, Merge, Save, Unknown, Transient, Expired, CannotResume }
+internal enum class DownloadError {
+    NoSpace,
+    Offline,
+    Refused,
+    Merge,
+    Save,
+    Unknown,
+    Transient,
+    Expired,
+    CannotResume,
+    CouldNotStart,
+}
 
 @Entity(tableName = "downloads")
 internal data class DownloadJob(
@@ -86,13 +97,16 @@ internal abstract class DownloadDao {
     abstract suspend fun insert(job: DownloadJob)
 
     @Query(
-        "UPDATE downloads SET state = :next, speed = NULL, eta = NULL " +
+        "UPDATE downloads SET state = :next, speed = NULL, eta = NULL, " +
+            "error = CASE WHEN state = 'AndroidPaused' OR :next = 'AndroidPaused' " +
+            "THEN :schedulingError ELSE error END " +
             "WHERE state IN (:states) AND (:id IS NULL OR id = :id)",
     )
     abstract suspend fun transitionQueue(
         states: Set<JobState>,
         next: JobState,
         id: String? = null,
+        schedulingError: DownloadError? = null,
     ): Int
 
     @Query(
