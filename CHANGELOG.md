@@ -1,6 +1,18 @@
 # Changelog
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.4.1] - 2026-11-28
+
+
+### Fixes
+
+- keep transfer job startup off the main thread
+
+
+### Under the hood
+
+- clean up contributor docs and screenshots
+
 ## [0.4.0] - 2026-11-28
 
 
