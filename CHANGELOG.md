@@ -1,6 +1,36 @@
 # Changelog
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.4.0] - 2026-11-28
+
+
+### New
+
+- redesign the download and saved media screens
+
+- animate the perseid mark on android 12
+
+
+### Improvements
+
+- resolve the registered system font first
+
+- initialize transfers after the first frame
+
+
+### Fixes
+
+- keep app text sans-serif on hyperos
+
+- keep arabic media metadata readable
+
+
+### Under the hood
+
+- record the download and launch proposal
+
+- capture v0.4.0 screens and device checks
+
 ## [0.3.1] - 2026-11-27
 
 
