@@ -14,12 +14,23 @@ import android.graphics.fonts.FontFamily as PlatformFontFamily
 
 internal fun perseidFont(weight: FontWeight): FontFamily = deviceFonts?.get(weight) ?: FontFamily.SansSerif
 
+private val AppFontWeights = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold)
+
 private val deviceFonts by lazy {
-    if (Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) builtInXiaomiFonts() else null
+    if (Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) xiaomiSystemFonts() else null
+}
+
+private fun xiaomiSystemFonts(): Map<FontWeight, FontFamily>? {
+    // HyperOS can map generic sans-serif to a user-installed serif font.
+    val systemSans = Typeface.create("roboto-flex", Typeface.NORMAL)
+    return if (systemSans == Typeface.DEFAULT) {
+        builtInXiaomiFonts()
+    } else {
+        AppFontWeights.associateWith { FontFamily(Typeface.create(systemSans, it.weight, false)) }
+    }
 }
 
 private fun builtInXiaomiFonts(): Map<FontWeight, FontFamily>? {
-    // HyperOS can map the generic sans-serif family to a user-installed serif theme font.
     val files = SystemFonts.getAvailableFonts().mapNotNull(Font::getFile)
     val latin =
         files.firstOrNull { it.name == "MiSansLatinVF.ttf" }
@@ -27,7 +38,7 @@ private fun builtInXiaomiFonts(): Map<FontWeight, FontFamily>? {
             ?: return null
     val arabic = files.firstOrNull { it.name == "MiSansArabicVF.ttf" }
     return try {
-        listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold).associateWith { weight ->
+        AppFontWeights.associateWith { weight ->
             val builder = Typeface.CustomFallbackBuilder(fontAtWeight(latin, weight.weight))
             if (arabic != null) builder.addCustomFallback(fontAtWeight(arabic, weight.weight))
             FontFamily(builder.setStyle(FontStyle(weight.weight, FontStyle.FONT_SLANT_UPRIGHT)).build())
