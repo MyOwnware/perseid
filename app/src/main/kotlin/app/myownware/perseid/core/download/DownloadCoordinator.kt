@@ -27,7 +27,7 @@ internal class DownloadCoordinator(
     private val scheduling = Mutex()
     internal val execution = Mutex()
     val queue = dao.queue()
-    val storage = UnfinishedStorage(database, scheduling)
+    val storage = UnfinishedStorage(context, database, scheduling)
 
     suspend fun start(
         request: DownloadRequest,
@@ -96,6 +96,7 @@ internal class DownloadCoordinator(
                 if (!pending && execution.tryLock()) {
                     try {
                         settleInterruptedActions(context, dao)
+                        storage.removeOrphans()
                     } finally {
                         execution.unlock()
                     }

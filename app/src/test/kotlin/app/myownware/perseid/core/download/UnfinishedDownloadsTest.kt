@@ -32,6 +32,18 @@ class UnfinishedDownloadsTest {
         assertEquals(0L, unfinishedBytes(jobs))
     }
 
+    @Test
+    fun removesOnlyStagingDirectoriesWithoutJobs() {
+        val staging = files.newFolder("transfers")
+        val active = staging.resolve("active").apply { mkdir() }.resolve("track.part").apply { writeText("retain") }
+        val orphan = staging.resolve("orphan").apply { mkdir() }.resolve("track.part").apply { writeText("discard") }
+
+        removeOrphanedPartials(staging, setOf("active"))
+
+        assertEquals("retain", active.readText())
+        assertFalse(orphan.parentFile.exists())
+    }
+
     private fun job(
         state: JobState,
         path: String,

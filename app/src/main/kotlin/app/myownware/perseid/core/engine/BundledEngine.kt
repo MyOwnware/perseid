@@ -17,6 +17,7 @@ internal object BundledEngine {
         val executable = File(context.noBackupFilesDir, "youtubedl-android/yt-dlp/yt-dlp")
         val existing = executable.exists()
         YoutubeDL.init(context)
+        cleanEngineSetup(context)
         val storage = EngineStore(File(context.noBackupFilesDir, "download-engine"), executable)
         val selection = initialize(context, storage, executable, existing)
         store = storage

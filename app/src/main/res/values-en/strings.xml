@@ -109,6 +109,14 @@
   <string name="settings_quality_best">Best available</string>
   <string name="settings_quality_default">Best up to %1$s</string>
   <string name="settings_storage">Storage</string>
+  <string name="settings_storage_total">Perseid uses %1$s on this phone</string>
+  <string name="settings_storage_app">Installed app: %1$s</string>
+  <string name="settings_storage_engine">Download engine: %1$s</string>
+  <string name="settings_storage_previous_engine">Previous engine: %1$s</string>
+  <string name="settings_storage_partials">Partial downloads: %1$s</string>
+  <string name="settings_storage_cache">Temporary files: %1$s</string>
+  <string name="settings_storage_database">Database: %1$s</string>
+  <string name="settings_storage_other">Other app data: %1$s</string>
   <string name="settings_storage_path">Saved to: %1$s</string>
   <string name="settings_storage_unfinished">Unfinished downloads: %1$s</string>
   <string name="settings_storage_unknown">Checking…</string>

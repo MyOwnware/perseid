@@ -21,6 +21,7 @@ import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.design.SecondaryButton
 import app.myownware.perseid.core.download.DOWNLOAD_PATH
+import app.myownware.perseid.core.download.StorageUsage
 import app.myownware.perseid.core.locale.formatFileSize
 
 @Composable
@@ -37,12 +38,13 @@ internal fun StorageSection(storage: StorageViewModel) {
             verticalArrangement = Arrangement.spacedBy(DesignSize.Small),
         ) {
             Text(stringResource(R.string.settings_storage_path, DOWNLOAD_PATH.trimEnd('/')))
-            val size = state.bytes?.let { formatFileSize(LocalContext.current, it) }
+            state.usage?.let { StorageBreakdown(it) }
+            val size = state.usage?.clearable?.let { formatFileSize(LocalContext.current, it) }
             val displaySize = size ?: stringResource(R.string.settings_storage_unknown)
             Text(stringResource(R.string.settings_storage_unfinished, displaySize))
             SecondaryButton(
                 stringResource(R.string.settings_storage_clear),
-                enabled = (state.bytes ?: 0) > 0 && !state.clearing,
+                enabled = (state.usage?.clearable ?: 0) > 0 && !state.clearing,
                 onClick = { confirm = true },
             )
             if (state.failed) {
@@ -71,4 +73,23 @@ private fun ClearStorageDialog(
         dismissButton = { SecondaryButton(stringResource(R.string.download_cancel_restart), onClick = onDismiss) },
         containerColor = MaterialTheme.colorScheme.surface,
     )
+}
+
+@Composable
+private fun StorageBreakdown(usage: StorageUsage) {
+    val context = LocalContext.current
+    Text(stringResource(R.string.settings_storage_total, formatFileSize(context, usage.total)))
+    val entries =
+        listOf(
+            R.string.settings_storage_app to usage.app,
+            R.string.settings_storage_engine to usage.engine,
+            R.string.settings_storage_previous_engine to usage.previousEngine,
+            R.string.settings_storage_partials to usage.partials,
+            R.string.settings_storage_cache to usage.cache,
+            R.string.settings_storage_database to usage.database,
+            R.string.settings_storage_other to usage.other,
+        )
+    for ((label, bytes) in entries) {
+        Text(stringResource(label, formatFileSize(context, bytes)), style = MaterialTheme.typography.bodySmall)
+    }
 }
