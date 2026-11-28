@@ -44,9 +44,11 @@ the Download screen and supports arm64-v8a devices and x86_64 emulators.
 
 ## Screenshots
 
-See [preview and quality selection screenshots](docs/design/) in French and Arabic and
-[download recovery screenshots](docs/design/download-06b/) in English, French and Arabic.
-See [engine update screenshots](docs/design/engine-06c/) in French and Arabic.
+See the French and Arabic screenshots in light and dark themes for
+[Download](docs/design/v0.4.0/README.md), [Library](docs/design/library-08/README.md),
+and [Settings](docs/design/settings-09/README.md). The
+[download recovery](docs/design/download-06b/) and [engine update](docs/design/engine-06c/)
+captures document those flows.
 The playback screenshot shows Big Buck Bunny, © 2008 Blender Foundation / www.bigbuckbunny.org. [CC BY 3.0 attribution](https://peach.blender.org/about/).
 
 ## License
