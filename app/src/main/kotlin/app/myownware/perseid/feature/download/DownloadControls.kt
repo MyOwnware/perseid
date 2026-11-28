@@ -3,14 +3,16 @@ package app.myownware.perseid.feature.download
 import app.myownware.perseid.core.download.DownloadCoordinator
 import app.myownware.perseid.core.download.DownloadJob
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal class DownloadControls(
-    private val downloads: DownloadCoordinator?,
+    private val downloads: (() -> DownloadCoordinator)?,
     private val scope: () -> CoroutineScope,
 ) {
     private var cancelTimer: Job? = null
@@ -20,18 +22,18 @@ internal class DownloadControls(
     fun start(state: DownloadUiState) {
         val request = state.downloadRequest() ?: return
         val thumbnail = (state.preview as? PreviewState.Ready)?.media?.thumbnail
-        scope().launch { downloads?.start(request, thumbnail) }
+        scope().launch(Dispatchers.IO) { downloads?.invoke()?.start(request, thumbnail) }
     }
 
     fun pause(job: DownloadJob) {
-        scope().launch { downloads?.pause(job.id) }
+        scope().launch(Dispatchers.IO) { downloads?.invoke()?.pause(job.id) }
     }
 
     fun resume(
         job: DownloadJob,
         restart: Boolean = false,
     ) {
-        scope().launch { downloads?.resume(job.id, restart) }
+        scope().launch(Dispatchers.IO) { downloads?.invoke()?.resume(job.id, restart) }
     }
 
     fun requestCancel(job: DownloadJob) {
@@ -40,7 +42,7 @@ internal class DownloadControls(
         cancelTimer =
             scope().launch {
                 delay(CANCEL_UNDO_MILLIS)
-                downloads?.cancel(job.id)
+                withContext(Dispatchers.IO) { downloads?.invoke()?.cancel(job.id) }
                 pendingCancel.value = null
             }
     }

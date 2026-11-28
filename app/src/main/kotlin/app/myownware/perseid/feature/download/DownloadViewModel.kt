@@ -18,6 +18,7 @@ import app.myownware.perseid.core.preferences.Preferences
 import app.myownware.perseid.core.preferences.VideoQuality
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
@@ -33,7 +34,7 @@ internal data class DownloadUiState(
     val link: String = "",
     val preview: PreviewState = PreviewState.Empty,
     val shareRevision: Int = 0,
-    val queue: List<DownloadJob> = emptyList(),
+    val queue: List<DownloadJob>? = emptyList(),
 ) {
     fun downloadRequest(): DownloadRequest? {
         val ready = preview as? PreviewState.Ready ?: return null
@@ -83,22 +84,23 @@ internal sealed interface PreviewState {
 internal class DownloadViewModel(
     private val engine: PreviewEngine,
     private val scope: CoroutineScope? = null,
-    private val downloads: DownloadCoordinator? = null,
+    private val downloads: (() -> DownloadCoordinator)? = null,
     private val preferences: () -> Preferences = { Preferences() },
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(DownloadUiState())
+    private val mutableState = MutableStateFlow(DownloadUiState(queue = if (downloads == null) emptyList() else null))
     val state = mutableState.asStateFlow()
 
     private var request: Job? = null
+    private var observingQueue = false
     private val preparing = Mutex()
     private var prepared = false
     val controls = DownloadControls(downloads) { scope ?: viewModelScope }
 
-    init {
-        if (downloads != null) {
-            (scope ?: viewModelScope).launch {
-                downloads.queue.collect { jobs -> mutableState.update { it.copy(queue = jobs) } }
-            }
+    fun observeQueue() {
+        if (downloads == null || observingQueue) return
+        observingQueue = true
+        (scope ?: viewModelScope).launch(Dispatchers.IO) {
+            downloads().queue.collect { jobs -> mutableState.update { it.copy(queue = jobs) } }
         }
     }
 
@@ -126,7 +128,7 @@ internal class DownloadViewModel(
             (scope ?: viewModelScope).launch {
                 delay(debounceMillis)
                 val url = validatedLink(link)
-                if (url == null) publish(PreviewState.Invalid) else load(url)
+                if (url == null) mutableState.publishPreview(PreviewState.Invalid) else load(url)
             }
     }
 
@@ -138,13 +140,13 @@ internal class DownloadViewModel(
                 MediaType.Video -> options.video.isNotEmpty()
                 MediaType.Audio -> options.audio != null
             }
-        if (available) publish(ready.copy(type = type))
+        if (available) mutableState.publishPreview(ready.copy(type = type))
     }
 
     fun selectVideo(index: Int) {
         val ready = state.value.preview as? PreviewState.Ready ?: return
         if (ready.type == MediaType.Video && index in ready.media.options.video.indices) {
-            publish(ready.copy(videoIndex = index))
+            mutableState.publishPreview(ready.copy(videoIndex = index))
         }
     }
 
@@ -160,23 +162,25 @@ internal class DownloadViewModel(
             val extra = if (isYoutubePreview(url)) YOUTUBE_PREVIEW_EXTRA_MILLIS else 0
             val preview =
                 withTimeout(PREVIEW_TIMEOUT_MILLIS + extra) {
-                    publish(PreviewState.Preparing)
+                    mutableState.publishPreview(PreviewState.Preparing)
                     prepare()
-                    publish(PreviewState.Loading)
+                    mutableState.publishPreview(PreviewState.Loading)
                     engine.preview(url)
                 }
-            publish(initialPreview(preview, url, preferences()))
+            mutableState.publishPreview(initialPreview(preview, url, preferences()))
             val thumbnail = preview.thumbnailUrl?.let { engine.thumbnail(it) } ?: return
             val ready = state.value.preview as? PreviewState.Ready ?: return
-            if (ready.url == url) publish(ready.copy(media = ready.media.copy(thumbnail = thumbnail)))
+            if (ready.url == url) {
+                mutableState.publishPreview(ready.copy(media = ready.media.copy(thumbnail = thumbnail)))
+            }
         } catch (_: TimeoutCancellationException) {
-            publish(PreviewState.Failed(PreviewError.Unknown))
+            mutableState.publishPreview(PreviewState.Failed(PreviewError.Unknown))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: PreviewFailure) {
-            publish(PreviewState.Failed(failure.error))
+            mutableState.publishPreview(PreviewState.Failed(failure.error))
         } catch (_: Exception) {
-            publish(PreviewState.Failed(PreviewError.Unknown))
+            mutableState.publishPreview(PreviewState.Failed(PreviewError.Unknown))
         }
     }
 
@@ -188,14 +192,14 @@ internal class DownloadViewModel(
         }
     }
 
-    private fun publish(preview: PreviewState) {
-        mutableState.value = state.value.copy(preview = preview)
-    }
-
     private companion object {
         const val TYPING_DEBOUNCE_MILLIS = 250L
         const val PREVIEW_TIMEOUT_MILLIS = 30_000L
     }
+}
+
+private fun MutableStateFlow<DownloadUiState>.publishPreview(preview: PreviewState) {
+    update { it.copy(preview = preview) }
 }
 
 internal fun initialPreview(

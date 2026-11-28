@@ -1,7 +1,11 @@
 <resources>
-  <style name="Theme.Perseid" parent="Theme.Perseid.Base">
+  <style name="Theme.Perseid.Platform" parent="Theme.Perseid.Base">
+    <item name="android:windowBackground">@color/perseid_icon_background</item>
     <item name="android:windowSplashScreenBackground">@color/perseid_icon_background</item>
     <item name="android:windowSplashScreenAnimatedIcon">@drawable/perseid_launch_animation</item>
+  </style>
+
+  <style name="Theme.Perseid" parent="Theme.Perseid.Platform">
     <item name="android:windowSplashScreenAnimationDuration">720</item>
   </style>
 </resources>

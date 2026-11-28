@@ -12,6 +12,8 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
+import androidx.core.view.doOnAttach
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -27,6 +29,7 @@ import app.myownware.perseid.feature.library.LibraryViewModel
 import app.myownware.perseid.feature.settings.EngineUpdateViewModel
 import app.myownware.perseid.feature.settings.SettingsScreen
 import app.myownware.perseid.feature.settings.StorageViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -34,7 +37,7 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val container = (application as PerseidApp).container
-                DownloadViewModel(container.previewEngine, downloads = container.downloads) {
+                DownloadViewModel(container.previewEngine, downloads = { container.downloads }) {
                     container.preferences.state.value
                 }
             }
@@ -95,7 +98,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launch { (application as PerseidApp).container.downloads.reconcile() }
+        window.decorView.doOnAttach { view ->
+            if (view.isHardwareAccelerated) {
+                view.viewTreeObserver.registerFrameCommitCallback(::resumeDownloads)
+                view.invalidate()
+            } else {
+                view.post(::resumeDownloads)
+            }
+        }
+    }
+
+    private fun resumeDownloads() {
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+        download.observeQueue()
+        lifecycleScope.launch(Dispatchers.IO) { (application as PerseidApp).container.downloads.reconcile() }
     }
 
     override fun onStop() {
