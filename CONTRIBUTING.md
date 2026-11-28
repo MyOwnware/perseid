@@ -1,10 +1,23 @@
 # Contributing
 
-Check the [roadmap](docs/PLAN.md) and discuss scope in an issue before starting. Base the phase branch on current main and follow [AGENTS.md](AGENTS.md).
+Check the [roadmap](docs/PLAN.md) and agree on scope in an issue before starting. Base the branch on current `main` and keep each change focused. Write issues, PRs, and reports in English.
 
-Use small GPG-signed Conventional Commits, such as `feat(download): show video qualities`. Include the checks you ran and their results in your PR. For behavior changes, test the behavior and relevant failure cases. Once the Android project exists, run the build, tests, ktlint, detekt and Android Lint before opening a PR.
+Use small GPG-signed Conventional Commits, such as `feat(download): show video qualities`. Run the checks below and include the results in the PR. Test behavior and relevant failure cases. Discuss new dependencies with the maintainer and document their version, license, and measured size.
 
-PRs use rebase merge. The maintainer merges and creates release tags. Keep private media links, credentials and personal information out of issues and PRs.
+```sh
+./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug --warning-mode fail
+```
+
+The maintainer rebases and merges PRs and creates release tags. After a feature phase is merged, prepare the release PR for the planned version. Keep private media links, credentials, and personal information out of Git, issues, and PRs.
+
+## Android conventions
+
+- Use Kotlin, Compose, Material 3, immutable screen state, ViewModels, Coroutines and Flow, and manual dependency injection. Organize code by feature under `app.myownware.perseid` and keep shared platform code in `core`. Put UI text in string resources and comment only where the reason for the code is unclear.
+- Use one system sans-serif font, a 4/8 dp spacing scale, Material Symbols, touch targets of at least 48 dp, AA contrast, and support font scaling and reduced motion. Use purposeful 150–300 ms transitions. Use neutral surfaces with amber `#E8A13A` as the sole accent. Preserve the icon's `#121417` background and `#F2EFE8` foreground. Avoid gradients, glass effects, glows, decorative icons, and unnecessary cards.
+- Keep data on device and exclude private app data from Android backup and transfer. Use the minimum permissions and restrict network requests to user-authorized previews, transfers, retries, and manual engine updates. Keep the app free of accounts, ads, analytics, telemetry, crash reporting, trackers, and Google Play Services.
+- Support Android 10 and later. Use Room for downloads and the library, SharedPreferences for preferences, WorkManager for background jobs, youtubedl-android for yt-dlp, Android MediaMuxer for merging tracks, and Media3 for playback.
+- Run one download at a time. Default to video up to 1080p. For audio, prefer the best m4a stream and otherwise save the best audio as-is. Save finished media in `Download/Perseid/`. Preserve interrupted partial downloads. If safe resume is impossible, explain why and wait for the user's decision. Delete abandoned partials on cancellation or when the user clears failed or cancelled downloads in Settings.
+- Distribute signed arm64-v8a APKs under GPL-3.0 via GitHub Releases. Use x86_64 for emulators. Audit the exact bundled artifacts, retain notices, and provide corresponding sources.
 
 ## How to bump yt-dlp
 
@@ -20,8 +33,13 @@ The manual updater verifies the detached signature with Bouncy Castle OpenPGP 1.
 2. Open a release PR titled `chore(release): vX.Y.Z`. Generate `CHANGELOG.md` from commits using the pinned git-cliff version.
 
    ```sh
-   bash .github/scripts/install-git-cliff.sh /tmp/perseid-release-tools
-   /tmp/perseid-release-tools/git-cliff --config cliff.toml --tag v0.1.0 --output CHANGELOG.md
+   (
+     set -e
+     release_tools=$(mktemp -d)
+     trap 'rm -rf -- "$release_tools"' EXIT
+     bash .github/scripts/install-git-cliff.sh "$release_tools"
+     "$release_tools/git-cliff" --config cliff.toml --tag v0.1.0 --output CHANGELOG.md
+   )
    ```
 
 3. Add `docs/releases/vX.Y.Z.md` with a short title on a Markdown heading line (`# Short title`), then two or three sentences on what changed for users. Run a preview and review the generated notes before merging the PR.
@@ -32,6 +50,12 @@ The **Release** workflow's **Run workflow** button previews a version on a fork 
 To preview locally without a tag or release secrets, run the CI Gradle checks, then run:
 
 ```sh
-bash .github/scripts/preview-release-apk.sh
-PATH="/tmp/perseid-release-tools:$PATH" python3 .github/scripts/release-notes.py v0.1.0 MyOwnware/perseid --dry-run
+(
+  set -e
+  release_tools=$(mktemp -d)
+  trap 'rm -rf -- "$release_tools"' EXIT
+  bash .github/scripts/install-git-cliff.sh "$release_tools"
+  bash .github/scripts/preview-release-apk.sh
+  PATH="$release_tools:$PATH" python3 .github/scripts/release-notes.py v0.1.0 MyOwnware/perseid --dry-run
+)
 ```
