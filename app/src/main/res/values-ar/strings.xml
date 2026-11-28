@@ -27,7 +27,7 @@
   <string name="media_audio">صوت</string>
   <string name="media_resolution">%1$sp</string>
   <string name="download_waiting">بانتظار الاتصال</string>
-  <string name="download_android_paused">أوقف أندرويد هذا التنزيل مؤقتًا. افتح Perseid للمتابعة.</string>
+  <string name="download_android_paused">أوقف أندرويد التنزيل. افتح Perseid للمتابعة.</string>
   <string name="download_queued">في قائمة الانتظار</string>
   <string name="download_pause_action">إيقاف التنزيل مؤقتًا</string>
   <string name="download_resume_action">استئناف التنزيل</string>
@@ -138,7 +138,9 @@
   <string name="download_recent">حُفظت مؤخرًا</string>
   <string name="download_see_all">عرض الكل ‹</string>
   <string name="download_remove">إزالة</string>
-  <string name="download_android_attention">أوقف أندرويد التنزيل مؤقتًا.</string>
+  <string name="download_android_attention">أوقف أندرويد التنزيل.</string>
+  <string name="download_start_failed">تعذّر بدء التنزيل.</string>
+  <string name="download_start_failed_notification">تعذّر بدء التنزيل. افتح Perseid لإعادة المحاولة.</string>
   <string name="download_paused">متوقف مؤقتًا بطلب منك</string>
   <string name="download_pausing">جارٍ الإيقاف مؤقتًا…</string>
   <string name="settings_credit">صنعه MyOwnware بكل حب ❤️</string>

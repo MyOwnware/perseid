@@ -27,7 +27,7 @@
   <string name="media_audio">Audio</string>
   <string name="media_resolution">%1$sp</string>
   <string name="download_waiting">En attente de connexion</string>
-  <string name="download_android_paused">Android a mis ce téléchargement en pause. Ouvrez Perseid pour le reprendre.</string>
+  <string name="download_android_paused">Android a arrêté le téléchargement. Ouvrez Perseid pour le reprendre.</string>
   <string name="download_queued">En file d’attente</string>
   <string name="download_pause_action">Mettre en pause</string>
   <string name="download_resume_action">Reprendre le téléchargement</string>
@@ -135,7 +135,9 @@
   <string name="download_recent">Enregistrés récemment</string>
   <string name="download_see_all">Tout voir ›</string>
   <string name="download_remove">Retirer</string>
-  <string name="download_android_attention">Android a interrompu le téléchargement.</string>
+  <string name="download_android_attention">Android a arrêté le téléchargement.</string>
+  <string name="download_start_failed">Impossible de lancer le téléchargement.</string>
+  <string name="download_start_failed_notification">Impossible de lancer le téléchargement. Ouvrez Perseid pour réessayer.</string>
   <string name="download_paused">En pause à votre demande</string>
   <string name="download_pausing">Mise en pause…</string>
   <string name="settings_credit">Réalisé avec ❤️ par MyOwnware</string>
