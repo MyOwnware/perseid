@@ -1,0 +1,30 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:aapt="http://schemas.android.com/aapt"
+  android:drawable="@drawable/perseid_mark">
+  <target android:name="streak">
+    <aapt:attr name="android:animation">
+      <objectAnimator
+        android:duration="600"
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:propertyName="translateY"
+        android:valueFrom="-100"
+        android:valueTo="0"
+        android:valueType="floatType" />
+    </aapt:attr>
+  </target>
+  <target android:name="dot">
+    <aapt:attr name="android:animation">
+      <objectAnimator
+        android:duration="720"
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:propertyName="translateY"
+        android:valueType="floatType">
+        <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="-120" />
+          <keyframe android:fraction="0.72" android:value="20" />
+          <keyframe android:fraction="1" android:value="0" />
+        </propertyValuesHolder>
+      </objectAnimator>
+    </aapt:attr>
+  </target>
+</animated-vector>
