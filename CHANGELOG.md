@@ -1,6 +1,29 @@
 # Changelog
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.0.0] - 2026-11-29
+
+
+### Under the hood
+
+- capture the app showcase
+
+- present perseid and its apk
+
+- add github social preview
+
+- link the myownware footer
+
+- recapture the light download queue
+
+- remove contributor tool files
+
+- remove planning notes and design captures
+
+- remove component preview screen
+
+- describe the shipped adaptive icon
+
 ## [0.5.2] - 2026-11-29
 
 
