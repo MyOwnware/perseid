@@ -68,7 +68,7 @@ Run the Compose UI and loopback integration tests on the five Gradle Managed Dev
 ./gradlew :app:qualityGroupDebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
 ```
 
-The group covers APIs 29, 33, 34, 35, and 36. The PR workflow runs unit checks and one API 36 emulator job. Run the full group locally. The loopback server runs inside the test process. Live site checks belong on a separate test install and use public media you have permission to download.
+The group covers APIs 29, 33, 34, 35, and 36. The PR workflow runs unit checks and one API 36 emulator job. The release workflow requires instrumentation on all five APIs before publishing. The loopback server runs inside the test process. Live site checks belong on a separate test install and use public media you have permission to download.
 
 For the manual device check, open each Download, Library, and Settings screen in English, French, and Arabic. Check the largest font size and TalkBack. Queue video and audio, pull down the shade, switch apps, lock the screen, lose and restore the connection, and reboot with an unfinished transfer. Confirm that completed files open from the Library and that interrupted jobs preserve progress or explain why they cannot resume. Remove the test files and uninstall only the separate test package.
 

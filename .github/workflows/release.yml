@@ -17,6 +17,8 @@ permissions:
 jobs:
   checks:
     uses: ./.github/workflows/ci.yml
+    with:
+      release_matrix: true
 
   dry-run:
     name: Preview release without publishing
