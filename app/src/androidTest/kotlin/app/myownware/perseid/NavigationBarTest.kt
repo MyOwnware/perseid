@@ -2,6 +2,7 @@ package app.myownware.perseid
 
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -16,38 +17,49 @@ class NavigationBarTest {
     @get:Rule val compose = createEmptyComposeRule()
 
     @Test
-    fun navigationAreaMatchesTheTabBarInBothThemes() {
+    fun systemBarAppearanceAndNavigationBackgroundFollowTheAppTheme() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val preferences = (instrumentation.targetContext.applicationContext as PerseidApp).container.preferences
         val previousTheme = preferences.state.value.theme
-        try {
-            for (theme in listOf(AppTheme.Light, AppTheme.Dark)) {
-                preferences.setTheme(theme)
-                ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                    checkNavigationArea(scenario)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            try {
+                for (theme in listOf(AppTheme.Light, AppTheme.Dark, AppTheme.Light)) {
+                    scenario.onActivity { preferences.setTheme(theme) }
+                    checkSystemBars(scenario, light = theme == AppTheme.Light)
                 }
+            } finally {
+                scenario.onActivity { preferences.setTheme(previousTheme) }
             }
-        } finally {
-            preferences.setTheme(previousTheme)
         }
     }
 
-    private fun checkNavigationArea(scenario: ActivityScenario<MainActivity>) {
+    private fun checkSystemBars(
+        scenario: ActivityScenario<MainActivity>,
+        light: Boolean,
+    ) {
         compose.waitForIdle()
         var inset = 0
         scenario.onActivity { activity ->
-            assertFalse(activity.window.isNavigationBarContrastEnforced)
+            val window = activity.window
+            assertFalse(window.isNavigationBarContrastEnforced)
+            val controller = WindowCompat.getInsetsController(window, window.decorView)
+            assertEquals("Status bar icon appearance", light, controller.isAppearanceLightStatusBars)
+            assertEquals("Navigation bar icon appearance", light, controller.isAppearanceLightNavigationBars)
             inset =
                 checkNotNull(ViewCompat.getRootWindowInsets(activity.window.decorView))
                     .getInsets(WindowInsetsCompat.Type.navigationBars())
                     .bottom
         }
         assertTrue("Navigation should occupy a bottom inset", inset > 0)
+        compose.waitUntil(5_000) { navigationBackgroundMatches(inset) }
+    }
+
+    private fun navigationBackgroundMatches(inset: Int): Boolean {
         val screenshot = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
-        try {
+        return try {
             val x = screenshot.width / 20
             val boundary = screenshot.height - inset
-            assertEquals(screenshot.getPixel(x, boundary - 3), screenshot.getPixel(x, boundary + inset / 2))
+            screenshot.getPixel(x, boundary - 3) == screenshot.getPixel(x, boundary + inset / 2)
         } finally {
             screenshot.recycle()
         }
