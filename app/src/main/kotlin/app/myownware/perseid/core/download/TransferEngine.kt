@@ -5,7 +5,6 @@ import app.myownware.perseid.core.engine.BundledEngine
 import app.myownware.perseid.core.engine.metadataText
 import app.myownware.perseid.core.engine.readMetadata
 import com.fasterxml.jackson.databind.JsonNode
-import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.Dispatchers
@@ -130,7 +129,7 @@ private fun fetchFragmented(
 ): File {
     val directory = File(job.stagingPath)
     val request = transferRequest(job.url, format, File(directory, "track-$index.%(ext)s"))
-    YoutubeDL.execute(request, "${job.id}-$index") { _, _, line -> parseProgress(line)?.let(progress) }
+    BundledEngine.execute(request, "${job.id}-$index") { _, _, line -> parseProgress(line)?.let(progress) }
     return completedTrack(directory, index) ?: throw DownloadFailure(DownloadError.Refused)
 }
 

@@ -16,6 +16,29 @@ class EngineStoreTest {
     val folder = TemporaryFolder()
 
     @Test
+    fun discardsEngineScratchButPreservesOtherCacheFiles() {
+        val cache = folder.newFolder("cache")
+        val legacy = File(cache, "tmpabcd1234.js").apply { writeText("interrupted challenge") }
+        val formats = File(cache, "tmp1234abcd.tmp.part-Frag1").apply { writeText("interrupted format probe") }
+        val cookies = File(cache, "yt_dlpabcd1234").apply { mkdir() }
+        val update = File(cache, "engine-update.tmp").apply { writeText("active update") }
+        val staleScratch = File(cache, "yt-dlp-scratch").apply { mkdir() }
+        File(staleScratch, "nested").apply { mkdir() }.resolve("leftover").writeText("interrupted process")
+
+        val scratch = prepareEngineScratch(cache)
+        assertEquals(emptyList<String>(), scratch.list()?.asList())
+        assertFalse(legacy.exists())
+        assertFalse(formats.exists())
+        assertFalse(cookies.exists())
+        assertEquals("active update", update.readText())
+
+        File(scratch, "challenge.js").writeText("engine scratch")
+        clearEngineScratch(scratch)
+        assertFalse(scratch.exists())
+        assertEquals("active update", update.readText())
+    }
+
+    @Test
     fun restorePersistsAcrossReopenAndRetainsTheOtherVersion() {
         val directory = folder.newFolder("engine")
         val wrapper = folder.newFolder("wrapper")

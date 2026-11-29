@@ -1,22 +1,33 @@
 package app.myownware.perseid.core.engine
 
 import android.content.Context
+import android.content.ContextWrapper
 import app.myownware.perseid.BuildConfig
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.yausername.youtubedl_android.YoutubeDLResponse
 import java.io.File
+import java.io.IOException
 import java.time.DateTimeException
 import java.time.LocalDate
 
 internal object BundledEngine {
     private var store: EngineStore? = null
+    private lateinit var scratch: File
+    private val scratchLock = Any()
+    private var scratchUsers = 0
 
     @Synchronized
     fun prepare(context: Context): EngineSelection {
         store?.selection()?.let { return it }
         val executable = File(context.noBackupFilesDir, "youtubedl-android/yt-dlp/yt-dlp")
         val existing = executable.exists()
-        YoutubeDL.init(context)
+        scratch = prepareEngineScratch(context.cacheDir)
+        YoutubeDL.init(
+            object : ContextWrapper(context) {
+                override fun getCacheDir() = scratch
+            },
+        )
         cleanEngineSetup(context)
         val storage = EngineStore(File(context.noBackupFilesDir, "download-engine"), executable)
         storage.recover()
@@ -50,7 +61,27 @@ internal object BundledEngine {
     fun execute(
         request: YoutubeDLRequest,
         processId: String,
-    ) = YoutubeDL.execute(request, processId)
+    ) = execute(request, processId, null)
+
+    fun execute(
+        request: YoutubeDLRequest,
+        processId: String,
+        progress: ((Float, Long, String) -> Unit)?,
+    ): YoutubeDLResponse {
+        synchronized(scratchLock) {
+            if (!scratch.isDirectory && !scratch.mkdirs()) {
+                throw IOException("Could not create engine scratch directory")
+            }
+            scratchUsers++
+        }
+        try {
+            return YoutubeDL.execute(request, processId, progress)
+        } finally {
+            synchronized(scratchLock) {
+                if (--scratchUsers == 0) clearEngineScratch(scratch)
+            }
+        }
+    }
 
     private fun initialize(
         context: Context,
