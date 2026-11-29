@@ -38,6 +38,7 @@ import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.engine.PreviewEngine
 import app.myownware.perseid.core.engine.PreviewError
 import app.myownware.perseid.core.engine.PreviewFailure
+import app.myownware.perseid.core.locale.formatFileSize
 import app.myownware.perseid.feature.download.DownloadControls
 import app.myownware.perseid.feature.download.DownloadScreen
 import app.myownware.perseid.feature.download.DownloadStatus
@@ -45,6 +46,7 @@ import app.myownware.perseid.feature.download.DownloadViewModel
 import app.myownware.perseid.feature.download.RecentlySaved
 import app.myownware.perseid.feature.library.LibraryViewModel
 import kotlinx.coroutines.CompletableDeferred
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -84,6 +86,46 @@ class DownloadUiTest(
         label(R.string.download_video).assertExists()
         label(R.string.media_audio).performScrollTo().performClick()
         label(R.string.download_audio).assertExists()
+    }
+
+    @Test
+    fun unknownVideoResolutionShowsOriginalWithSizeWhenAvailable() {
+        val model =
+            DownloadViewModel(
+                LocalPreview(
+                    listOf(
+                        MediaOption(listOf("unsized"), null, null),
+                        MediaOption(listOf("sized"), null, MediaSize(128, false)),
+                    ),
+                ),
+            )
+        compose.setContent {
+            LocalizedTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    DownloadScreen(model, ::library, remember { SnackbarHostState() }) {}
+                }
+            }
+        }
+        compose.runOnIdle { model.paste("https://example.org/fixture") }
+        val original = localized.getString(R.string.media_original)
+        val separator = localized.getString(R.string.preview_metadata_separator)
+        val sized = original + separator + formatFileSize(localized, 128)
+        compose.onNodeWithText(sized).performScrollTo().assertExists()
+        label(R.string.download_quality).performClick()
+        label(R.string.media_original).performClick()
+        label(R.string.media_original).assertExists()
+        compose.onNodeWithText(sized).assertDoesNotExist()
+    }
+
+    @Test
+    fun byteCountsUseLocalizedPlurals() {
+        val expected =
+            when (language) {
+                "fr" -> listOf("0 octet", "1 octet", "2 octets", "3 octets")
+                "ar" -> listOf("0 بايت", "1 بايت", "2 بايتان", "3 بايتات")
+                else -> listOf("0 bytes", "1 byte", "2 bytes", "3 bytes")
+            }
+        assertEquals(expected, (0L..3L).map { formatFileSize(localized, it) })
     }
 
     @Test
@@ -210,14 +252,15 @@ class DownloadUiTest(
     }
 }
 
-private class LocalPreview : PreviewEngine {
+private class LocalPreview(
+    private val videos: List<MediaOption> = listOf(MediaOption(listOf("video"), 1080, MediaSize(1024, false))),
+) : PreviewEngine {
     override suspend fun prepare() = Unit
 
     override suspend fun thumbnail(url: String): Bitmap? = null
 
     override suspend fun preview(url: String): MediaPreview {
-        val video = MediaOption(listOf("video"), 1080, MediaSize(1024, false))
         val audio = MediaOption(listOf("audio"), null, MediaSize(256, false))
-        return MediaPreview("Local video fixture", options = MediaOptions(listOf(video), audio))
+        return MediaPreview("Local video fixture", options = MediaOptions(videos, audio))
     }
 }

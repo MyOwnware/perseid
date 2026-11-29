@@ -64,14 +64,14 @@ internal fun SettingsScreen(
     onLanguage: (AppLanguage) -> Unit,
     engine: EngineUpdateViewModel,
     preferences: AppPreferences,
-    storage: StorageViewModel,
+    storageSummary: @Composable () -> Unit,
 ) {
     val state by engine.state.collectAsState()
     val selected by preferences.state.collectAsState()
     LaunchedEffect(engine) { engine.refresh() }
     DisposableEffect(engine) { onDispose(engine::close) }
     var open by rememberSaveable { mutableStateOf<Setting?>(null) }
-    SettingsRows(selected, language, state.installed, storage) {
+    SettingsRows(selected, language, state.installed, storageSummary) {
         open = it
         if (it == Setting.Engine) engine.check()
     }
@@ -133,7 +133,7 @@ private fun SettingsRows(
     selected: Preferences,
     language: AppLanguage,
     version: String,
-    storage: StorageViewModel,
+    storageSummary: @Composable () -> Unit,
     onOpen: (Setting) -> Unit,
 ) {
     val appearance =
@@ -156,7 +156,7 @@ private fun SettingsRows(
     Column(verticalArrangement = Arrangement.spacedBy(DesignSize.Section)) {
         SettingsGroup(R.string.settings_appearance, appearance, onOpen)
         SettingsGroup(R.string.settings_downloads, defaults, onOpen)
-        StorageSection(storage)
+        storageSummary()
         SettingsGroup(R.string.settings_app, app, onOpen)
         SettingsCredit()
     }

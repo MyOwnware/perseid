@@ -28,6 +28,8 @@ import app.myownware.perseid.feature.download.DownloadViewModel
 import app.myownware.perseid.feature.library.LibraryViewModel
 import app.myownware.perseid.feature.settings.EngineUpdateViewModel
 import app.myownware.perseid.feature.settings.SettingsScreen
+import app.myownware.perseid.feature.settings.StorageDetailsScreen
+import app.myownware.perseid.feature.settings.StorageSummary
 import app.myownware.perseid.feature.settings.StorageViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -70,7 +72,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) acceptShare(intent)
         WindowCompat.enableEdgeToEdge(window)
-        window.isNavigationBarContrastEnforced = true
+        window.isNavigationBarContrastEnforced = false
         val preferences = (application as PerseidApp).container.preferences
         setContent {
             val selected by preferences.state.collectAsState()
@@ -82,9 +84,16 @@ class MainActivity : ComponentActivity() {
                 }
             SideEffect { updateSystemBars(dark) }
             PerseidTheme(dark = dark) {
-                PerseidShell(download, { library }) {
-                    SettingsScreen(appLanguage(this), ::selectLanguage, engineUpdate, preferences, storage)
-                }
+                PerseidShell(
+                    download,
+                    { library },
+                    settingsContent = { openStorage ->
+                        SettingsScreen(appLanguage(this), ::selectLanguage, engineUpdate, preferences) {
+                            StorageSummary(storage, openStorage)
+                        }
+                    },
+                    storageContent = { StorageDetailsScreen(storage) },
+                )
             }
         }
     }

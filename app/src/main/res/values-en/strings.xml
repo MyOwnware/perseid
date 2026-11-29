@@ -24,6 +24,7 @@
   <string name="settings_version">Version %1$s</string>
   <string name="settings_close">Close</string>
   <string name="media_video">Video</string>
+  <string name="media_original">Original</string>
   <string name="media_audio">Audio</string>
   <string name="media_resolution">%1$sp</string>
   <string name="download_waiting">Waiting for connection</string>
@@ -109,14 +110,13 @@
   <string name="settings_quality_best">Best available</string>
   <string name="settings_quality_default">Best up to %1$s</string>
   <string name="settings_storage">Storage</string>
-  <string name="settings_storage_total">Perseid uses %1$s on this phone</string>
-  <string name="settings_storage_app">Installed app: %1$s</string>
+  <string name="settings_storage_summary">%1$s · Details</string>
+  <string name="settings_storage_details">Storage Details</string>
+  <string name="settings_back">Back</string>
+  <string name="settings_storage_total">Perseid uses %1$s</string>
+  <string name="settings_storage_app">App: %1$s</string>
   <string name="settings_storage_engine">Download engine: %1$s</string>
-  <string name="settings_storage_previous_engine">Previous engine: %1$s</string>
-  <string name="settings_storage_partials">Partial downloads: %1$s</string>
-  <string name="settings_storage_cache">Temporary files: %1$s</string>
-  <string name="settings_storage_database">Database: %1$s</string>
-  <string name="settings_storage_other">Other app data: %1$s</string>
+  <string name="settings_storage_other">Other: %1$s</string>
   <string name="settings_storage_path">Saved to: %1$s</string>
   <string name="settings_storage_unfinished">Unfinished downloads: %1$s</string>
   <string name="settings_storage_unknown">Checking…</string>
@@ -152,4 +152,8 @@
   <string name="preview_title_site">%1$s video</string>
   <string name="download_section_label">%1$s · %2$s</string>
   <string name="download_quality">Quality</string>
+  <plurals name="media_bytes">
+    <item quantity="one">%1$s byte</item>
+    <item quantity="other">%1$s bytes</item>
+  </plurals>
 </resources>

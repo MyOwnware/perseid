@@ -12,19 +12,28 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import app.myownware.perseid.R
+
+private const val BACK_CHEVRON_ROTATION = 180f
 
 @Composable
 internal fun PerseidTopBar(
     title: String,
+    onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -36,6 +45,15 @@ internal fun PerseidTopBar(
             .padding(top = DesignSize.Small + DesignSize.Section, bottom = DesignSize.Small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onBack != null) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = stringResource(R.string.settings_back),
+                    modifier = Modifier.rotate(BACK_CHEVRON_ROTATION),
+                )
+            }
+        }
         Text(
             title,
             modifier = Modifier.weight(1f).semantics { heading() },

@@ -53,16 +53,26 @@ internal fun formatFileSize(
         unit++
     }
     val locale = context.resources.configuration.locales[0]
-    if (locale.language == "ar") {
-        val number = NumberFormat.getNumberInstance(Locale.FRENCH).apply { maximumFractionDigits = 1 }
-        return "${number.format(size)} ${listOf("B", "KB", "MB", "GB", "TB")[unit]}"
+    return when {
+        unit == 0 -> {
+            val number = NumberFormat.getIntegerInstance(locale.westernDigits()).format(bytes)
+            context.resources.getQuantityString(R.plurals.media_bytes, bytes.toInt(), number)
+        }
+
+        locale.language == "ar" -> {
+            val number = NumberFormat.getNumberInstance(Locale.FRENCH).apply { maximumFractionDigits = 1 }
+            "${number.format(size)} ${listOf("B", "KB", "MB", "GB", "TB")[unit]}"
+        }
+
+        else -> {
+            val numbers =
+                android.icu.text.NumberFormat
+                    .getNumberInstance(locale)
+            numbers.maximumFractionDigits = 1
+            val formatter = MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT, numbers)
+            formatter.formatMeasures(Measure(size, FileSizeUnits[unit]))
+        }
     }
-    val numbers =
-        android.icu.text.NumberFormat
-            .getNumberInstance(locale)
-    numbers.maximumFractionDigits = 1
-    val formatter = MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT, numbers)
-    return formatter.formatMeasures(Measure(size, FileSizeUnits[unit]))
 }
 
 internal fun formatTransferDetails(

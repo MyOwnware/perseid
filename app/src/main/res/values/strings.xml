@@ -24,6 +24,7 @@
   <string name="settings_version">Version %1$s</string>
   <string name="settings_close">Fermer</string>
   <string name="media_video">Vidéo</string>
+  <string name="media_original">Original</string>
   <string name="media_audio">Audio</string>
   <string name="media_resolution">%1$sp</string>
   <string name="download_waiting">En attente de connexion</string>
@@ -110,14 +111,13 @@
   <string name="settings_quality_best">Meilleure qualité disponible</string>
   <string name="settings_quality_default">Meilleure qualité jusqu’à %1$s</string>
   <string name="settings_storage">Stockage</string>
-  <string name="settings_storage_total">Perseid utilise %1$s sur ce téléphone</string>
-  <string name="settings_storage_app">Application installée : %1$s</string>
+  <string name="settings_storage_summary">%1$s · Détails</string>
+  <string name="settings_storage_details">Détails du stockage</string>
+  <string name="settings_back">Retour</string>
+  <string name="settings_storage_total">Perseid utilise %1$s</string>
+  <string name="settings_storage_app">Application : %1$s</string>
   <string name="settings_storage_engine">Moteur de téléchargement : %1$s</string>
-  <string name="settings_storage_previous_engine">Moteur précédent : %1$s</string>
-  <string name="settings_storage_partials">Téléchargements partiels : %1$s</string>
-  <string name="settings_storage_cache">Fichiers temporaires : %1$s</string>
-  <string name="settings_storage_database">Base de données : %1$s</string>
-  <string name="settings_storage_other">Autres données de l’application : %1$s</string>
+  <string name="settings_storage_other">Autres : %1$s</string>
   <string name="settings_storage_path">Enregistrés dans : %1$s</string>
   <string name="settings_storage_unfinished">Téléchargements inachevés : %1$s</string>
   <string name="settings_storage_unknown">Vérification…</string>
@@ -153,4 +153,8 @@
   <string name="preview_title_site">Vidéo %1$s</string>
   <string name="download_section_label">%1$s · %2$s</string>
   <string name="download_quality">Qualité</string>
+  <plurals name="media_bytes">
+    <item quantity="one">%1$s octet</item>
+    <item quantity="other">%1$s octets</item>
+  </plurals>
 </resources>
