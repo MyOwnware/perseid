@@ -16,7 +16,6 @@ captures/
 !.env.example
 .DS_Store
 
-/AGENTS.md
 /CLAUDE.md
 /CLAUDE.local.md
 /.codex/

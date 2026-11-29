@@ -9,7 +9,7 @@ French is the fallback language. Language names are shown in their own language.
 | `library_title` | Bibliothèque | المكتبة | Library |
 | `settings_title` | Paramètres | الإعدادات | Settings |
 | `download_empty_title` | Aucun lien ajouté | لم يُضف أي رابط | No link added |
-| `download_empty_description` | L’ajout de liens sera disponible plus tard. | ستتوفر إضافة الروابط لاحقًا. | Link entry will be available in a later phase. |
+| `download_empty_description` | L’ajout de liens sera disponible plus tard. | ستتوفر إضافة الروابط لاحقًا. | Link entry will be available later. |
 | `library_empty_title` | Aucun téléchargement | لا تنزيلات بعد | No downloads yet |
 | `library_empty_description` | Les vidéos et audios enregistrés apparaîtront ici. | ستظهر هنا ملفات الفيديو والصوت المحفوظة. | Saved video and audio will appear here. |
 | `library_open_download` | Aller aux téléchargements | انتقل إلى التنزيل | Go to Download |
@@ -30,7 +30,7 @@ French is the fallback language. Language names are shown in their own language.
 | `settings_privacy_summary` | Aucun compte ni suivi. Vos données restent sur votre appareil. | لا حسابات ولا تتبّع. تبقى بياناتك على جهازك. | No accounts or tracking. Your data stays on your device. |
 | `settings_licenses` | Licences libres | تراخيص المصادر المفتوحة | Open-source licenses |
 | `settings_licenses_summary` | Perseid : GPL-3.0. Material Symbols : Apache 2.0. | Perseid: GPL-3.0. رموز Material: Apache 2.0. | Perseid: GPL-3.0. Material Symbols: Apache 2.0. |
-| `settings_later` | Cette option sera disponible plus tard. | سيتوفر هذا الخيار لاحقًا. | This option will be available in a later phase. |
+| `settings_later` | Cette option sera disponible plus tard. | سيتوفر هذا الخيار لاحقًا. | This option will be available later. |
 | `settings_about` | À propos | حول التطبيق | About |
 | `settings_version` | Version %1$s | الإصدار %1$s | Version %1$s |
 | `settings_close` | Fermer | إغلاق | Close |

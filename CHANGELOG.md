@@ -220,7 +220,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 - refresh shell and download controls screenshots
 
-- add translated screenshots and phase four order
+- add translated screenshots and download screen order
 
 - add the bundled metadata extractor
 
@@ -242,7 +242,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 - record platform muxing decision
 
-- record phase 6a device verification
+- record download core device verification
 
 - record transfer scheduling decision
 
