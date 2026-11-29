@@ -32,10 +32,6 @@
 | Library | <img src="docs/assets/library-light.webp" width="240" alt="Saved downloads in the light Library"> | <img src="docs/assets/library-dark.webp" width="240" alt="Saved downloads in the dark Library"> |
 | Settings | <img src="docs/assets/settings-light.webp" width="240" alt="Appearance, download and storage settings in light mode"> | <img src="docs/assets/settings-dark.webp" width="240" alt="Appearance, download and storage settings in dark mode"> |
 
-**Arabic (right-to-left)**
-
-<img src="docs/assets/library-ar.webp" width="240" alt="Perseid Library in Arabic with right-to-left navigation">
-
 ## Features
 
 - Share or paste a public media link to see a preview and available formats.
