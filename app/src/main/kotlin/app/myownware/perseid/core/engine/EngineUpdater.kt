@@ -15,11 +15,22 @@ internal class EngineUpdater(
     private val context: Context,
     private val execution: Mutex,
 ) {
+    private val updates = Mutex()
     private val remote by lazy {
         EngineRelease(context.assets.open("engine/yt-dlp-public.key").use { it.readBytes() })
     }
 
-    suspend fun installed(): EngineSelection = runInterruptible(Dispatchers.IO) { BundledEngine.prepare(context) }
+    suspend fun installed(): EngineSelection =
+        runInterruptible(Dispatchers.IO) {
+            if (updates.tryLock()) {
+                try {
+                    clearUpdateCache()
+                } finally {
+                    updates.unlock()
+                }
+            }
+            BundledEngine.prepare(context)
+        }
 
     suspend fun available(): String = network { remote.latest() }
 
@@ -28,16 +39,25 @@ internal class EngineUpdater(
         waiting: () -> Unit,
     ): EngineSelection =
         withContext(Dispatchers.IO) {
-            val file = File.createTempFile("engine-", ".tmp", context.cacheDir)
-            try {
-                network { remote.download(version, file) }
-                whenIdle(execution, waiting) {
-                    runInterruptible { BundledEngine.activate(context, version, file) }
+            updates.withLock {
+                clearUpdateCache()
+                val file = File.createTempFile("engine-", ".tmp", context.cacheDir)
+                try {
+                    network { remote.download(version, file) }
+                    whenIdle(execution, waiting) {
+                        runInterruptible { BundledEngine.activate(context, version, file) }
+                    }
+                } finally {
+                    file.delete()
                 }
-            } finally {
-                file.delete()
             }
         }
+
+    private fun clearUpdateCache() {
+        context.cacheDir
+            .listFiles { file -> file.name.startsWith("engine-") && file.name.endsWith(".tmp") }
+            ?.forEach { it.delete() }
+    }
 
     suspend fun restore(waiting: () -> Unit): EngineSelection =
         withContext(Dispatchers.IO) {
