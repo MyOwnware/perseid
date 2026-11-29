@@ -35,8 +35,18 @@ class UnfinishedDownloadsTest {
     @Test
     fun removesOnlyStagingDirectoriesWithoutJobs() {
         val staging = files.newFolder("transfers")
-        val active = staging.resolve("active").apply { mkdir() }.resolve("track.part").apply { writeText("retain") }
-        val orphan = staging.resolve("orphan").apply { mkdir() }.resolve("track.part").apply { writeText("discard") }
+        val active =
+            staging
+                .resolve("active")
+                .apply { mkdir() }
+                .resolve("track.part")
+                .apply { writeText("retain") }
+        val orphan =
+            staging
+                .resolve("orphan")
+                .apply { mkdir() }
+                .resolve("track.part")
+                .apply { writeText("discard") }
 
         removeOrphanedPartials(staging, setOf("active"))
 

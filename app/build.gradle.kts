@@ -61,6 +61,7 @@ android {
         applicationId = "app.myownware.perseid"
         minSdk = 29
         targetSdk = 37
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = releaseVersion?.second ?: 1
         versionName = releaseVersion?.first ?: "0.0.0-dev"
         buildConfigField("String", "BUNDLED_YT_DLP_VERSION", "\"$ytDlpVersion\"")
@@ -141,4 +142,9 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
     testImplementation(libs.junit)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.compose.test.junit4)
+    androidTestImplementation(libs.compose.test.accessibility)
+    debugImplementation(libs.compose.test.manifest)
 }
