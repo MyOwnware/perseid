@@ -1,6 +1,10 @@
 # Contributing
 
-Check the [roadmap](docs/PLAN.md) and agree on scope in an issue before starting. Base the branch on current `main` and keep each change focused. Write issues, PRs, and reports in English.
+Check the [roadmap](docs/PLAN.md) and agree on scope in an issue before starting. Base each branch on current `main` and keep one small task per branch and PR. Write issues, PRs, and reports in English.
+
+Name branches after the change using `type/short-topic`. Use `feat/`, `fix/`, `perf/`, `test/`, `ci/`, `docs/`, or `chore/`. Use descriptive change names in commits and docs.
+
+Use a Conventional Commit-style PR title such as `test: add UI and integration tests on five Android versions`. Keep the description short and cover what changed, why, and how it was tested. Keep detailed validation results in the PR description.
 
 Use small GPG-signed Conventional Commits, such as `feat(download): show video qualities`. Run the checks below and include the results in the PR. Test behavior and relevant failure cases. Discuss new dependencies with the maintainer and document their version, license, and measured size.
 
@@ -8,7 +12,7 @@ Use small GPG-signed Conventional Commits, such as `feat(download): show video q
 ./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug --warning-mode fail
 ```
 
-The maintainer rebases and merges PRs and creates release tags. After a feature phase is merged, prepare the release PR for the planned version. Keep private media links, credentials, and personal information out of Git, issues, and PRs.
+The maintainer rebases and merges PRs and creates release tags. After the changes for a release are merged, prepare the release PR for the planned version. Keep private media links, credentials, and personal information out of Git, issues, and PRs.
 
 ## Android conventions
 
@@ -68,7 +72,7 @@ Run the Compose UI and loopback integration tests on the five Gradle Managed Dev
 ./gradlew :app:qualityGroupDebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
 ```
 
-The group covers APIs 29, 33, 34, 35, and 36. The PR workflow runs unit checks and one API 36 emulator job. The release workflow requires instrumentation on all five APIs before publishing. The loopback server runs inside the test process. Live site checks belong on a separate test install and use public media you have permission to download.
+The group covers APIs 29, 33, 34, 35, and 36. The PR workflow runs unit checks and one API 36 emulator job. Only `Android checks` is required to merge. The five-emulator matrix runs for release checks before publishing. The loopback server runs inside the test process. Live site checks belong on a separate test install and use public media you have permission to download.
 
 For the manual device check, open each Download, Library, and Settings screen in English, French, and Arabic. Check the largest font size and TalkBack. Queue video and audio, pull down the shade, switch apps, lock the screen, lose and restore the connection, and reboot with an unfinished transfer. Confirm that completed files open from the Library and that interrupted jobs preserve progress or explain why they cannot resume. Remove the test files and uninstall only the separate test package.
 

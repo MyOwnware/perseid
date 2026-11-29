@@ -64,32 +64,32 @@ Verify HTTP range and fragment transfers with controlled fixtures and byte or fr
 
 ## Release risks
 
-- Extractors break when sites change. Test representative public, authorized links and offer a manual update in Phase 6c. Audit the wrapper's JavaScript runtime and yt-dlp EJS for YouTube before promising support. Review update integrity, keep a working fallback and avoid changing engines during an active job. [yt-dlp documentation](https://github.com/yt-dlp/yt-dlp)
+- Extractors break when sites change. Test representative public, authorized links and offer a manual update. Audit the wrapper's JavaScript runtime and yt-dlp EJS for YouTube before promising support. Review update integrity, keep a working fallback and avoid changing engines during an active job. [yt-dlp documentation](https://github.com/yt-dlp/yt-dlp)
 - Native binaries dominate size. Measure download and installed size per ABI and the peak storage needed for staging and export. Publish only arm64-v8a. Test x86_64 on emulators and verify 16 KB page compatibility.
 - Use app-owned MediaStore Downloads entries with minSdk 29. Avoid broad storage permissions. Share with URI grants and handle files removed outside the app. Test foreground worker behavior and Android 16 job quotas before release. [MediaStore](https://developer.android.com/training/data-storage/shared/media) · [Long-running workers](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running)
 - Audit the exact bundled binaries and third-party code. Ship notices and provide corresponding source and build scripts where required. Use Android MediaMuxer for MP4 and WebM as recorded in [ADR 0006](adr/0006-platform-muxing.md).
 - Site support and permission to download are separate. Describe the app as intended for personal use with media the user is allowed to download. Respect copyright and site terms. Keep DRM and access-control bypass out of scope. [YouTube terms](https://www.youtube.com/t/terms)
 
-## Phases
+## Milestones
 
-Each implementation phase starts from up-to-date main. Use small signed commits and run available build, lint and tests. Push and open the PR only after approval. The owner performs the rebase merge and creates release tags.
+Start each task from up-to-date main. Use small signed commits and run available build, lint and tests. Push and open the PR only after approval. The owner performs the rebase merge and creates release tags.
 
-| Phase | Branch | Steps and checks | Release |
-| --- | --- | --- | --- |
-| 0 Plan | None | Cover architecture, dependencies, resume, risks and roadmap. Approve scope. | |
-| 1 Repository foundation | `phase/01-repo-foundation` | Commit repo config → rules → plan and decisions → README → policies → changelog config → templates → branding. Verify signed history and file contents. | |
-| 2 Android skeleton and CI | `phase/02-android-skeleton` | Scaffold app and Gradle → add lint and tests → run CI and install on API 29 and an emulator. | |
-| 3 Design system and icon | `phase/03-design-system` | Confirm theme → add typography, colors and controls → adapt supplied vector icon with background, foreground and monochrome. Check scaling and contrast in both themes. | |
-| 4 Link and preview | `phase/04-link-preview` | Handle paste and share → add engine metadata and preview → test bad links, missing fields and representative sites. | |
-| 5 Audio, Video and quality | `phase/05-quality-selection` | Map formats → add quality UI and defaults → test ranking, missing sizes and audio fallback. | |
-| 6a Download core | `phase/06a-download-core` | Persist jobs and run one foreground worker → merge compatible tracks → publish and share → verify transfers and playback. | |
-| 6b Download and resume | `phase/06-download-resume` | Add queue, pause, resume and recovery → exercise the interruption matrix. | |
-| 6c Current engine and manual update | `phase/06c-engine-update` | Bundle verified yt-dlp offline, add signed manual updates and rollback, and verify YouTube playback. | v0.1.0 |
-| 7 Release pipeline | `phase/07-release-pipeline` | Build signed arm64 APKs on owner-created vX.Y.Z tags → add checksums, notices, source links and notes → verify the artifact and an install. | v0.1.0 |
-| 8 Library and player | `phase/08-library-player` | Add library filters and search → local player → delete/share and missing-file behavior. | v0.2.0 |
-| 9 Settings | `phase/09-settings` | Store theme and download preferences, manage abandoned partials, and provide offline privacy and license information. | v0.3.0 |
-| 10 Polish | `phase/10-polish` | Review binaries and privacy → check devices, accessibility, recovery and performance → update screenshots and release documentation. | v1.0.0 |
+| Milestone | Steps and checks | Release |
+| --- | --- | --- |
+| 0 Plan | Cover architecture, dependencies, resume, risks and roadmap. Approve scope. | |
+| 1 Repository foundation | Commit repo config → rules → plan and decisions → README → policies → changelog config → templates → branding. Verify signed history and file contents. | |
+| 2 Android skeleton and CI | Scaffold app and Gradle → add lint and tests → run CI and install on API 29 and an emulator. | |
+| 3 Design system and icon | Confirm theme → add typography, colors and controls → adapt supplied vector icon with background, foreground and monochrome. Check scaling and contrast in both themes. | |
+| 4 Link and preview | Handle paste and share → add engine metadata and preview → test bad links, missing fields and representative sites. | |
+| 5 Audio, Video and quality | Map formats → add quality UI and defaults → test ranking, missing sizes and audio fallback. | |
+| 6a Download core | Persist jobs and run one foreground worker → merge compatible tracks → publish and share → verify transfers and playback. | |
+| 6b Download and resume | Add queue, pause, resume and recovery → exercise the interruption matrix. | |
+| 6c Current engine and manual update | Bundle verified yt-dlp offline, add signed manual updates and rollback, and verify YouTube playback. | v0.1.0 |
+| 7 Release pipeline | Build signed arm64 APKs on owner-created vX.Y.Z tags → add checksums, notices, source links and notes → verify the artifact and an install. | v0.1.0 |
+| 8 Library and player | Add library filters and search → local player → delete/share and missing-file behavior. | v0.2.0 |
+| 9 Settings | Store theme and download preferences, manage abandoned partials, and provide offline privacy and license information. | v0.3.0 |
+| 10 Polish | Review binaries and privacy → check devices, accessibility, recovery and performance → update screenshots and release documentation. | v1.0.0 |
 
-### Phase 4 Download screen order
+### Download screen order
 
 Link field → preview → Video/Audio → quality list → Download button → downloads list (active + queued) at the bottom.
