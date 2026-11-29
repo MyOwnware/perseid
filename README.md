@@ -1,65 +1,103 @@
-# Perseid
+<p align="center">
+  <img src="branding/perseid.svg" alt="Perseid icon" width="120">
+</p>
 
-Perseid is a private video and audio downloader for Android.
+<h1 align="center">Perseid</h1>
 
-Perseid is the first app in MyOwnware. It is planned to keep download history, preferences and files on the device without accounts, ads, analytics, telemetry, crash reporting or tracking. See [Privacy](PRIVACY.md).
+<p align="center">Save video and audio for offline use on Android, privately.</p>
 
-## Features
+<p align="center">
+  <a href="https://github.com/MyOwnware/perseid/releases/latest"><img src="https://img.shields.io/github/v/release/MyOwnware/perseid?label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0 license"></a>
+  <a href="#install-and-update"><img src="https://img.shields.io/badge/Android-10%2B-green" alt="Android 10 and later"></a>
+  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/privacy-no%20tracking-121417" alt="No tracking"></a>
+</p>
 
-- Paste or share a public media link to preview its thumbnail, title, author and duration when available.
-- Choose Audio or Video from the available formats. Video defaults to the best available quality up to 1080p when available. Audio prefers m4a and otherwise keeps the best available audio format.
-- Download in the background, pause and resume, and save finished files to Download/Perseid/.
-- Planned — search, play, share and delete downloads from a local library.
-- Update or restore the download engine from Settings.
-- Planned — change theme and download defaults.
+<p align="center">
+  <strong><a href="https://github.com/MyOwnware/perseid/releases/latest">Download the APK</a></strong>
+  · Android 10+ · arm64-v8a
+</p>
 
-## Install
-
-Perseid releases are for **Android 10 or later** on **arm64-v8a** devices.
-
-1. Open [GitHub Releases](https://github.com/MyOwnware/perseid/releases) and download the APK and its matching `.apk.sha256` file from the same release.
-2. Before installing, verify both files on a computer. These commands use v0.1.0 as an example. On macOS, use `shasum -a 256 -c` in place of `sha256sum -c`.
-
-   ```sh
-   sha256sum -c perseid-video-downloader-v0.1.0-arm64.apk.sha256
-   apksigner verify --print-certs perseid-video-downloader-v0.1.0-arm64.apk
-   ```
-
-   Confirm the checksum reports `OK` and compare the signer certificate SHA-256 digest with the fingerprint in the release notes. `apksigner` is part of Android SDK Build-Tools. [Android signing tool documentation](https://developer.android.com/tools/apksigner)
-3. Copy the verified APK to your phone and open it from Downloads. If Android prompts you, open **Settings**, turn on **Allow from this source** for the app opening the APK, then return and tap **Install**. You can switch the permission off after installation.
-
-Perseid checks for download-engine updates only when asked and never checks for app updates. An app such as Obtainium can track the Perseid repository on GitHub for APK updates. [Obtainium](https://obtainium.imranr.dev/)
-
-## Build from source
-
-Use JDK 21 and install Android SDK Platform 37.2 and Build-Tools 36.0.0.
-Set `ANDROID_HOME` to the SDK location or open the project in Android Studio.
-
-```sh
-./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug --warning-mode fail
-```
-
-The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. It opens
-the Download screen and supports arm64-v8a devices and x86_64 emulators.
+<p align="center">
+  <img src="docs/assets/demo.gif" width="360" alt="Share a link with Perseid, preview the video, download it, and open the saved file">
+</p>
 
 ## Screenshots
 
-See the French and Arabic screenshots in light and dark themes for
-[Download](docs/design/v0.4.0/README.md), [Library](docs/design/library-08/README.md),
-and [Settings](docs/design/settings-09/README.md). The
-[download recovery](docs/design/download-06b/) and [engine update](docs/design/engine-06c/)
-captures document those flows.
-The playback screenshot shows Big Buck Bunny, © 2008 Blender Foundation / www.bigbuckbunny.org. [CC BY 3.0 attribution](https://peach.blender.org/about/).
+| Screen | Light | Dark |
+| --- | --- | --- |
+| Download | <img src="docs/assets/download-light.webp" width="240" alt="Empty Download screen in light mode"> | <img src="docs/assets/download-dark.webp" width="240" alt="Empty Download screen in dark mode"> |
+| Preview | <img src="docs/assets/preview-light.webp" width="240" alt="Video preview and download options in light mode"> | <img src="docs/assets/preview-dark.webp" width="240" alt="Video preview and download options in dark mode"> |
+| Download sections | <img src="docs/assets/sections-light.webp" width="240" alt="Download screen with an active transfer, a paused transfer, and recently saved items in light mode"> | <img src="docs/assets/sections-dark.webp" width="240" alt="Download screen with an active transfer, a paused transfer, and recently saved items in dark mode"> |
+| Library | <img src="docs/assets/library-light.webp" width="240" alt="Saved downloads in the light Library"> | <img src="docs/assets/library-dark.webp" width="240" alt="Saved downloads in the dark Library"> |
+| Settings | <img src="docs/assets/settings-light.webp" width="240" alt="Appearance, download and storage settings in light mode"> | <img src="docs/assets/settings-dark.webp" width="240" alt="Appearance, download and storage settings in dark mode"> |
 
-## License
+**Arabic (right-to-left)**
 
-Perseid is licensed under [GPL-3.0](LICENSE). See [engine notices and source links](app/src/main/assets/licenses/download-engine.txt) and the [roadmap](docs/PLAN.md).
+<img src="docs/assets/library-ar.webp" width="240" alt="Perseid Library in Arabic with right-to-left navigation">
 
-## Use
+## Features
 
-Perseid is for personal use with media you are allowed to download. Respect copyright and each site's terms.
+- Share or paste a public media link to see a preview and available formats.
+- Save video or just the audio. The default video setting picks the best available quality up to 1080p.
+- Queue links and let Perseid download them one at a time in the background. Pause and resume manually, or let a transfer resume after a connection loss when the source supports it.
+- Find finished files in `Download/Perseid/`. Search, play, share, or delete them in Library.
+- Use Perseid in English, French, or Arabic. Choose your theme and download defaults in Settings.
+- Check for download engine updates manually in Settings. Restore the previous engine if an update causes problems.
 
-## Known limitations
+**Privacy.** Perseid has no account, ads, analytics, telemetry, crash reporting, or tracking. Your settings and download history stay on your device. Media sites receive requests when you preview or download a link. GitHub receives requests when you manually check for an engine update. [Privacy details](PRIVACY.md)
 
-- Instagram: many posts require sign-in. Perseid works with posts the site makes accessible without signing in.
-- An outdated engine can receive HTTP 403 during a YouTube download or resume. Check for an engine update in Settings. If retries run out, Perseid keeps the partial files and offers **Start again** or **Cancel**. [Issue #9](https://github.com/MyOwnware/perseid/issues/9)
+**Supported sites.** Perseid uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) to handle public links from YouTube, TikTok, Facebook, X and many more sites. Availability and formats depend on the link, the site, and the engine version. Perseid has no sign-in or DRM support. Save media you have permission to download and follow each site's terms.
+
+## Install and update
+
+1. Open the [latest GitHub release](https://github.com/MyOwnware/perseid/releases/latest) on your Android device and download the arm64 APK under **Assets**.
+2. Open the APK from Downloads and tap **Install**. If prompted, enable **Allow from this source** for the app opening the file. You can turn that permission off afterward.
+
+To get update notifications, open **Add App** in [Obtainium](https://obtainium.imranr.dev/) and enter `https://github.com/MyOwnware/perseid` as the source URL.
+
+### Verify (optional)
+
+Download the matching `.apk.sha256` file from the same release. In the directory with both files, verify the checksum and signing certificate. These commands use v0.5.2 as an example.
+
+```sh
+sha256sum -c perseid-video-downloader-v0.5.2-arm64.apk.sha256
+apksigner verify --print-certs perseid-video-downloader-v0.5.2-arm64.apk
+```
+
+Look for `OK` and compare the signer certificate SHA-256 digest with the fingerprint in the [release notes](https://github.com/MyOwnware/perseid/releases/tag/v0.5.2). On macOS, use `shasum -a 256 -c` for the checksum. Android SDK Build-Tools includes [apksigner](https://developer.android.com/tools/apksigner).
+
+## FAQ
+
+**Why isn't Perseid on the Play Store?** Google Play restricts apps that enable unauthorized downloads of copyrighted media, and YouTube limits third-party downloads. Perseid distributes signed APKs through GitHub Releases. [Google Play policy](https://support.google.com/googleplay/android-developer/answer/9888072) · [YouTube terms](https://www.youtube.com/t/terms)
+
+**Why is there no login?** Downloads, history, and preferences live on your device. Perseid opens media that the source site makes accessible without signing in.
+
+**Does Instagram work?** Some public posts work. Instagram often requires sign-in, and a public post can still be unavailable to the download engine.
+
+**What takes up storage?** Finished files live in `Download/Perseid/`. The installed app, engine, and unfinished downloads also use space. Open **Settings → Storage → Details** to see what uses space and clear eligible unfinished downloads. Library lets you delete saved files.
+
+**When should I update the engine?** Try **Settings → Update download engine** if a link that used to work starts failing. You can restore the previous engine from Settings. Sites can change before an engine update is available.
+
+## Build from source
+
+Use JDK 21, Android SDK Platform 37.2, and Build-Tools 36.0.0. Set `ANDROID_HOME` to the SDK location or open the project in Android Studio.
+
+```sh
+./gradlew assembleDebug
+```
+
+The APK is at `app/build/outputs/apk/debug/app-debug.apk` and supports arm64-v8a devices and x86_64 emulators. See [CONTRIBUTING.md](CONTRIBUTING.md) for checks, emulator tests, and release procedures.
+
+## License and credits
+
+Perseid is licensed under [GPL-3.0](LICENSE). It uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), [youtubedl-android](https://github.com/yausername/youtubedl-android), [Python](https://www.python.org/), [QuickJS](https://bellard.org/quickjs/), and [Bouncy Castle](https://www.bouncycastle.org/). See the [third-party notices and corresponding sources](app/src/main/assets/licenses/download-engine.txt).
+
+### Sample media
+
+- [NASA | Perpetual Ocean](https://www.youtube.com/watch?v=CCmTY0PKGDs), [NASA Goddard Scientific Visualization Studio](https://svs.gsfc.nasa.gov/3827/), U.S. public domain.
+- [How to Safely Watch a Solar Eclipse](https://www.youtube.com/watch?v=ExonFXrnHKE), [NASA Goddard Scientific Visualization Studio](https://svs.gsfc.nasa.gov/12637/), U.S. public-domain visuals.
+- [NASA | Dynamic Earth](https://www.youtube.com/watch?v=ujBi9Ba8hqs), [NASA Goddard Scientific Visualization Studio](https://svs.gsfc.nasa.gov/11003/), U.S. public domain.
+- [Big Buck Bunny](https://www.youtube.com/watch?v=YE7VzlLtp-4), © 2008 Blender Foundation / www.bigbuckbunny.org, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). [Film credits and license](https://peach.blender.org/about/).
+
+<p align="center">Made by MyOwnware with ❤️</p>
