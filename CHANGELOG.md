@@ -1,6 +1,13 @@
 # Changelog
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.5.2] - 2026-11-29
+
+
+### Under the hood
+
+- read native system bar appearance on android 11 and above
+
 ## [0.5.1] - 2026-11-29
 
 
