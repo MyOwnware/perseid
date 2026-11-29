@@ -8,6 +8,7 @@ compose-bom = "2026.11.01"
 activity-compose = "1.13.0"
 junit = "4.13.2"
 androidx-test = "1.7.0"
+benchmark = "1.5.0"
 ktlint = "1.8.0"
 detekt = "1.23.8"
 
@@ -30,6 +31,7 @@ activity-compose = { module = "androidx.activity:activity-compose", version.ref 
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui = { module = "androidx.compose.ui:ui" }
+macrobenchmark = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test" }
 compose-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 compose-test-accessibility = { module = "androidx.compose.ui:ui-test-junit4-accessibility" }
