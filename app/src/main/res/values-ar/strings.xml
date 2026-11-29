@@ -24,6 +24,7 @@
   <string name="settings_version">الإصدار %1$s</string>
   <string name="settings_close">إغلاق</string>
   <string name="media_video">فيديو</string>
+  <string name="media_original">الأصلي</string>
   <string name="media_audio">صوت</string>
   <string name="media_resolution">%1$sp</string>
   <string name="download_waiting">بانتظار الاتصال</string>
@@ -113,14 +114,13 @@
   <string name="settings_quality_best">أفضل جودة متاحة</string>
   <string name="settings_quality_default">أفضل جودة حتى %1$s</string>
   <string name="settings_storage">التخزين</string>
-  <string name="settings_storage_total">يستخدم Perseid مساحة %1$s على هذا الهاتف</string>
-  <string name="settings_storage_app">التطبيق المثبّت: %1$s</string>
+  <string name="settings_storage_summary">%1$s · التفاصيل</string>
+  <string name="settings_storage_details">تفاصيل التخزين</string>
+  <string name="settings_back">رجوع</string>
+  <string name="settings_storage_total">يستخدم Perseid مساحة %1$s</string>
+  <string name="settings_storage_app">التطبيق: %1$s</string>
   <string name="settings_storage_engine">محرك التنزيل: %1$s</string>
-  <string name="settings_storage_previous_engine">المحرك السابق: %1$s</string>
-  <string name="settings_storage_partials">التنزيلات الجزئية: %1$s</string>
-  <string name="settings_storage_cache">الملفات المؤقتة: %1$s</string>
-  <string name="settings_storage_database">قاعدة البيانات: %1$s</string>
-  <string name="settings_storage_other">بيانات التطبيق الأخرى: %1$s</string>
+  <string name="settings_storage_other">أخرى: %1$s</string>
   <string name="settings_storage_path">مكان الحفظ: %1$s</string>
   <string name="settings_storage_unfinished">التنزيلات غير المكتملة: %1$s</string>
   <string name="settings_storage_unknown">جارٍ التحقق…</string>
@@ -156,4 +156,12 @@
   <string name="preview_title_site">فيديو من %1$s</string>
   <string name="download_section_label">%1$s · %2$s</string>
   <string name="download_quality">الجودة</string>
+  <plurals name="media_bytes">
+    <item quantity="zero">%1$s بايت</item>
+    <item quantity="one">%1$s بايت</item>
+    <item quantity="two">%1$s بايتان</item>
+    <item quantity="few">%1$s بايتات</item>
+    <item quantity="many">%1$s بايت</item>
+    <item quantity="other">%1$s بايت</item>
+  </plurals>
 </resources>

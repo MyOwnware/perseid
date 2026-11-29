@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,13 +68,15 @@ private enum class Destination(
     Download(R.string.download_title, R.drawable.ic_download),
     Library(R.string.library_title, R.drawable.ic_video_library),
     Settings(R.string.settings_title, R.drawable.ic_settings),
+    Storage(R.string.settings_storage_details, R.drawable.ic_settings),
 }
 
 @Composable
 internal fun PerseidShell(
     download: DownloadViewModel,
     library: () -> LibraryViewModel,
-    settingsContent: @Composable () -> Unit,
+    settingsContent: @Composable (() -> Unit) -> Unit,
+    storageContent: @Composable () -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.Download) }
     val state by download.state.collectAsState()
@@ -85,16 +88,22 @@ internal fun PerseidShell(
             handledShare = state.shareRevision
         }
     }
-    BackHandler(destination != Destination.Download) { destination = Destination.Download }
+    val inStorage = destination == Destination.Storage
+    val closeStorage: (() -> Unit)? = if (inStorage) ({ destination = Destination.Settings }) else null
+    BackHandler(destination != Destination.Download) {
+        destination = if (inStorage) Destination.Settings else Destination.Download
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-        topBar = { PerseidTopBar(stringResource(destination.title)) },
+        topBar = { PerseidTopBar(stringResource(destination.title), onBack = closeStorage) },
         snackbarHost = { SnackbarHost(snackbars) },
-        bottomBar = { DestinationBar(destination) { destination = it } },
+        bottomBar = {
+            DestinationBar(if (inStorage) Destination.Settings else destination) { destination = it }
+        },
     ) { insets ->
         Box(
             Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets),
@@ -114,7 +123,8 @@ internal fun PerseidShell(
             } else {
                 DestinationContent(
                     destination,
-                    settingsContent = settingsContent,
+                    settingsContent = { settingsContent { destination = Destination.Storage } },
+                    storageContent = storageContent,
                     downloadContent = {
                         DownloadScreen(download, library, snackbars) { destination = Destination.Library }
                     },
@@ -128,19 +138,22 @@ internal fun PerseidShell(
 private fun DestinationContent(
     destination: Destination,
     settingsContent: @Composable () -> Unit,
+    storageContent: @Composable () -> Unit,
     downloadContent: @Composable () -> Unit,
 ) {
+    val scroll = key(destination == Destination.Storage) { rememberScrollState() }
     Column(
         Modifier
             .widthIn(max = 600.dp)
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(horizontal = DesignSize.Gutter, vertical = DesignSize.Section),
     ) {
         when (destination) {
             Destination.Download -> downloadContent()
             Destination.Library -> Unit
             Destination.Settings -> settingsContent()
+            Destination.Storage -> storageContent()
         }
     }
 }
@@ -160,7 +173,7 @@ private fun DestinationBar(
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .selectableGroup(),
         ) {
-            for (tab in Destination.entries) {
+            for (tab in listOf(Destination.Download, Destination.Library, Destination.Settings)) {
                 DestinationTab(tab, tab == selected, { onSelect(tab) }, Modifier.weight(1f))
             }
         }

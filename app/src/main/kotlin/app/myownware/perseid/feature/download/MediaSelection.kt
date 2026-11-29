@@ -107,12 +107,12 @@ private fun VideoOptions(
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         ) {
             Text(stringResource(R.string.download_quality), Modifier.weight(1f))
-            Text(optionLabel(current, R.string.media_video))
+            Text(optionLabel(current, R.string.media_original))
             Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null)
         }
         DropdownMenu(open, { open = false }) {
             options.forEachIndexed { index, option ->
-                DropdownMenuItem(text = { Text(optionLabel(option, R.string.media_video)) }, onClick = {
+                DropdownMenuItem(text = { Text(optionLabel(option, R.string.media_original)) }, onClick = {
                     onSelect(index)
                     open = false
                 })
