@@ -1,6 +1,6 @@
 # Contributing
 
-Check the [roadmap](docs/PLAN.md) and agree on scope in an issue before starting. Base each branch on current `main` and keep one small task per branch and PR. Write issues, PRs, and reports in English.
+Agree on scope in an issue before starting. Base each branch on current `main` and keep one small task per branch and PR.
 
 Name branches after the change using `type/short-topic`. Use `feat/`, `fix/`, `perf/`, `test/`, `ci/`, `docs/`, or `chore/`. Use descriptive change names in commits and docs.
 
