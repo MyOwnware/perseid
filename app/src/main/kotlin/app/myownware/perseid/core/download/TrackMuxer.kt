@@ -57,6 +57,11 @@ private fun muxTracks(
             }
             val videoTrack = muxer.addTrack(videoFormat)
             val audioTrack = muxer.addTrack(audio.selectTrack(audioMimes))
+            // AAC priming can precede time zero, which MediaMuxer cannot write.
+            while (audio.sampleSize >= 0 && audio.sampleTime < 0) {
+                audio.advance()
+            }
+            if (video.sampleTime < 0 || audio.sampleTime < 0) throw DownloadFailure(DownloadError.Merge)
             muxer.start()
             writeTracks(muxer, video, videoTrack, audio, audioTrack)
             muxer.stop()
