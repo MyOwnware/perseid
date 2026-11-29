@@ -48,9 +48,9 @@ jobs:
       - uses: ./.github/actions/android-setup
       - name: Enable emulator acceleration
         run: |
-          echo 'KERNEL=="kvm", MODE="0666", GROUP="kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+          test -c /dev/kvm || { echo 'The hosted runner did not expose /dev/kvm' >&2; exit 1; }
+          sudo chown "$(id -u)" /dev/kvm
+          test -r /dev/kvm
           test -w /dev/kvm
       - name: Run UI and integration tests
         env:
