@@ -51,6 +51,19 @@ internal class EngineStore(
                 throw failure
             }
         }
+        prune(selection)
+    }
+
+    fun recover() {
+        listOf(directory, executable.parentFile!!).forEach { location ->
+            location
+                .listFiles { file -> file.name.startsWith("pending-") && file.name.endsWith(".tmp") }
+                ?.forEach { it.delete() }
+        }
+        selection()?.let(::prune)
+    }
+
+    private fun prune(selection: EngineSelection) {
         val retained = setOfNotNull(archive(selection.current).name, selection.previous?.let(::archive)?.name)
         directory
             .listFiles()

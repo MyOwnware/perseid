@@ -18,7 +18,8 @@ class EngineStoreTest {
     @Test
     fun restorePersistsAcrossReopenAndRetainsTheOtherVersion() {
         val directory = folder.newFolder("engine")
-        val active = File(folder.newFolder("wrapper"), "yt-dlp")
+        val wrapper = folder.newFolder("wrapper")
+        val active = File(wrapper, "yt-dlp")
         val store = EngineStore(directory, active)
         val old = "2025.11.12"
         val current = "2026.10.26"
@@ -27,7 +28,13 @@ class EngineStoreTest {
         store.select(EngineSelection(current, old, current))
         assertEquals("current", active.readText())
         store.restore()
+        store.save("2026.9.1", "unused".byteInputStream())
+        File(directory, "pending-selection.tmp").writeText("interrupted")
+        File(wrapper, "pending-link.tmp").writeText("interrupted")
         val restarted = EngineStore(directory, active)
+        restarted.recover()
+        assertEquals(setOf("selection", "release-$old", "release-$current"), directory.list().orEmpty().toSet())
+        assertEquals(listOf("yt-dlp"), wrapper.list()?.asList())
         val selected = requireNotNull(restarted.selection())
         assertEquals(EngineSelection(old, current, current), selected)
         restarted.sync(selected)

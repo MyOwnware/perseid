@@ -19,6 +19,7 @@ internal object BundledEngine {
         YoutubeDL.init(context)
         cleanEngineSetup(context)
         val storage = EngineStore(File(context.noBackupFilesDir, "download-engine"), executable)
+        storage.recover()
         val selection = initialize(context, storage, executable, existing)
         store = storage
         return selection
