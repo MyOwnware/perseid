@@ -1,6 +1,40 @@
 # Changelog
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.5.0] - 2026-11-29
+
+
+### Fixes
+
+- remove unused engine and transfer files
+
+- keep audio when the first sample is before zero
+
+- remove library fixtures after each run
+
+- prune interrupted engine updates
+
+- clean engine scratch after use
+
+
+### Under the hood
+
+- add instrumented quality coverage
+
+- run ui tests on managed devices
+
+- measure startup and library scrolling
+
+- expand localized ui and privacy checks
+
+- keep test artifacts out of git
+
+- gate publishing on five android versions
+
+- grant emulator access to the kvm device
+
+- record contribution conventions
+
 ## [0.4.1] - 2026-11-28
 
 
