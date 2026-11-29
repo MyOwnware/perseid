@@ -9,4 +9,4 @@
 | Off-white foreground | `#F2EFE8` |
 | Amber accent | `#E8A13A` |
 
-Use the supplied artwork for the adaptive icon. The Android assets will include separate foreground and background layers and a monochrome drawable.
+The Android adaptive icon uses the `#121417` background, the `perseid_mark` foreground and the `perseid_mark_monochrome` themed icon.
