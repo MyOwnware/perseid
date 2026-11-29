@@ -70,6 +70,26 @@ android {
         }
     }
 
+    testOptions {
+        managedDevices {
+            val testApis = listOf(29, 33, 34, 35, 36)
+            localDevices {
+                for (api in testApis) {
+                    create("qualityApi$api") {
+                        device = "Pixel 2"
+                        apiLevel = api
+                        require64Bit = true
+                        testedAbi = "x86_64"
+                        systemImageSource = if (api == 29 || api == 35) "google" else "aosp"
+                    }
+                }
+            }
+            groups.create("quality") {
+                for (api in testApis) targetDevices.add(allDevices.getByName("qualityApi$api"))
+            }
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
