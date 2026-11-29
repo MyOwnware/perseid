@@ -16,10 +16,6 @@ captures/
 !.env.example
 .DS_Store
 
-/CLAUDE.md
-/CLAUDE.local.md
-/.codex/
-/.claude/
 *.log
 *.tmp
 *.tmp.sh
