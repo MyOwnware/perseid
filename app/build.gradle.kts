@@ -130,6 +130,12 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        create("benchmark") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".qualitybenchmark"
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 }
 
