@@ -100,4 +100,4 @@ Perseid is licensed under [GPL-3.0](LICENSE). It uses [yt-dlp](https://github.co
 - [NASA | Dynamic Earth](https://www.youtube.com/watch?v=ujBi9Ba8hqs), [NASA Goddard Scientific Visualization Studio](https://svs.gsfc.nasa.gov/11003/), U.S. public domain.
 - [Big Buck Bunny](https://www.youtube.com/watch?v=YE7VzlLtp-4), © 2008 Blender Foundation / www.bigbuckbunny.org, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). [Film credits and license](https://peach.blender.org/about/).
 
-<p align="center">Made by MyOwnware with ❤️</p>
+<p align="center">Made by <a href="https://github.com/MyOwnware">MyOwnware</a> with ❤️</p>
