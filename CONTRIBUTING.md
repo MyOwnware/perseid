@@ -78,4 +78,4 @@ Run the cold start and Library scrolling benchmarks on a physical device:
 ./gradlew :benchmark:connectedBenchmarkAndroidTest -PperseidArm64=true
 ```
 
-Use a device with stable battery and thermal conditions. The benchmark target uses its own package and creates empty MediaStore entries for the Library fixture. Delete those entries from the benchmark Library or remove the entries owned by the benchmark package before uninstalling both benchmark packages.
+Use a device with stable battery and thermal conditions. The benchmark target uses its own package and removes its Library fixture after each test run.
