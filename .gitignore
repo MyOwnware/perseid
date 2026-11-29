@@ -22,3 +22,11 @@ captures/
 /.codex/
 /.claude/
 *.log
+*.tmp
+*.tmp.sh
+*.perfetto-trace
+*-benchmarkData.json
+test-artifacts/
+test-results/
+test-screenshots/
+/docs/testing/TEST_REPORT-*.md
