@@ -60,6 +60,7 @@ internal fun MiniPlayer(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            RepeatButton(player)
             PlayPauseButton(player)
             IconButton(onClick = { player.stopAndClear() }) {
                 Icon(painterResource(R.drawable.ic_close), stringResource(R.string.player_stop))

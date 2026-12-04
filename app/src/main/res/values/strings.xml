@@ -183,4 +183,7 @@
   <string name="player_collapse">Réduire le lecteur</string>
   <string name="player_open_with">Ouvrir avec une autre app</string>
   <string name="player_toggle_controls">Afficher ou masquer les commandes</string>
+  <string name="player_repeat_off">Ne pas répéter</string>
+  <string name="player_repeat_all">Répéter la liste</string>
+  <string name="player_repeat_one">Répéter ce fichier</string>
 </resources>

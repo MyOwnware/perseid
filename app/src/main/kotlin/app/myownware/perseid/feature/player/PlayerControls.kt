@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -40,6 +42,7 @@ import androidx.media3.ui.compose.state.rememberNextButtonState
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import androidx.media3.ui.compose.state.rememberPreviousButtonState
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
+import androidx.media3.ui.compose.state.rememberRepeatButtonState
 import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.locale.formatTimestamp
@@ -88,6 +91,30 @@ internal fun PlayPauseButton(
         }
     IconButton(onClick = state::onClick, modifier = modifier, enabled = state.isEnabled) {
         Icon(painterResource(icon), label, tint = if (large) colors.onPrimary else colors.onSurface)
+    }
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+@Composable
+internal fun RepeatButton(player: Player) {
+    val state = rememberRepeatButtonState(player, RepeatModes)
+    val (icon, label) =
+        when (state.repeatModeState) {
+            Player.REPEAT_MODE_ONE -> R.drawable.ic_repeat_one to R.string.player_repeat_one
+            Player.REPEAT_MODE_ALL -> R.drawable.ic_repeat to R.string.player_repeat_all
+            else -> R.drawable.ic_repeat to R.string.player_repeat_off
+        }
+    val on = state.repeatModeState != Player.REPEAT_MODE_OFF
+    val colors = MaterialTheme.colorScheme
+    IconButton(onClick = state::onClick, enabled = state.isEnabled) {
+        Icon(
+            painterResource(icon),
+            stringResource(label),
+            Modifier
+                .background(if (on) colors.primary else Color.Transparent, CircleShape)
+                .padding(DesignSize.Tiny),
+            tint = if (on) colors.onPrimary else colors.onSurfaceVariant,
+        )
     }
 }
 
@@ -154,6 +181,7 @@ private fun TimeLabel(ms: Long) {
     )
 }
 
+private val RepeatModes = listOf(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ALL, Player.REPEAT_MODE_ONE)
 private val PLAY_BUTTON_SIZE = 64.dp
 private const val PROGRESS_TICK_MS = 500L
 private const val INACTIVE_TRACK_ALPHA = 0.15f
