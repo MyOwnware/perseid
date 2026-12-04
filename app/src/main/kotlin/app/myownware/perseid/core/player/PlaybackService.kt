@@ -8,9 +8,14 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import app.myownware.perseid.MainActivity
+import app.myownware.perseid.PerseidApp
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
 
 internal class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private var memory: PlaybackMemory? = null
+    private val scope = MainScope()
 
     override fun onCreate() {
         super.onCreate()
@@ -26,6 +31,8 @@ internal class PlaybackService : MediaSessionService() {
                 .setAudioAttributes(audio, true)
                 .setHandleAudioBecomingNoisy(true)
                 .build()
+        val history = (application as PerseidApp).container.playbackHistory
+        memory = PlaybackMemory(player, history, scope).also(player::addListener)
         val open =
             PendingIntent.getActivity(
                 this,
@@ -39,6 +46,8 @@ internal class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
+        memory?.saveCurrent()
+        scope.cancel()
         session?.run {
             player.release()
             release()

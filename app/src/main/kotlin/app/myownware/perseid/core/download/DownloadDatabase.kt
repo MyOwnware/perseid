@@ -67,6 +67,8 @@ internal data class DownloadJob(
     val durationSeconds: Long? = null,
     val sizeBytes: Long? = null,
     val folderId: Long? = null,
+    val playbackMs: Long? = null,
+    val playedAt: Long? = null,
 ) {
     val canCancel get() = state !in setOf(JobState.Publishing, JobState.Cancelling, JobState.Saved, JobState.Cancelled)
     val active
@@ -235,6 +237,20 @@ internal abstract class LibraryDao {
     )
 }
 
+@Dao
+internal interface PlaybackDao {
+    @Query(
+        "UPDATE downloads SET playbackMs = :positionMs, playedAt = :at, " +
+            "durationSeconds = COALESCE(durationSeconds, :durationSeconds) WHERE id = :id AND state = 'Saved'",
+    )
+    suspend fun savePlayback(
+        id: String,
+        positionMs: Long?,
+        at: Long,
+        durationSeconds: Long?,
+    )
+}
+
 internal suspend fun DownloadDao.transition(
     id: String,
     expected: JobState,
@@ -243,11 +259,12 @@ internal suspend fun DownloadDao.transition(
 
 @Database(
     entities = [DownloadJob::class, LibraryFolder::class],
-    version = 4,
+    version = 5,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 internal abstract class DownloadDatabase : RoomDatabase() {
@@ -256,4 +273,6 @@ internal abstract class DownloadDatabase : RoomDatabase() {
     abstract fun library(): LibraryDao
 
     abstract fun storage(): StorageDao
+
+    abstract fun playback(): PlaybackDao
 }
