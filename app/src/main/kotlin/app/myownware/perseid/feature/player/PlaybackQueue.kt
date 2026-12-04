@@ -12,10 +12,13 @@ import java.io.File
 
 internal fun List<QueuedMedia>.playable() = filter { it.job.state == JobState.Saved && it.job.contentUri != null }
 
-internal fun Player.playQueue(queue: List<QueuedMedia>) {
+internal fun Player.playQueue(
+    queue: List<QueuedMedia>,
+    startId: String,
+) {
     val items = queue.mapNotNull { it.toMediaItem() }
     if (items.isEmpty()) return
-    setMediaItems(items)
+    setMediaItems(items, items.indexOfFirst { it.mediaId == startId }.coerceAtLeast(0), 0)
     prepare()
     play()
 }

@@ -15,11 +15,14 @@ internal class Playback(
     val player: Player,
     val screenOpen: MutableState<Boolean>,
 ) {
-    fun play(queue: List<QueuedMedia>) {
+    fun play(
+        queue: List<QueuedMedia>,
+        start: DownloadJob? = null,
+    ) {
         val playable = queue.playable()
-        if (playable.isEmpty()) return
-        player.playQueue(playable)
-        if (playable.first().job.type == MediaType.Video) screenOpen.value = true
+        val first = playable.firstOrNull { it.job.id == start?.id } ?: playable.firstOrNull() ?: return
+        player.playQueue(playable, first.job.id)
+        if (first.job.type == MediaType.Video) screenOpen.value = true
     }
 }
 
