@@ -172,4 +172,14 @@
     <item quantity="one">%1$s item</item>
     <item quantity="other">%1$s items</item>
   </plurals>
+  <string name="library_folder_play">Play folder</string>
+  <string name="player_play">Play</string>
+  <string name="player_pause">Pause</string>
+  <string name="player_next">Next</string>
+  <string name="player_previous">Previous</string>
+  <string name="player_stop">Stop playback</string>
+  <string name="player_open">Open player</string>
+  <string name="player_collapse">Minimize player</string>
+  <string name="player_open_with">Open with another app</string>
+  <string name="player_toggle_controls">Show or hide controls</string>
 </resources>

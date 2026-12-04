@@ -27,6 +27,7 @@ import app.myownware.perseid.core.locale.changeAppLanguage
 import app.myownware.perseid.core.locale.localizedContext
 import app.myownware.perseid.feature.download.DownloadViewModel
 import app.myownware.perseid.feature.library.LibraryViewModel
+import app.myownware.perseid.feature.player.PlayerHost
 import app.myownware.perseid.feature.settings.EngineUpdateViewModel
 import app.myownware.perseid.feature.settings.SettingsScreen
 import app.myownware.perseid.feature.settings.StorageDetailsScreen
@@ -83,16 +84,18 @@ class MainActivity : ComponentActivity() {
             val dark = selected.theme.isDark()
             SideEffect { updateSystemBars(dark) }
             PerseidTheme(dark = dark) {
-                PerseidShell(
-                    download,
-                    { library },
-                    settingsContent = { openStorage ->
-                        SettingsScreen(appLanguage(this), ::selectLanguage, engineUpdate, preferences) {
-                            StorageSummary(storage, openStorage)
-                        }
-                    },
-                    storageContent = { StorageDetailsScreen(storage) },
-                )
+                PlayerHost {
+                    PerseidShell(
+                        download,
+                        { library },
+                        settingsContent = { openStorage ->
+                            SettingsScreen(appLanguage(this), ::selectLanguage, engineUpdate, preferences) {
+                                StorageSummary(storage, openStorage)
+                            }
+                        },
+                        storageContent = { StorageDetailsScreen(storage) },
+                    )
+                }
             }
         }
     }

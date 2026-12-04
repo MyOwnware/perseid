@@ -38,6 +38,8 @@ import app.myownware.perseid.core.design.SecondaryButton
 import app.myownware.perseid.core.design.downloadTitle
 import app.myownware.perseid.core.download.DownloadJob
 import app.myownware.perseid.core.download.launchSavedMedia
+import app.myownware.perseid.feature.player.LocalPlayback
+import app.myownware.perseid.feature.player.QueuedMedia
 import kotlinx.coroutines.launch
 
 @Composable
@@ -139,17 +141,20 @@ internal fun LibraryItem(
     val context = LocalContext.current
     val deleteFailure = stringResource(R.string.library_delete_failed)
     val openFailure = stringResource(R.string.download_open_failed)
+    val playback = LocalPlayback.current
+    val title = downloadTitle(item)
     val launch: (Boolean) -> Unit = { share ->
         val media = item.libraryMedia()
         if (media == null || !launchSavedMedia(context, media, share)) {
             scope.launch { snackbars.showSnackbar(openFailure) }
         }
     }
-    val actions = LibraryRowActions({ launch(false) }, { launch(true) }, { confirm = true }, { moving = true })
+    val open = { if (playback == null) launch(false) else playback.play(listOf(QueuedMedia(item, title))) }
+    val actions = LibraryRowActions(open, { launch(true) }, { confirm = true }, { moving = true })
     LibraryRow(item, actions, showSavedCheck)
     if (moving) MoveToFolder(item, viewModel) { moving = false }
     if (confirm) {
-        ConfirmLibraryDelete(downloadTitle(item), onCancel = { confirm = false }) {
+        ConfirmLibraryDelete(title, onCancel = { confirm = false }) {
             confirm = false
             scope.launch {
                 if (!viewModel.delete(item)) snackbars.showSnackbar(deleteFailure)

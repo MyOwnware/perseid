@@ -61,6 +61,7 @@ import app.myownware.perseid.feature.download.DownloadViewModel
 import app.myownware.perseid.feature.library.LibraryScreen
 import app.myownware.perseid.feature.library.LibraryTopBar
 import app.myownware.perseid.feature.library.LibraryViewModel
+import app.myownware.perseid.feature.player.PlayerBar
 
 private enum class Destination(
     val title: Int,
@@ -103,7 +104,10 @@ internal fun PerseidShell(
         topBar = { ShellTopBar(destination, library, closeStorage) },
         snackbarHost = { SnackbarHost(snackbars) },
         bottomBar = {
-            DestinationBar(if (inStorage) Destination.Settings else destination) { destination = it }
+            Column {
+                PlayerBar()
+                DestinationBar(if (inStorage) Destination.Settings else destination) { destination = it }
+            }
         },
     ) { insets ->
         Box(
