@@ -182,4 +182,7 @@
   <string name="player_collapse">Minimize player</string>
   <string name="player_open_with">Open with another app</string>
   <string name="player_toggle_controls">Show or hide controls</string>
+  <string name="player_repeat_off">Repeat off</string>
+  <string name="player_repeat_all">Repeat all</string>
+  <string name="player_repeat_one">Repeat this file</string>
 </resources>

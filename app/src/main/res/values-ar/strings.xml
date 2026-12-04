@@ -194,4 +194,7 @@
   <string name="player_collapse">تصغير المشغّل</string>
   <string name="player_open_with">فتح بتطبيق آخر</string>
   <string name="player_toggle_controls">إظهار عناصر التحكم أو إخفاؤها</string>
+  <string name="player_repeat_off">بدون تكرار</string>
+  <string name="player_repeat_all">تكرار القائمة</string>
+  <string name="player_repeat_one">تكرار هذا الملف</string>
 </resources>
