@@ -186,4 +186,11 @@
   <string name="player_repeat_off">Ne pas répéter</string>
   <string name="player_repeat_all">Répéter la liste</string>
   <string name="player_repeat_one">Répéter ce fichier</string>
+  <string name="player_seek_back">Reculer de 10 secondes</string>
+  <string name="player_seek_forward">Avancer de 30 secondes</string>
+  <string name="player_sleep">Minuterie</string>
+  <string name="player_sleep_off">Désactivée</string>
+  <string name="player_sleep_end_of_file">Fin du fichier</string>
+  <string name="player_sleep_minutes">%1$s min</string>
+  <string name="player_rotate">Pivoter l’écran</string>
 </resources>

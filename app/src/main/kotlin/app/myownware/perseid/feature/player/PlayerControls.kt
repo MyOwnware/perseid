@@ -43,6 +43,8 @@ import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import androidx.media3.ui.compose.state.rememberPreviousButtonState
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import androidx.media3.ui.compose.state.rememberRepeatButtonState
+import androidx.media3.ui.compose.state.rememberSeekBackButtonState
+import androidx.media3.ui.compose.state.rememberSeekForwardButtonState
 import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.locale.formatTimestamp
@@ -125,16 +127,24 @@ internal fun TransportControls(
     modifier: Modifier = Modifier,
 ) {
     val previous = rememberPreviousButtonState(player)
+    val back = rememberSeekBackButtonState(player)
+    val forward = rememberSeekForwardButtonState(player)
     val next = rememberNextButtonState(player)
     Row(
         modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(DesignSize.Section, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = previous::onClick, enabled = previous.isEnabled) {
             Icon(painterResource(R.drawable.ic_skip_previous), stringResource(R.string.player_previous))
         }
+        IconButton(onClick = back::onClick, enabled = back.isEnabled) {
+            Icon(painterResource(R.drawable.ic_replay_10), stringResource(R.string.player_seek_back))
+        }
         PlayPauseButton(player, large = true)
+        IconButton(onClick = forward::onClick, enabled = forward.isEnabled) {
+            Icon(painterResource(R.drawable.ic_forward_30), stringResource(R.string.player_seek_forward))
+        }
         IconButton(onClick = next::onClick, enabled = next.isEnabled) {
             Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.player_next))
         }

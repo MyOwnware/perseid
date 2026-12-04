@@ -1,9 +1,9 @@
 package app.myownware.perseid.feature.player
 
+import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -47,7 +48,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.ui.compose.ContentFrame
 import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.design.PerseidTheme
@@ -56,7 +56,7 @@ import app.myownware.perseid.core.download.launchSavedMedia
 
 @Composable
 internal fun PlayerScreen(
-    player: Player,
+    playback: Playback,
     item: MediaItem,
     onClose: () -> Unit,
 ) {
@@ -65,19 +65,19 @@ internal fun PlayerScreen(
         PerseidTheme(dark = true) {
             val text = MaterialTheme.colorScheme.onSurface
             Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = text) {
-                VideoPlayer(player, item, onClose)
+                VideoPlayer(playback, item, onClose)
             }
         }
     } else {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            AudioPlayer(player, item, onClose)
+            AudioPlayer(playback, item, onClose)
         }
     }
 }
 
 @Composable
 private fun AudioPlayer(
-    player: Player,
+    playback: Playback,
     item: MediaItem,
     onClose: () -> Unit,
 ) {
@@ -88,7 +88,7 @@ private fun AudioPlayer(
             .padding(horizontal = DesignSize.Gutter, vertical = DesignSize.Section),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        PlayerTopBar(player, item, onClose)
+        PlayerTopBar(playback.player, item, onClose)
         Box(Modifier.weight(1f).widthIn(max = 600.dp), contentAlignment = Alignment.Center) {
             Artwork(
                 item.mediaMetadata.artworkUri,
@@ -97,56 +97,81 @@ private fun AudioPlayer(
                 iconSize = 48.dp,
             )
         }
-        PlayerDetails(player, item)
+        PlayerDetails(playback, item)
     }
 }
 
-@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 private fun VideoPlayer(
-    player: Player,
+    playback: Playback,
     item: MediaItem,
     onClose: () -> Unit,
 ) {
     var controls by rememberSaveable { mutableStateOf(true) }
     ImmersiveWhile(!controls)
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-        if (controls) PlayerTopBar(player, item, onClose, Modifier.padding(horizontal = DesignSize.Gutter))
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .clickable(
-                    remember { MutableInteractionSource() },
-                    indication = null,
-                    onClickLabel = stringResource(R.string.player_toggle_controls),
-                ) { controls = !controls },
-        ) {
-            ContentFrame(player = player, modifier = Modifier.fillMaxSize())
-        }
-        if (controls) {
-            Column(Modifier.padding(horizontal = DesignSize.Gutter, vertical = DesignSize.Section)) {
-                PlayerDetails(player, item)
+    val rotate = rememberScreenRotation()
+    val topBar: @Composable (Modifier) -> Unit = { modifier ->
+        PlayerTopBar(playback.player, item, onClose, modifier.padding(horizontal = DesignSize.Gutter)) {
+            IconButton(onClick = rotate) {
+                Icon(painterResource(R.drawable.ic_screen_rotation), stringResource(R.string.player_rotate))
             }
+        }
+    }
+    if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+        Box(Modifier.fillMaxSize()) {
+            VideoSurface(playback.player, Modifier.fillMaxSize()) { controls = !controls }
+            if (controls) LandscapeControls(playback, item, topBar)
+        }
+    } else {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            if (controls) topBar(Modifier)
+            VideoSurface(playback.player, Modifier.weight(1f).fillMaxWidth()) { controls = !controls }
+            if (controls) {
+                Column(Modifier.padding(horizontal = DesignSize.Gutter, vertical = DesignSize.Section)) {
+                    PlayerDetails(playback, item)
+                }
+            }
+        }
+    }
+}
+
+// The video stays visible behind the controls, so they sit on a solid scrim instead of taking its space.
+@Composable
+private fun LandscapeControls(
+    playback: Playback,
+    item: MediaItem,
+    topBar: @Composable (Modifier) -> Unit,
+) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        topBar(Modifier.background(Scrim, MaterialTheme.shapes.medium))
+        Spacer(Modifier.weight(1f))
+        Column(
+            Modifier
+                .padding(horizontal = DesignSize.Gutter)
+                .background(Scrim, MaterialTheme.shapes.medium)
+                .padding(DesignSize.Small),
+        ) {
+            PlayerDetails(playback, item, compact = true)
         }
     }
 }
 
 @Composable
 private fun PlayerDetails(
-    player: Player,
+    playback: Playback,
     item: MediaItem,
+    compact: Boolean = false,
 ) {
     Column(Modifier.widthIn(max = 600.dp), verticalArrangement = Arrangement.spacedBy(DesignSize.Small)) {
         Text(
             item.title,
             Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.titleLarge,
+            style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Start,
-            maxLines = 2,
+            maxLines = if (compact) 1 else 2,
             overflow = TextOverflow.Ellipsis,
         )
-        item.mediaMetadata.artist?.let {
+        item.mediaMetadata.artist?.takeUnless { compact }?.let {
             Text(
                 it.toString(),
                 style = MaterialTheme.typography.bodyMedium,
@@ -156,11 +181,12 @@ private fun PlayerDetails(
         // Playback controls follow the media timeline, so they stay left to right in Arabic too.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column {
-                SeekBar(player)
-                TransportControls(player)
+                SeekBar(playback.player)
+                TransportControls(playback.player)
             }
         }
-        Spacer(Modifier.padding(DesignSize.Tiny))
+        PlayerOptions(playback)
+        if (!compact) Spacer(Modifier.padding(DesignSize.Tiny))
     }
 }
 
@@ -170,6 +196,7 @@ private fun PlayerTopBar(
     item: MediaItem,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -177,6 +204,7 @@ private fun PlayerTopBar(
             Icon(painterResource(R.drawable.ic_expand_more), stringResource(R.string.player_collapse))
         }
         Spacer(Modifier.weight(1f))
+        actions()
         val media = item.localConfiguration?.let { SavedMedia(it.uri, it.mimeType ?: "*/*") }
         if (media != null) {
             IconButton(onClick = {
@@ -208,3 +236,4 @@ private fun ImmersiveWhile(hidden: Boolean) {
 }
 
 private const val ARTWORK_RATIO = 16f / 9f
+private val Scrim = Color.Black.copy(alpha = 0.6f)

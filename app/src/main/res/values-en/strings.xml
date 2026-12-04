@@ -185,4 +185,11 @@
   <string name="player_repeat_off">Repeat off</string>
   <string name="player_repeat_all">Repeat all</string>
   <string name="player_repeat_one">Repeat this file</string>
+  <string name="player_seek_back">Back 10 seconds</string>
+  <string name="player_seek_forward">Forward 30 seconds</string>
+  <string name="player_sleep">Sleep timer</string>
+  <string name="player_sleep_off">Off</string>
+  <string name="player_sleep_end_of_file">End of file</string>
+  <string name="player_sleep_minutes">%1$s min</string>
+  <string name="player_rotate">Rotate screen</string>
 </resources>
