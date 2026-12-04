@@ -9,7 +9,6 @@ import android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,12 +19,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.myownware.perseid.core.design.PerseidTheme
+import app.myownware.perseid.core.design.isDark
 import app.myownware.perseid.core.download.SHOW_DOWNLOAD
 import app.myownware.perseid.core.locale.AppLanguage
 import app.myownware.perseid.core.locale.appLanguage
 import app.myownware.perseid.core.locale.changeAppLanguage
 import app.myownware.perseid.core.locale.localizedContext
-import app.myownware.perseid.core.preferences.AppTheme
 import app.myownware.perseid.feature.download.DownloadViewModel
 import app.myownware.perseid.feature.library.LibraryViewModel
 import app.myownware.perseid.feature.settings.EngineUpdateViewModel
@@ -78,12 +77,7 @@ class MainActivity : ComponentActivity() {
         val preferences = (application as PerseidApp).container.preferences
         setContent {
             val selected by preferences.state.collectAsState()
-            val dark =
-                when (selected.theme) {
-                    AppTheme.System -> isSystemInDarkTheme()
-                    AppTheme.Light -> false
-                    AppTheme.Dark -> true
-                }
+            val dark = selected.theme.isDark()
             SideEffect { updateSystemBars(dark) }
             PerseidTheme(dark = dark) {
                 PerseidShell(

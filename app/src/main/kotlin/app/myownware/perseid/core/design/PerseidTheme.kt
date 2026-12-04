@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.myownware.perseid.core.preferences.AppTheme
 
 private const val INK_ARGB = 0xFF121417
 private const val PAPER_ARGB = 0xFFF2EFE8
@@ -134,6 +135,14 @@ internal fun PerseidTheme(
         content = content,
     )
 }
+
+@Composable
+internal fun AppTheme.isDark(): Boolean =
+    when (this) {
+        AppTheme.System -> isSystemInDarkTheme()
+        AppTheme.Light -> false
+        AppTheme.Dark -> true
+    }
 
 @Composable
 internal fun progressTrackColor(): Color =
