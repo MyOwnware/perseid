@@ -12,7 +12,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,6 +34,7 @@ import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.design.EmptyState
 import app.myownware.perseid.core.design.SecondaryButton
+import app.myownware.perseid.core.design.choiceChipColors
 import app.myownware.perseid.core.design.downloadTitle
 import app.myownware.perseid.core.download.DownloadJob
 import app.myownware.perseid.core.download.launchSavedMedia
@@ -216,11 +216,7 @@ private fun LibrarySearch(
                 onClick = { onFilter(option) },
                 label = { Text(stringResource(option.label)) },
                 modifier = Modifier.heightIn(min = DesignSize.TouchTarget),
-                colors =
-                    FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = colors.primary.copy(alpha = 0.20f),
-                        selectedLabelColor = colors.onSurface,
-                    ),
+                colors = choiceChipColors(),
             )
         }
     }

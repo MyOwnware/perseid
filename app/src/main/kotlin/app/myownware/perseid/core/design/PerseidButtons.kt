@@ -10,9 +10,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -125,4 +127,15 @@ private fun MediaChoiceSegment(
             Text(stringResource(option.label), style = MaterialTheme.typography.labelLarge)
         }
     }
+}
+
+@Composable
+internal fun choiceChipColors(): SelectableChipColors {
+    val colors = MaterialTheme.colorScheme
+    return FilterChipDefaults.filterChipColors(
+        selectedContainerColor = colors.primary.copy(alpha = 0.20f),
+        selectedLabelColor = colors.onSurface,
+        iconColor = colors.onSurfaceVariant,
+        selectedLeadingIconColor = colors.onSurface,
+    )
 }
