@@ -1,7 +1,7 @@
 package app.myownware.perseid.feature.player
 
+import android.os.Bundle
 import androidx.core.net.toUri
-import androidx.core.os.bundleOf
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -73,9 +73,9 @@ private fun QueuedMedia.toMediaItem(): MediaItem? {
 }
 
 private fun DownloadJob.playbackExtras() =
-    bundleOf(
-        RESUME_MS_KEY to (playbackMs ?: 0),
-        DURATION_MS_KEY to (durationSeconds?.times(MILLIS_PER_SECOND) ?: C.TIME_UNSET),
-    )
+    Bundle().apply {
+        putLong(RESUME_MS_KEY, playbackMs ?: 0)
+        putLong(DURATION_MS_KEY, durationSeconds?.times(MILLIS_PER_SECOND) ?: C.TIME_UNSET)
+    }
 
 private const val MILLIS_PER_SECOND = 1000
