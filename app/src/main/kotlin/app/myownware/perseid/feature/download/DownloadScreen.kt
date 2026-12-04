@@ -155,7 +155,7 @@ private fun LinkInput(
 }
 
 @Composable
-private fun PreviewContent(
+internal fun PreviewContent(
     state: PreviewState,
     ready: @Composable (PreviewState.Ready) -> Unit,
 ) {

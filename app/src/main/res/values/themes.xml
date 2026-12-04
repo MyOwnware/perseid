@@ -5,4 +5,10 @@
   </style>
 
   <style name="Theme.Perseid" parent="Theme.Perseid.Base" />
+
+  <style name="Theme.Perseid.Share" parent="Theme.Perseid.Base">
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:windowIsTranslucent">true</item>
+    <item name="android:windowAnimationStyle">@null</item>
+  </style>
 </resources>

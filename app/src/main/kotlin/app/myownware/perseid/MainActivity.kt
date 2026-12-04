@@ -137,8 +137,6 @@ class MainActivity : ComponentActivity() {
 
     private fun acceptShare(intent: Intent) {
         if (intent.action == SHOW_DOWNLOAD) download.share(null)
-        if (intent.action != Intent.ACTION_SEND || intent.type != "text/plain") return
-        download.share(intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty())
     }
 
     private fun selectLanguage(choice: AppLanguage) {

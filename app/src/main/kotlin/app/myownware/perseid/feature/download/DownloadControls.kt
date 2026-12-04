@@ -19,10 +19,10 @@ internal class DownloadControls(
     private val pendingCancel = MutableStateFlow<String?>(null)
     val pending = pendingCancel.asStateFlow()
 
-    fun start(state: DownloadUiState) {
-        val request = state.downloadRequest() ?: return
+    fun start(state: DownloadUiState): Job? {
+        val request = state.downloadRequest() ?: return null
         val thumbnail = (state.preview as? PreviewState.Ready)?.media?.thumbnail
-        scope().launch(Dispatchers.IO) { downloads?.invoke()?.start(request, thumbnail) }
+        return scope().launch(Dispatchers.IO) { downloads?.invoke()?.start(request, thumbnail) }
     }
 
     fun pause(job: DownloadJob) {
