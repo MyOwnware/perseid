@@ -157,4 +157,20 @@
     <item quantity="one">%1$s octet</item>
     <item quantity="other">%1$s octets</item>
   </plurals>
+  <string name="library_folder_new">Nouveau dossier</string>
+  <string name="library_folder_name">Nom du dossier</string>
+  <string name="library_folder_create">Créer</string>
+  <string name="library_folder_rename">Renommer</string>
+  <string name="library_folder_options">Options du dossier</string>
+  <string name="library_folder_delete_title">Supprimer « %1$s » ?</string>
+  <string name="library_folder_delete_message">Les fichiers de ce dossier restent dans la bibliothèque.</string>
+  <string name="library_folder_taken">Un dossier porte déjà ce nom.</string>
+  <string name="library_folder_move">Déplacer vers un dossier</string>
+  <string name="library_folder_none">Aucun dossier</string>
+  <string name="library_folder_empty_title">Dossier vide</string>
+  <string name="library_folder_empty_description">Appuyez longuement sur un élément de la bibliothèque pour le placer ici.</string>
+  <plurals name="library_folder_items">
+    <item quantity="one">%1$s élément</item>
+    <item quantity="other">%1$s éléments</item>
+  </plurals>
 </resources>

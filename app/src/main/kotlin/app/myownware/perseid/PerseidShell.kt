@@ -59,6 +59,7 @@ import app.myownware.perseid.core.design.PerseidTopBar
 import app.myownware.perseid.feature.download.DownloadScreen
 import app.myownware.perseid.feature.download.DownloadViewModel
 import app.myownware.perseid.feature.library.LibraryScreen
+import app.myownware.perseid.feature.library.LibraryTopBar
 import app.myownware.perseid.feature.library.LibraryViewModel
 
 private enum class Destination(
@@ -99,7 +100,7 @@ internal fun PerseidShell(
         containerColor = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-        topBar = { PerseidTopBar(stringResource(destination.title), onBack = closeStorage) },
+        topBar = { ShellTopBar(destination, library, closeStorage) },
         snackbarHost = { SnackbarHost(snackbars) },
         bottomBar = {
             DestinationBar(if (inStorage) Destination.Settings else destination) { destination = it }
@@ -131,6 +132,19 @@ internal fun PerseidShell(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ShellTopBar(
+    destination: Destination,
+    library: () -> LibraryViewModel,
+    closeStorage: (() -> Unit)?,
+) {
+    if (destination == Destination.Library) {
+        LibraryTopBar(library(), stringResource(destination.title))
+    } else {
+        PerseidTopBar(stringResource(destination.title), onBack = closeStorage)
     }
 }
 

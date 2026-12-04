@@ -238,7 +238,10 @@ class DownloadUiTest(
 
     private fun label(id: Int) = compose.onNodeWithText(localized.getString(id))
 
-    private fun library() = LibraryViewModel((compose.activity.application as PerseidApp).container.library)
+    private fun library(): LibraryViewModel {
+        val container = (compose.activity.application as PerseidApp).container
+        return LibraryViewModel(container.library, container.folders)
+    }
 
     private fun download(
         title: String,

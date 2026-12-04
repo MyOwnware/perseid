@@ -1,5 +1,6 @@
 package app.myownware.perseid.feature.library
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -52,12 +53,13 @@ internal fun LibraryScreen(
         val refresh = scope.launch { viewModel.refresh() }
         onPauseOrDispose { refresh.cancel() }
     }
+    BackHandler(state.openFolder != null) { viewModel.openFolder(null) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(DesignSize.Small)) {
         val downloads = state.downloads
         when {
             downloads == null -> Unit
-            downloads.isEmpty() -> LibraryEmpty(onDownload)
-            else -> LibraryResults(downloads, state.filter, viewModel, snackbars)
+            downloads.isEmpty() && state.folders.isEmpty() -> LibraryEmpty(onDownload)
+            else -> LibraryResults(downloads, state, viewModel, snackbars)
         }
     }
 }
@@ -65,21 +67,23 @@ internal fun LibraryScreen(
 @Composable
 private fun LibraryResults(
     downloads: List<DownloadJob>,
-    filter: LibraryFilter,
+    state: LibraryUiState,
     viewModel: LibraryViewModel,
     snackbars: SnackbarHostState,
 ) {
-    var search by rememberSaveable { mutableStateOf("") }
-    LibrarySearch(search, { search = it }, filter, viewModel::filter)
-    val visible = downloads.matching(filter, search)
+    val open = state.openFolder
+    var search by rememberSaveable(open?.id) { mutableStateOf("") }
+    LibrarySearch(search, { search = it }, state.filter, viewModel::filter)
+    val visible = downloads.visibleIn(open, state.filter, search)
+    val folders = if (open == null && search.isBlank()) state.folders else emptyList()
     LazyColumn {
+        items(folders, key = { "folder-${it.id}" }) { folder ->
+            FolderRow(folder, downloads.count { it.folderId == folder.id }) { viewModel.openFolder(folder) }
+            HorizontalDivider()
+        }
         if (visible.isEmpty()) {
-            item {
-                EmptyState(
-                    stringResource(R.string.library_no_results),
-                    stringResource(R.string.library_no_results_description),
-                )
-            }
+            val unfiltered = search.isBlank() && state.filter == LibraryFilter.All
+            item { LibraryNothing(open != null, unfiltered, folders.isEmpty()) }
         }
         items(visible, key = DownloadJob::id) { item ->
             LibraryItem(item, viewModel, snackbars)
@@ -89,6 +93,40 @@ private fun LibraryResults(
 }
 
 @Composable
+private fun LibraryNothing(
+    inFolder: Boolean,
+    unfiltered: Boolean,
+    noFolders: Boolean,
+) {
+    when {
+        inFolder && unfiltered -> {
+            EmptyState(
+                stringResource(R.string.library_folder_empty_title),
+                stringResource(R.string.library_folder_empty_description),
+            )
+        }
+
+        unfiltered && !noFolders -> {
+            Unit
+        }
+
+        else -> {
+            EmptyState(
+                stringResource(R.string.library_no_results),
+                stringResource(R.string.library_no_results_description),
+            )
+        }
+    }
+}
+
+internal class LibraryRowActions(
+    val open: () -> Unit,
+    val share: () -> Unit,
+    val delete: () -> Unit,
+    val move: () -> Unit,
+)
+
+@Composable
 internal fun LibraryItem(
     item: DownloadJob,
     viewModel: LibraryViewModel,
@@ -96,6 +134,7 @@ internal fun LibraryItem(
     showSavedCheck: Boolean = false,
 ) {
     var confirm by rememberSaveable { mutableStateOf(false) }
+    var moving by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val deleteFailure = stringResource(R.string.library_delete_failed)
@@ -106,13 +145,36 @@ internal fun LibraryItem(
             scope.launch { snackbars.showSnackbar(openFailure) }
         }
     }
-    LibraryRow(item, { launch(false) }, { launch(true) }, { confirm = true }, showSavedCheck)
+    val actions = LibraryRowActions({ launch(false) }, { launch(true) }, { confirm = true }, { moving = true })
+    LibraryRow(item, actions, showSavedCheck)
+    if (moving) MoveToFolder(item, viewModel) { moving = false }
     if (confirm) {
         ConfirmLibraryDelete(downloadTitle(item), onCancel = { confirm = false }) {
             confirm = false
             scope.launch {
                 if (!viewModel.delete(item)) snackbars.showSnackbar(deleteFailure)
             }
+        }
+    }
+}
+
+@Composable
+private fun MoveToFolder(
+    item: DownloadJob,
+    viewModel: LibraryViewModel,
+    onClose: () -> Unit,
+) {
+    val state by viewModel.state.collectAsState()
+    var naming by rememberSaveable { mutableStateOf(false) }
+    if (naming) {
+        FolderNameDialog(state.folders, onClose) {
+            onClose()
+            viewModel.createFolder(it, moving = item)
+        }
+    } else {
+        MoveToFolderSheet(item.folderId, state.folders, onClose, onNewFolder = { naming = true }) {
+            onClose()
+            viewModel.move(item, it)
         }
     }
 }
