@@ -184,4 +184,14 @@
     <item quantity="many">%1$s عنصرًا</item>
     <item quantity="other">%1$s عنصر</item>
   </plurals>
+  <string name="library_folder_play">تشغيل المجلد</string>
+  <string name="player_play">تشغيل</string>
+  <string name="player_pause">إيقاف مؤقت</string>
+  <string name="player_next">التالي</string>
+  <string name="player_previous">السابق</string>
+  <string name="player_stop">إيقاف التشغيل</string>
+  <string name="player_open">فتح المشغّل</string>
+  <string name="player_collapse">تصغير المشغّل</string>
+  <string name="player_open_with">فتح بتطبيق آخر</string>
+  <string name="player_toggle_controls">إظهار عناصر التحكم أو إخفاؤها</string>
 </resources>

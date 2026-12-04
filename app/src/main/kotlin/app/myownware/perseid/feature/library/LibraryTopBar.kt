@@ -17,6 +17,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import app.myownware.perseid.R
 import app.myownware.perseid.core.design.PerseidTopBar
+import app.myownware.perseid.core.design.downloadTitle
+import app.myownware.perseid.core.download.LibraryFolder
+import app.myownware.perseid.feature.player.LocalPlayback
+import app.myownware.perseid.feature.player.QueuedMedia
+import app.myownware.perseid.feature.player.playable
 
 private enum class FolderDialog { New, Rename, Delete }
 
@@ -34,6 +39,7 @@ internal fun LibraryTopBar(
                 Icon(painterResource(R.drawable.ic_create_new_folder), stringResource(R.string.library_folder_new))
             }
         } else {
+            PlayFolder(state, open)
             FolderMenu(onRename = { dialog = FolderDialog.Rename }, onDelete = { dialog = FolderDialog.Delete })
         }
     }
@@ -59,6 +65,20 @@ internal fun LibraryTopBar(
                 viewModel.deleteFolder(open)
             }
         }
+    }
+}
+
+@Composable
+private fun PlayFolder(
+    state: LibraryUiState,
+    folder: LibraryFolder,
+) {
+    val playback = LocalPlayback.current ?: return
+    val items = state.downloads.orEmpty().visibleIn(folder, state.filter, "")
+    val queue = items.map { QueuedMedia(it, downloadTitle(it)) }.playable()
+    if (queue.isEmpty()) return
+    IconButton(onClick = { playback.play(queue) }) {
+        Icon(painterResource(R.drawable.ic_play), stringResource(R.string.library_folder_play))
     }
 }
 
