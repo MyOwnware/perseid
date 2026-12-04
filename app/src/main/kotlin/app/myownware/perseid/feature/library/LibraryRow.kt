@@ -13,10 +13,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +54,7 @@ import app.myownware.perseid.core.download.LibraryFolder
 import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.locale.formatFileSize
 import app.myownware.perseid.core.locale.ltrToken
+import app.myownware.perseid.feature.player.playedFraction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -130,6 +134,7 @@ private fun LibraryThumbnail(
         } else {
             Image(image, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
+        PlaybackProgress(item)
         if (showSavedCheck) {
             val visible = remember { MutableTransitionState(false).apply { targetState = true } }
             AnimatedVisibility(
@@ -150,6 +155,21 @@ private fun LibraryThumbnail(
         }
     }
 }
+
+@Composable
+private fun BoxScope.PlaybackProgress(item: DownloadJob) {
+    val fraction = item.playedFraction() ?: return
+    // A timeline reads left to right in Arabic too, like the player's seek bar.
+    Box(
+        Modifier
+            .align(AbsoluteAlignment.BottomLeft)
+            .fillMaxWidth(fraction)
+            .height(PROGRESS_HEIGHT)
+            .background(MaterialTheme.colorScheme.primary),
+    )
+}
+
+private val PROGRESS_HEIGHT = 3.dp
 
 private fun savedThumbnail(
     resolver: ContentResolver,

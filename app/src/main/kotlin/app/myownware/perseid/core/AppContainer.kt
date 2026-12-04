@@ -9,6 +9,7 @@ import app.myownware.perseid.core.engine.EngineUpdater
 import app.myownware.perseid.core.engine.PreviewEngine
 import app.myownware.perseid.core.engine.YtDlpPreviewEngine
 import app.myownware.perseid.core.locale.LANGUAGE_PREFERENCES
+import app.myownware.perseid.core.player.PlaybackHistory
 import app.myownware.perseid.core.preferences.AppPreferences
 import app.myownware.perseid.feature.library.LibraryFiles
 import app.myownware.perseid.feature.library.LibraryFolders
@@ -24,6 +25,7 @@ class AppContainer(
     }
     internal val library by lazy { LibraryFiles(database.library(), context.contentResolver) }
     internal val folders by lazy { LibraryFolders(database.library()) }
+    internal val playbackHistory by lazy { PlaybackHistory(database.playback()) }
     internal val downloadDao get() = database.downloads()
     internal val downloads by lazy { DownloadCoordinator(context.applicationContext, database) }
     internal val engineUpdater by lazy { EngineUpdater(context.applicationContext, downloads.execution) }

@@ -22,6 +22,7 @@ import app.myownware.perseid.core.download.LibraryFolder
 import app.myownware.perseid.feature.player.LocalPlayback
 import app.myownware.perseid.feature.player.QueuedMedia
 import app.myownware.perseid.feature.player.playable
+import app.myownware.perseid.feature.player.resumeTarget
 
 private enum class FolderDialog { New, Rename, Delete }
 
@@ -77,7 +78,7 @@ private fun PlayFolder(
     val items = state.downloads.orEmpty().visibleIn(folder, state.filter, "")
     val queue = items.map { QueuedMedia(it, downloadTitle(it)) }.playable()
     if (queue.isEmpty()) return
-    IconButton(onClick = { playback.play(queue) }) {
+    IconButton(onClick = { playback.play(queue, items.resumeTarget()) }) {
         Icon(painterResource(R.drawable.ic_play), stringResource(R.string.library_folder_play))
     }
 }
