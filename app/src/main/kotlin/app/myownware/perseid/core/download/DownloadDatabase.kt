@@ -9,6 +9,7 @@ import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.engine.TrackMerge
 import kotlinx.coroutines.flow.Flow
@@ -65,6 +66,7 @@ internal data class DownloadJob(
     val author: String? = null,
     val durationSeconds: Long? = null,
     val sizeBytes: Long? = null,
+    val folderId: Long? = null,
 ) {
     val canCancel get() = state !in setOf(JobState.Publishing, JobState.Cancelling, JobState.Saved, JobState.Cancelled)
     val active
@@ -173,20 +175,59 @@ internal interface StorageDao {
     suspend fun jobIds(): List<String>
 }
 
+@Entity(tableName = "folders")
+internal data class LibraryFolder(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+)
+
 @Dao
-internal interface LibraryDao {
+internal abstract class LibraryDao {
     @Query("SELECT * FROM downloads WHERE state = 'Saved' ORDER BY finishedAt DESC, rowid DESC")
-    fun library(): Flow<List<DownloadJob>>
+    abstract fun library(): Flow<List<DownloadJob>>
 
     @Query("DELETE FROM downloads WHERE id = :id AND state = 'Saved'")
-    suspend fun removeSaved(id: String)
+    abstract suspend fun removeSaved(id: String)
+
+    @Query("SELECT * FROM folders ORDER BY name COLLATE NOCASE, id")
+    abstract fun folders(): Flow<List<LibraryFolder>>
+
+    @Insert
+    abstract suspend fun insertFolder(folder: LibraryFolder): Long
+
+    @Query("UPDATE folders SET name = :name WHERE id = :id")
+    abstract suspend fun renameFolder(
+        id: Long,
+        name: String,
+    )
+
+    @Transaction
+    open suspend fun deleteFolder(id: Long) {
+        clearFolder(id)
+        removeFolder(id)
+    }
+
+    @Query("UPDATE downloads SET folderId = NULL WHERE folderId = :id")
+    protected abstract suspend fun clearFolder(id: Long)
+
+    @Query("DELETE FROM folders WHERE id = :id")
+    protected abstract suspend fun removeFolder(id: Long)
+
+    @Query(
+        "UPDATE downloads SET folderId = :folderId WHERE id = :id AND state = 'Saved' " +
+            "AND (:folderId IS NULL OR :folderId IN (SELECT id FROM folders))",
+    )
+    abstract suspend fun moveToFolder(
+        id: String,
+        folderId: Long?,
+    )
 
     @Query(
         "UPDATE downloads SET sizeBytes = :bytes, author = COALESCE(author, :author), " +
             "durationSeconds = COALESCE(durationSeconds, :duration) " +
             "WHERE id = :id AND state = 'Saved' AND sizeBytes IS NULL",
     )
-    suspend fun fillSavedMetadata(
+    abstract suspend fun fillSavedMetadata(
         id: String,
         bytes: Long,
         author: String?,
@@ -201,9 +242,13 @@ internal suspend fun DownloadDao.transition(
 ): Int = transitionQueue(setOf(expected), next, id)
 
 @Database(
-    entities = [DownloadJob::class],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    entities = [DownloadJob::class, LibraryFolder::class],
+    version = 4,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
+    ],
 )
 internal abstract class DownloadDatabase : RoomDatabase() {
     abstract fun downloads(): DownloadDao

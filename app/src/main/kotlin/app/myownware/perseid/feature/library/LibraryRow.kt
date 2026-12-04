@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,6 +47,7 @@ import app.myownware.perseid.core.design.DesignMotion
 import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.design.downloadTitle
 import app.myownware.perseid.core.download.DownloadJob
+import app.myownware.perseid.core.download.LibraryFolder
 import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.locale.formatFileSize
 import app.myownware.perseid.core.locale.ltrToken
@@ -59,9 +62,7 @@ import java.util.Locale
 @Composable
 internal fun LibraryRow(
     item: DownloadJob,
-    onOpen: () -> Unit,
-    onShare: () -> Unit,
-    onDelete: () -> Unit,
+    actions: LibraryRowActions,
     showSavedCheck: Boolean = false,
 ) {
     Row(
@@ -73,7 +74,12 @@ internal fun LibraryRow(
             Modifier
                 .weight(1f)
                 .heightIn(min = DesignSize.TouchTarget)
-                .clickable(onClickLabel = stringResource(R.string.download_open), onClick = onOpen),
+                .combinedClickable(
+                    onClickLabel = stringResource(R.string.download_open),
+                    onLongClickLabel = stringResource(R.string.library_folder_move),
+                    onLongClick = actions.move,
+                    onClick = actions.open,
+                ),
             horizontalArrangement = Arrangement.spacedBy(DesignSize.Small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -88,10 +94,10 @@ internal fun LibraryRow(
                 LibraryMetadata(item)
             }
         }
-        IconButton(onClick = onShare, modifier = Modifier.size(DesignSize.TouchTarget)) {
+        IconButton(onClick = actions.share, modifier = Modifier.size(DesignSize.TouchTarget)) {
             Icon(painterResource(R.drawable.ic_share), stringResource(R.string.download_share))
         }
-        IconButton(onClick = onDelete, modifier = Modifier.size(DesignSize.TouchTarget)) {
+        IconButton(onClick = actions.delete, modifier = Modifier.size(DesignSize.TouchTarget)) {
             Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.library_delete))
         }
     }
@@ -185,4 +191,45 @@ private fun savedTimestamp(
             DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale)
         }
     return ltrToken(dateAndTime.format(Date(finishedAt)), locale)
+}
+
+@Composable
+internal fun FolderRow(
+    folder: LibraryFolder,
+    count: Int,
+    onOpen: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = DesignSize.TouchTarget)
+            .clickable(onClick = onOpen)
+            .padding(vertical = DesignSize.Tiny),
+        horizontalArrangement = Arrangement.spacedBy(DesignSize.Small),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(width = 64.dp, height = 36.dp)
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.ic_folder), contentDescription = null)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                folder.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                pluralStringResource(R.plurals.library_folder_items, count, count.toString()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+    }
 }

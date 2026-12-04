@@ -4,20 +4,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.myownware.perseid.R
 import app.myownware.perseid.core.download.DownloadJob
+import app.myownware.perseid.core.download.LibraryFolder
 import app.myownware.perseid.core.engine.MediaType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 internal class LibraryViewModel(
     private val library: LibraryFiles,
+    private val folderStore: LibraryFolders,
 ) : ViewModel() {
     private val filter = MutableStateFlow(LibraryFilter.All)
     private val checked = MutableStateFlow(false)
+    private val openFolderId = MutableStateFlow<Long?>(null)
+    private val folderView =
+        combine(folderStore.folders, openFolderId) { folders, id -> folders to folders.firstOrNull { it.id == id } }
     val state =
-        combine(library.items, filter, checked) { items, choice, ready ->
-            LibraryUiState(items.takeIf { ready }, choice)
+        combine(library.items, filter, checked, folderView) { items, choice, ready, (folders, open) ->
+            LibraryUiState(items.takeIf { ready }, choice, folders, open)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), LibraryUiState())
 
     fun filter(choice: LibraryFilter) {
@@ -30,11 +36,46 @@ internal class LibraryViewModel(
     }
 
     suspend fun delete(item: DownloadJob): Boolean = library.delete(item)
+
+    fun openFolder(folder: LibraryFolder?) {
+        openFolderId.value = folder?.id
+    }
+
+    fun createFolder(
+        name: String,
+        moving: DownloadJob? = null,
+    ) {
+        viewModelScope.launch {
+            val id = folderStore.create(name)
+            moving?.let { folderStore.move(it, id) }
+        }
+    }
+
+    fun renameFolder(
+        folder: LibraryFolder,
+        name: String,
+    ) {
+        viewModelScope.launch { folderStore.rename(folder, name) }
+    }
+
+    fun deleteFolder(folder: LibraryFolder) {
+        if (openFolderId.value == folder.id) openFolderId.value = null
+        viewModelScope.launch { folderStore.delete(folder) }
+    }
+
+    fun move(
+        item: DownloadJob,
+        folder: LibraryFolder?,
+    ) {
+        viewModelScope.launch { folderStore.move(item, folder?.id) }
+    }
 }
 
 internal data class LibraryUiState(
     val downloads: List<DownloadJob>? = null,
     val filter: LibraryFilter = LibraryFilter.All,
+    val folders: List<LibraryFolder> = emptyList(),
+    val openFolder: LibraryFolder? = null,
 )
 
 internal enum class LibraryFilter(

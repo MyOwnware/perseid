@@ -164,4 +164,24 @@
     <item quantity="many">%1$s بايت</item>
     <item quantity="other">%1$s بايت</item>
   </plurals>
+  <string name="library_folder_new">مجلد جديد</string>
+  <string name="library_folder_name">اسم المجلد</string>
+  <string name="library_folder_create">إنشاء</string>
+  <string name="library_folder_rename">إعادة التسمية</string>
+  <string name="library_folder_options">خيارات المجلد</string>
+  <string name="library_folder_delete_title">حذف «%1$s»؟</string>
+  <string name="library_folder_delete_message">تبقى ملفات هذا المجلد في المكتبة.</string>
+  <string name="library_folder_taken">يوجد مجلد بهذا الاسم بالفعل.</string>
+  <string name="library_folder_move">نقل إلى مجلد</string>
+  <string name="library_folder_none">بدون مجلد</string>
+  <string name="library_folder_empty_title">المجلد فارغ</string>
+  <string name="library_folder_empty_description">اضغط مطولًا على عنصر في المكتبة لنقله إلى هنا.</string>
+  <plurals name="library_folder_items">
+    <item quantity="zero">%1$s عنصر</item>
+    <item quantity="one">عنصر واحد</item>
+    <item quantity="two">عنصران</item>
+    <item quantity="few">%1$s عناصر</item>
+    <item quantity="many">%1$s عنصرًا</item>
+    <item quantity="other">%1$s عنصر</item>
+  </plurals>
 </resources>

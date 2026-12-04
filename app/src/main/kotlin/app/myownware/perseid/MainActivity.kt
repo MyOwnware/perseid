@@ -49,7 +49,10 @@ class MainActivity : ComponentActivity() {
 
     private val library by viewModels<LibraryViewModel> {
         viewModelFactory {
-            initializer { LibraryViewModel((application as PerseidApp).container.library) }
+            initializer {
+                val container = (application as PerseidApp).container
+                LibraryViewModel(container.library, container.folders)
+            }
         }
     }
 
