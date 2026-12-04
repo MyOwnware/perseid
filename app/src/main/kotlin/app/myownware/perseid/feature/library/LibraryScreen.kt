@@ -78,6 +78,7 @@ private fun LibraryResults(
     LibrarySearch(search, { search = it }, state.filter, viewModel::filter)
     val visible = downloads.visibleIn(open, state.filter, search)
     val folders = if (open == null && search.isBlank()) state.folders else emptyList()
+    val queue = visible.map { QueuedMedia(it, downloadTitle(it)) }
     LazyColumn {
         items(folders, key = { "folder-${it.id}" }) { folder ->
             FolderRow(folder, downloads.count { it.folderId == folder.id }) { viewModel.openFolder(folder) }
@@ -88,7 +89,7 @@ private fun LibraryResults(
             item { LibraryNothing(open != null, unfiltered, folders.isEmpty()) }
         }
         items(visible, key = DownloadJob::id) { item ->
-            LibraryItem(item, viewModel, snackbars)
+            LibraryItem(item, viewModel, snackbars, queue = queue)
             HorizontalDivider()
         }
     }
@@ -134,6 +135,7 @@ internal fun LibraryItem(
     viewModel: LibraryViewModel,
     snackbars: SnackbarHostState,
     showSavedCheck: Boolean = false,
+    queue: List<QueuedMedia>? = null,
 ) {
     var confirm by rememberSaveable { mutableStateOf(false) }
     var moving by rememberSaveable { mutableStateOf(false) }
@@ -149,7 +151,9 @@ internal fun LibraryItem(
             scope.launch { snackbars.showSnackbar(openFailure) }
         }
     }
-    val open = { if (playback == null) launch(false) else playback.play(listOf(QueuedMedia(item, title))) }
+    val open = {
+        if (playback == null) launch(false) else playback.play(queue ?: listOf(QueuedMedia(item, title)), item)
+    }
     val actions = LibraryRowActions(open, { launch(true) }, { confirm = true }, { moving = true })
     LibraryRow(item, actions, showSavedCheck)
     if (moving) MoveToFolder(item, viewModel) { moving = false }
