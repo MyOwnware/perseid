@@ -197,4 +197,11 @@
   <string name="player_repeat_off">بدون تكرار</string>
   <string name="player_repeat_all">تكرار القائمة</string>
   <string name="player_repeat_one">تكرار هذا الملف</string>
+  <string name="player_seek_back">رجوع 10 ثوانٍ</string>
+  <string name="player_seek_forward">تقديم 30 ثانية</string>
+  <string name="player_sleep">مؤقت النوم</string>
+  <string name="player_sleep_off">إيقاف</string>
+  <string name="player_sleep_end_of_file">نهاية الملف</string>
+  <string name="player_sleep_minutes">%1$s د</string>
+  <string name="player_rotate">تدوير الشاشة</string>
 </resources>

@@ -29,4 +29,12 @@ class LanguageTest {
         assertEquals("46\u00a0%", formatPercent(0.46f, Locale.FRENCH))
         assertEquals("46%", formatPercent(0.46f, Locale.forLanguageTag("ar-EG")))
     }
+
+    @Test
+    fun speedUsesTheLocaleSeparatorWithWesternDigits() {
+        assertEquals("1.5\u00D7", formatSpeed(1.5f, Locale.ENGLISH))
+        assertEquals("1,25\u00D7", formatSpeed(1.25f, Locale.FRENCH))
+        assertEquals("2\u00D7", formatSpeed(2f, Locale.FRENCH))
+        assertEquals("0.75\u00D7", formatSpeed(0.75f, Locale.forLanguageTag("ar-EG")).replace('\u066B', '.'))
+    }
 }

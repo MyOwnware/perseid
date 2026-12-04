@@ -105,6 +105,14 @@ internal fun formatDuration(
     }
 }
 
+internal fun formatSpeed(
+    speed: Float,
+    locale: Locale,
+): String {
+    val number = NumberFormat.getNumberInstance(locale.westernDigits()).apply { maximumFractionDigits = 2 }
+    return "${number.format(speed)}\u00D7"
+}
+
 internal fun Locale.westernDigits(): Locale =
     if (language == "ar") {
         Locale

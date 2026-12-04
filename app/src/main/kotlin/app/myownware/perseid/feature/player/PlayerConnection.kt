@@ -1,12 +1,14 @@
 package app.myownware.perseid.feature.player
 
 import android.content.ComponentName
+import android.os.Bundle
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
@@ -17,15 +19,23 @@ import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
 
 @Composable
-internal fun rememberMediaController(): MediaController? {
+internal fun rememberMediaController(onExtras: (Bundle) -> Unit): MediaController? {
     val context = LocalContext.current.applicationContext
     var controller by remember { mutableStateOf<MediaController?>(null) }
+    val publish by rememberUpdatedState(onExtras)
     DisposableEffect(context) {
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-        val future = MediaController.Builder(context, token).buildAsync()
+        val listener =
+            object : MediaController.Listener {
+                override fun onExtrasChanged(
+                    controller: MediaController,
+                    extras: Bundle,
+                ) = publish(extras)
+            }
+        val future = MediaController.Builder(context, token).setListener(listener).buildAsync()
         future.addListener({
             try {
-                controller = future.get()
+                controller = future.get().also { publish(it.sessionExtras) }
             } catch (failure: ExecutionException) {
                 Log.w(PLAYER_TAG, "Could not connect to the playback service", failure)
             } catch (_: CancellationException) {
