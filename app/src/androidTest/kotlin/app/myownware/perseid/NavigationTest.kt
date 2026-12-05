@@ -56,7 +56,7 @@ class NavigationTest {
         checkSettingsDialog(R.string.settings_default_choice, R.string.media_audio)
         checkSettingsDialog(R.string.settings_default_quality, R.string.settings_quality_best)
         checkSettingsDialog(R.string.settings_privacy, R.string.settings_privacy_summary)
-        checkSettingsDialog(R.string.settings_licenses, R.string.settings_license_apache)
+        checkSettingsDialog(R.string.settings_licenses_link, R.string.settings_license_apache)
         checkSettingsDialog(R.string.settings_about, R.string.settings_about_license)
     }
 

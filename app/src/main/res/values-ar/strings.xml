@@ -116,6 +116,8 @@
   <string name="settings_storage">التخزين</string>
   <string name="settings_back">رجوع</string>
   <string name="settings_storage_unknown">جارٍ التحقق…</string>
+  <string name="settings_licenses_link">التراخيص</string>
+  <string name="settings_meteor">أطلق شهابًا</string>
   <string name="settings_storage_media">الصوت والفيديو</string>
   <string name="settings_storage_clear">مسح</string>
   <string name="settings_storage_confirm">حذف كل الملفات الصوتية والفيديو؟</string>

@@ -113,6 +113,8 @@
   <string name="settings_storage">Stockage</string>
   <string name="settings_back">Retour</string>
   <string name="settings_storage_unknown">Vérification…</string>
+  <string name="settings_licenses_link">Licences</string>
+  <string name="settings_meteor">Faire passer une étoile filante</string>
   <string name="settings_storage_media">Audio et vidéo</string>
   <string name="settings_storage_clear">Vider</string>
   <string name="settings_storage_confirm">Supprimer tous les audios et vidéos ?</string>
