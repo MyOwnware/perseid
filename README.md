@@ -39,9 +39,9 @@
 - Queue links and let Perseid download them one at a time in the background. Pause and resume manually, or let a transfer resume after a connection loss when the source supports it.
 - Find finished files in `Download/Perseid/`. Search, play, share, or delete them in Library.
 - Use Perseid in English, French, or Arabic. Choose your theme and download defaults in Settings.
-- Check for download engine updates manually in Settings. Restore the previous engine if an update causes problems.
+- Check for app and download engine updates in Settings. Restore the previous engine if an update causes problems.
 
-**Privacy.** Perseid has no account, ads, analytics, telemetry, crash reporting, or tracking. Your settings and download history stay on your device. Media sites receive requests when you preview or download a link. GitHub receives requests when you manually check for an engine update. [Privacy details](PRIVACY.md)
+**Privacy.** Perseid has no account, ads, analytics, telemetry, crash reporting, or tracking. Your settings and download history stay on your device. Media sites receive requests when you preview or download a link. GitHub receives requests only when you check for an app or engine update, or once a day if you turn on automatic app update checks. [Privacy details](PRIVACY.md)
 
 **Supported sites.** Perseid uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) to handle public links from YouTube, TikTok, Facebook, X and many more sites. Availability and formats depend on the link, the site, and the engine version. Perseid has no sign-in or DRM support. Save media you have permission to download and follow each site's terms.
 
@@ -50,7 +50,7 @@
 1. Open the [latest GitHub release](https://github.com/MyOwnware/perseid/releases/latest) on your Android device and download the arm64 APK under **Assets**.
 2. Open the APK from Downloads and tap **Install**. If prompted, enable **Allow from this source** for the app opening the file. You can turn that permission off afterward.
 
-To get update notifications, open **Add App** in [Obtainium](https://obtainium.imranr.dev/) and enter `https://github.com/MyOwnware/perseid` as the source URL.
+From version 1.1, **Settings → App updates** tells you when a new version is out, and its **Download** button fetches the new APK in your browser. Turn on **Check automatically** to be told when you open the app. You can also use [Obtainium](https://obtainium.imranr.dev/) with `https://github.com/MyOwnware/perseid` as the source URL.
 
 ### Verify (optional)
 

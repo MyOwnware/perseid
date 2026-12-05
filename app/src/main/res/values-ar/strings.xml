@@ -136,7 +136,7 @@
   <string name="settings_storage_error">تعذّر حذف بعض الملفات.</string>
   <string name="settings_privacy_summary">لا حسابات ولا إعلانات ولا تتبّع. تبقى بياناتك على هذا الجهاز.</string>
   <string name="settings_privacy_storage">يحفظ Perseid إعداداتك وروابط التنزيل وتقدّمها ومكتبتك على هاتفك. الملفات المؤقتة خاصة. تُحفظ الملفات المكتملة في Download/Perseid.</string>
-  <string name="settings_privacy_network">يتصل Perseid بالمواقع الأصلية وخوادم الوسائط عند طلب معاينة أو تنزيل، بما في ذلك إعادة المحاولة. عند الضغط على تحديث محرك التنزيل، يتصل بـ GitHub. ولا يُنزّل تحديث المحرك إلا بعد تأكيدك.</string>
+  <string name="settings_privacy_network">يتصل Perseid بالموقع المصدر عندما تطلب معاينة أو تنزيلًا. ولا يتصل بـ GitHub إلا عندما تبحث عن تحديث، أو مرة يوميًا إذا فعّلت التحقق التلقائي.</string>
   <string name="settings_about_license">الترخيص: GPL-3.0</string>
   <string name="settings_about_source">الشيفرة المصدرية</string>
   <string name="settings_about_issue">الإبلاغ عن مشكلة</string>
