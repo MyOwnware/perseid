@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import app.myownware.perseid.R
 import app.myownware.perseid.core.design.PerseidTopBar
 import app.myownware.perseid.core.design.downloadTitle
+import app.myownware.perseid.core.download.DownloadJob
 import app.myownware.perseid.core.download.LibraryFolder
 import app.myownware.perseid.feature.player.LocalPlayback
 import app.myownware.perseid.feature.player.QueuedMedia
@@ -74,13 +75,18 @@ private fun PlayFolder(
     state: LibraryUiState,
     folder: LibraryFolder,
 ) {
-    val playback = LocalPlayback.current ?: return
-    val items = state.downloads.orEmpty().visibleIn(folder, state.filter, "")
-    val queue = items.map { QueuedMedia(it, downloadTitle(it)) }.playable()
-    if (queue.isEmpty()) return
-    IconButton(onClick = { playback.play(queue, items.resumeTarget()) }) {
+    val play = folderPlay(state.downloads.orEmpty().visibleIn(folder, state.filter, "")) ?: return
+    IconButton(onClick = play) {
         Icon(painterResource(R.drawable.ic_play), stringResource(R.string.library_folder_play))
     }
+}
+
+/** Plays the folder from where it was left, or null when nothing in it can play here. */
+@Composable
+internal fun folderPlay(items: List<DownloadJob>): (() -> Unit)? {
+    val playback = LocalPlayback.current
+    val queue = items.map { QueuedMedia(it, downloadTitle(it)) }.playable()
+    return if (playback == null || queue.isEmpty()) null else ({ playback.play(queue, items.resumeTarget()) })
 }
 
 @Composable

@@ -1,12 +1,20 @@
 package app.myownware.perseid.feature.library
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -32,16 +40,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.myownware.perseid.R
+import app.myownware.perseid.core.design.DesignMotion
 import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.design.EmptyState
 import app.myownware.perseid.core.design.SecondaryButton
 import app.myownware.perseid.core.design.choiceChipColors
 import app.myownware.perseid.core.design.downloadTitle
 import app.myownware.perseid.core.download.DownloadJob
+import app.myownware.perseid.core.download.LibraryFolder
 import app.myownware.perseid.core.download.launchSavedMedia
 import app.myownware.perseid.feature.player.LocalPlayback
 import app.myownware.perseid.feature.player.QueuedMedia
@@ -66,7 +79,7 @@ internal fun LibraryScreen(
         when {
             downloads == null -> Unit
             downloads.isEmpty() && state.folders.isEmpty() -> LibraryEmpty(onDownload)
-            else -> LibraryResults(downloads, state, viewModel, snackbars)
+            else -> FolderTransition(state.openFolder) { LibraryResults(downloads, state, it, viewModel, snackbars) }
         }
     }
 }
@@ -75,10 +88,10 @@ internal fun LibraryScreen(
 private fun LibraryResults(
     downloads: List<DownloadJob>,
     state: LibraryUiState,
+    open: LibraryFolder?,
     viewModel: LibraryViewModel,
     snackbars: SnackbarHostState,
 ) {
-    val open = state.openFolder
     var search by rememberSaveable(open?.id) { mutableStateOf("") }
     LibrarySearch(search, { search = it }, state.filter, viewModel::filter)
     val list = rememberLazyListState()
@@ -90,9 +103,16 @@ private fun LibraryResults(
     val folders = if (open == null && search.isBlank()) state.folders else emptyList()
     val queue = visible.map { QueuedMedia(it, downloadTitle(it)) }
     LazyColumn(state = list) {
-        items(folders, key = { "folder-${it.id}" }) { folder ->
-            FolderRow(folder, downloads.count { it.folderId == folder.id }) { viewModel.openFolder(folder) }
-            HorizontalDivider()
+        if (folders.isNotEmpty()) {
+            item(key = "folders-title") { SectionTitle(R.string.library_section_folders, Modifier.animateItem()) }
+        }
+        items(folders.chunked(FOLDER_COLUMNS), key = { "folders-${it.first().id}" }) { pair ->
+            Box(Modifier.animateItem().padding(bottom = DesignSize.Small)) {
+                FolderCards(pair, downloads, viewModel::openFolder)
+            }
+        }
+        if (folders.isNotEmpty() && visible.isNotEmpty()) {
+            item(key = "files-title") { SectionTitle(R.string.library_section_files, Modifier.animateItem()) }
         }
         if (visible.isEmpty()) {
             val unfiltered = search.isBlank() && state.filter == LibraryFilter.All
@@ -117,6 +137,43 @@ private fun LibraryResults(
         }
     }
 }
+
+@Composable
+private fun SectionTitle(
+    text: Int,
+    modifier: Modifier,
+) {
+    Text(
+        stringResource(text),
+        modifier.padding(top = DesignSize.Small, bottom = DesignSize.Small),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Slides a folder in from the end side when it opens, and back from the start side when it closes. */
+@Composable
+private fun FolderTransition(
+    open: LibraryFolder?,
+    content: @Composable (LibraryFolder?) -> Unit,
+) {
+    val end = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+    AnimatedContent(
+        open,
+        transitionSpec = {
+            val side = if (targetState != null) end else -end
+            val slide = tween<IntOffset>(DesignMotion.STATE_MILLIS)
+            (fadeIn(tween(DesignMotion.STATE_MILLIS)) + slideInHorizontally(slide) { side * it / SLIDE_FRACTION })
+                .togetherWith(fadeOut(tween(DesignMotion.SELECTION_MILLIS)))
+        },
+        contentKey = { it?.id },
+        label = "folder",
+    ) { folder ->
+        Column(verticalArrangement = Arrangement.spacedBy(DesignSize.Small)) { content(folder) }
+    }
+}
+
+private const val SLIDE_FRACTION = 12
 
 @Composable
 private fun LibraryNothing(
