@@ -28,10 +28,13 @@ import app.myownware.perseid.core.locale.localizedContext
 import app.myownware.perseid.feature.download.DownloadViewModel
 import app.myownware.perseid.feature.library.LibraryViewModel
 import app.myownware.perseid.feature.player.PlayerHost
+import app.myownware.perseid.feature.settings.AppUpdateSettings
 import app.myownware.perseid.feature.settings.EngineUpdateViewModel
 import app.myownware.perseid.feature.settings.SettingsScreen
+import app.myownware.perseid.feature.settings.SettingsSections
 import app.myownware.perseid.feature.settings.StorageSection
 import app.myownware.perseid.feature.settings.StorageViewModel
+import app.myownware.perseid.feature.update.UpdateBanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -81,6 +84,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.enableEdgeToEdge(window)
         window.isNavigationBarContrastEnforced = false
         val preferences = (application as PerseidApp).container.preferences
+        val updates = (application as PerseidApp).container.updates
         setContent {
             val selected by preferences.state.collectAsState()
             val dark = selected.theme.isDark()
@@ -91,10 +95,10 @@ class MainActivity : ComponentActivity() {
                         download,
                         { library },
                         settingsContent = {
-                            SettingsScreen(appLanguage(this), ::selectLanguage, engineUpdate, preferences) {
-                                StorageSection(storage)
-                            }
+                            val sections = SettingsSections({ StorageSection(storage) }, { AppUpdateSettings(updates) })
+                            SettingsScreen(appLanguage(this), ::selectLanguage, engineUpdate, preferences, sections)
                         },
+                        updateBanner = { UpdateBanner(updates) },
                     )
                 }
             }
@@ -111,6 +115,12 @@ class MainActivity : ComponentActivity() {
                 isAppearanceLightNavigationBars = !dark
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val updates = (application as PerseidApp).container.updates
+        lifecycleScope.launch { updates.checkIfDue() }
     }
 
     override fun onResume() {

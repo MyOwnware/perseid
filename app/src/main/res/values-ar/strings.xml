@@ -118,6 +118,16 @@
   <string name="settings_storage_unknown">جارٍ التحقق…</string>
   <string name="settings_licenses_link">التراخيص</string>
   <string name="settings_meteor">أطلق شهابًا</string>
+  <string name="settings_app_update">تحديثات التطبيق</string>
+  <string name="settings_app_update_auto">التحقق تلقائيًا</string>
+  <string name="settings_app_update_auto_hint">مرة يوميًا عند فتح التطبيق. يتصل بـ GitHub.</string>
+  <string name="update_checking">جارٍ البحث عن تحديث…</string>
+  <string name="update_current">Perseid محدّث (%1$s).</string>
+  <string name="update_failed">تعذّر التحقق. تحقّق من اتصالك.</string>
+  <string name="update_available">الإصدار %1$s من Perseid متاح</string>
+  <string name="update_download">تنزيل</string>
+  <string name="update_notes">ما الجديد</string>
+  <string name="update_later">لاحقًا</string>
   <string name="settings_storage_media">الصوت والفيديو</string>
   <string name="settings_storage_clear">مسح</string>
   <string name="settings_storage_confirm">حذف كل الملفات الصوتية والفيديو؟</string>

@@ -76,6 +76,7 @@ internal fun PerseidShell(
     download: DownloadViewModel,
     library: () -> LibraryViewModel,
     settingsContent: @Composable () -> Unit,
+    updateBanner: @Composable () -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.Download) }
     val state by download.state.collectAsState()
@@ -123,6 +124,7 @@ internal fun PerseidShell(
                     destination,
                     settingsContent = settingsContent,
                     downloadContent = {
+                        updateBanner()
                         DownloadScreen(download, library, snackbars) { destination = Destination.Library }
                     },
                 )

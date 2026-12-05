@@ -114,6 +114,16 @@
   <string name="settings_storage_unknown">Checking…</string>
   <string name="settings_licenses_link">Licenses</string>
   <string name="settings_meteor">Send a shooting star</string>
+  <string name="settings_app_update">App updates</string>
+  <string name="settings_app_update_auto">Check automatically</string>
+  <string name="settings_app_update_auto_hint">Once a day, when you open Perseid. Contacts GitHub.</string>
+  <string name="update_checking">Checking for updates…</string>
+  <string name="update_current">Perseid is up to date (%1$s).</string>
+  <string name="update_failed">Could not check. Check your connection.</string>
+  <string name="update_available">Perseid %1$s is available</string>
+  <string name="update_download">Download</string>
+  <string name="update_notes">What’s new</string>
+  <string name="update_later">Later</string>
   <string name="settings_storage_media">Audio and video</string>
   <string name="settings_storage_clear">Clear</string>
   <string name="settings_storage_confirm">Delete all audio and video?</string>

@@ -2,6 +2,7 @@ package app.myownware.perseid.core
 
 import android.content.Context
 import androidx.room.Room
+import app.myownware.perseid.BuildConfig
 import app.myownware.perseid.core.download.DownloadCoordinator
 import app.myownware.perseid.core.download.DownloadDatabase
 import app.myownware.perseid.core.download.YtDlpTransferEngine
@@ -11,6 +12,7 @@ import app.myownware.perseid.core.engine.YtDlpPreviewEngine
 import app.myownware.perseid.core.locale.LANGUAGE_PREFERENCES
 import app.myownware.perseid.core.player.PlaybackHistory
 import app.myownware.perseid.core.preferences.AppPreferences
+import app.myownware.perseid.core.update.AppUpdates
 import app.myownware.perseid.feature.library.LibraryFiles
 import app.myownware.perseid.feature.library.LibraryFolders
 
@@ -31,4 +33,7 @@ class AppContainer(
     internal val engineUpdater by lazy { EngineUpdater(context.applicationContext, downloads.execution) }
     internal val transferEngine by lazy { YtDlpTransferEngine(context.applicationContext) }
     internal val previewEngine: PreviewEngine = YtDlpPreviewEngine(context.applicationContext)
+    internal val updates by lazy {
+        AppUpdates(context.getSharedPreferences("updates", Context.MODE_PRIVATE), BuildConfig.VERSION_NAME)
+    }
 }
