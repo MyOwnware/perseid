@@ -69,6 +69,10 @@ internal class LibraryViewModel(
     ) {
         viewModelScope.launch { folderStore.move(item, folder?.id) }
     }
+
+    fun reorder(ids: List<String>) {
+        viewModelScope.launch { folderStore.reorder(ids) }
+    }
 }
 
 internal data class LibraryUiState(

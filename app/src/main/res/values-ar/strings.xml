@@ -185,6 +185,9 @@
     <item quantity="other">%1$s عنصر</item>
   </plurals>
   <string name="library_folder_play">تشغيل المجلد</string>
+  <string name="library_reorder">إعادة الترتيب</string>
+  <string name="library_move_up">نقل لأعلى</string>
+  <string name="library_move_down">نقل لأسفل</string>
   <string name="player_play">تشغيل</string>
   <string name="player_pause">إيقاف مؤقت</string>
   <string name="player_next">التالي</string>
