@@ -1,6 +1,59 @@
 # Changelog
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.1.0] - 2026-12-05
+
+
+### New
+
+- download shared links from a sheet without leaving the app
+
+- organize downloads into folders
+
+- play saved audio and video inside the app
+
+- continue each file where you stopped
+
+- add a repeat button to the playback bar
+
+- add speed, skip, sleep timer and rotation controls
+
+- drag files into your own order
+
+- show folders as cards you can play from
+
+- show storage as one size you can clear
+
+- add row icons and a meteor shower footer
+
+- tell you when a new Perseid version is out
+
+- ask about notifications when you first open Perseid
+
+
+### Fixes
+
+- skip to the next and previous file in the list
+
+
+### Under the hood
+
+- remove the arabic screenshot
+
+- resolve the app theme in one place
+
+- share the bottom sheet setup
+
+- add media3 1.11.1 for in-app playback
+
+- build playback extras with the platform bundle
+
+- share the choice chip colors
+
+- describe the single storage line
+
+- rewrite the privacy page in plain words
+
 ## [1.0.0] - 2026-11-29
 
 
