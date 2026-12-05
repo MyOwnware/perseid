@@ -112,6 +112,8 @@
   <string name="settings_storage">Storage</string>
   <string name="settings_back">Back</string>
   <string name="settings_storage_unknown">Checking…</string>
+  <string name="settings_licenses_link">Licenses</string>
+  <string name="settings_meteor">Send a shooting star</string>
   <string name="settings_storage_media">Audio and video</string>
   <string name="settings_storage_clear">Clear</string>
   <string name="settings_storage_confirm">Delete all audio and video?</string>

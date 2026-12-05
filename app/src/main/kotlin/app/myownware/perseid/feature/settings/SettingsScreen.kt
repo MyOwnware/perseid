@@ -47,15 +47,16 @@ import app.myownware.perseid.core.preferences.VideoQuality
 
 private enum class Setting(
     val title: Int,
+    val icon: Int,
 ) {
-    Theme(R.string.settings_theme),
-    Language(R.string.settings_language),
-    Choice(R.string.settings_default_choice),
-    Quality(R.string.settings_default_quality),
-    Engine(R.string.settings_engine_update),
-    Privacy(R.string.settings_privacy),
-    Licenses(R.string.settings_licenses),
-    About(R.string.settings_about),
+    Theme(R.string.settings_theme, R.drawable.ic_palette),
+    Language(R.string.settings_language, R.drawable.ic_translate),
+    Choice(R.string.settings_default_choice, R.drawable.ic_tune),
+    Quality(R.string.settings_default_quality, R.drawable.ic_high_quality),
+    Engine(R.string.settings_engine_update, R.drawable.ic_update),
+    Privacy(R.string.settings_privacy, R.drawable.ic_privacy_tip),
+    Licenses(R.string.settings_licenses, R.drawable.ic_info),
+    About(R.string.settings_about, R.drawable.ic_info),
 }
 
 @Composable
@@ -64,14 +65,14 @@ internal fun SettingsScreen(
     onLanguage: (AppLanguage) -> Unit,
     engine: EngineUpdateViewModel,
     preferences: AppPreferences,
-    storageSummary: @Composable () -> Unit,
+    storage: @Composable () -> Unit,
 ) {
     val state by engine.state.collectAsState()
     val selected by preferences.state.collectAsState()
     LaunchedEffect(engine) { engine.refresh() }
     DisposableEffect(engine) { onDispose(engine::close) }
     var open by rememberSaveable { mutableStateOf<Setting?>(null) }
-    SettingsRows(selected, language, state.installed, storageSummary) {
+    SettingsRows(selected, language, state.installed, storage) {
         open = it
         if (it == Setting.Engine) engine.check()
     }
@@ -133,7 +134,7 @@ private fun SettingsRows(
     selected: Preferences,
     language: AppLanguage,
     version: String,
-    storageSummary: @Composable () -> Unit,
+    storage: @Composable () -> Unit,
     onOpen: (Setting) -> Unit,
 ) {
     val appearance =
@@ -150,15 +151,14 @@ private fun SettingsRows(
         listOf(
             Setting.Engine to settingVersion(version),
             Setting.Privacy to null,
-            Setting.Licenses to null,
             Setting.About to settingVersion(BuildConfig.VERSION_NAME),
         )
     Column(verticalArrangement = Arrangement.spacedBy(DesignSize.Section)) {
         SettingsGroup(R.string.settings_appearance, appearance, onOpen)
         SettingsGroup(R.string.settings_downloads, defaults, onOpen)
-        storageSummary()
+        storage()
         SettingsGroup(R.string.settings_app, app, onOpen)
-        SettingsCredit()
+        SettingsFooter(onLicenses = { onOpen(Setting.Licenses) })
     }
 }
 
@@ -172,7 +172,7 @@ private fun SettingsGroup(
         for ((index, entry) in items.withIndex()) {
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
             val (item, value) = entry
-            SettingRow(stringResource(item.title), value) { onOpen(item) }
+            SettingRow(stringResource(item.title), value, item.icon) { onOpen(item) }
         }
     }
 }
@@ -263,6 +263,7 @@ internal fun SettingsSection(
 internal fun SettingRow(
     label: String,
     value: String? = null,
+    icon: Int? = null,
     onClick: () -> Unit,
 ) {
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
@@ -275,6 +276,7 @@ internal fun SettingRow(
         horizontalArrangement = Arrangement.spacedBy(DesignSize.RowGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        icon?.let { Icon(painterResource(it), contentDescription = null, tint = secondary) }
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         if (value != null) Text(value, Modifier.weight(1f), color = secondary, textAlign = TextAlign.End)
         Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = secondary)
