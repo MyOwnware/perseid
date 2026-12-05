@@ -1,6 +1,7 @@
 package app.myownware.perseid.feature.library
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -20,6 +22,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,8 +30,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignSize
@@ -76,10 +81,15 @@ private fun LibraryResults(
     val open = state.openFolder
     var search by rememberSaveable(open?.id) { mutableStateOf("") }
     LibrarySearch(search, { search = it }, state.filter, viewModel::filter)
-    val visible = downloads.visibleIn(open, state.filter, search)
+    val list = rememberLazyListState()
+    val order = rememberLibraryOrder(list, viewModel::reorder)
+    val stored = downloads.visibleIn(open, state.filter, search)
+    LaunchedEffect(stored.map(DownloadJob::id)) { order.settle(stored.map(DownloadJob::id)) }
+    val visible = order.arrange(stored)
+    val reorderable = search.isBlank() && state.filter == LibraryFilter.All && visible.size > 1
     val folders = if (open == null && search.isBlank()) state.folders else emptyList()
     val queue = visible.map { QueuedMedia(it, downloadTitle(it)) }
-    LazyColumn {
+    LazyColumn(state = list) {
         items(folders, key = { "folder-${it.id}" }) { folder ->
             FolderRow(folder, downloads.count { it.folderId == folder.id }) { viewModel.openFolder(folder) }
             HorizontalDivider()
@@ -88,9 +98,22 @@ private fun LibraryResults(
             val unfiltered = search.isBlank() && state.filter == LibraryFilter.All
             item { LibraryNothing(open != null, unfiltered, folders.isEmpty()) }
         }
-        items(visible, key = DownloadJob::id) { item ->
-            LibraryItem(item, viewModel, snackbars, queue = queue)
-            HorizontalDivider()
+        items(visible, key = DownloadJob::id, contentType = { FILE_CONTENT }) { item ->
+            val dragging = order.dragged == item.id
+            val place =
+                if (dragging) {
+                    Modifier
+                        .zIndex(1f)
+                        .graphicsLayer { translationY = order.draggedOffset }
+                        .background(MaterialTheme.colorScheme.surface)
+                } else {
+                    Modifier.animateItem()
+                }
+            Column(place) {
+                val handle: @Composable () -> Unit = { ReorderHandle(order, item.id) }
+                LibraryItem(item, viewModel, snackbars, listing = LibraryListing(queue, handle.takeIf { reorderable }))
+                HorizontalDivider()
+            }
         }
     }
 }
@@ -122,6 +145,12 @@ private fun LibraryNothing(
     }
 }
 
+/** The files a library row plays through, and its drag handle when the list can be reordered. */
+internal class LibraryListing(
+    val queue: List<QueuedMedia>,
+    val handle: (@Composable () -> Unit)?,
+)
+
 internal class LibraryRowActions(
     val open: () -> Unit,
     val share: () -> Unit,
@@ -135,7 +164,7 @@ internal fun LibraryItem(
     viewModel: LibraryViewModel,
     snackbars: SnackbarHostState,
     showSavedCheck: Boolean = false,
-    queue: List<QueuedMedia>? = null,
+    listing: LibraryListing? = null,
 ) {
     var confirm by rememberSaveable { mutableStateOf(false) }
     var moving by rememberSaveable { mutableStateOf(false) }
@@ -152,10 +181,10 @@ internal fun LibraryItem(
         }
     }
     val open = {
-        if (playback == null) launch(false) else playback.play(queue ?: listOf(QueuedMedia(item, title)), item)
+        if (playback == null) launch(false) else playback.play(listing?.queue ?: listOf(QueuedMedia(item, title)), item)
     }
     val actions = LibraryRowActions(open, { launch(true) }, { confirm = true }, { moving = true })
-    LibraryRow(item, actions, showSavedCheck)
+    LibraryRow(item, actions, showSavedCheck, listing?.handle)
     if (moving) MoveToFolder(item, viewModel) { moving = false }
     if (confirm) {
         ConfirmLibraryDelete(title, onCancel = { confirm = false }) {

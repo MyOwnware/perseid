@@ -24,7 +24,7 @@ class AppContainer(
         AppPreferences(context.getSharedPreferences(LANGUAGE_PREFERENCES, Context.MODE_PRIVATE))
     }
     internal val library by lazy { LibraryFiles(database.library(), context.contentResolver) }
-    internal val folders by lazy { LibraryFolders(database.library()) }
+    internal val folders by lazy { LibraryFolders(database.library(), database.order()) }
     internal val playbackHistory by lazy { PlaybackHistory(database.playback()) }
     internal val downloadDao get() = database.downloads()
     internal val downloads by lazy { DownloadCoordinator(context.applicationContext, database) }

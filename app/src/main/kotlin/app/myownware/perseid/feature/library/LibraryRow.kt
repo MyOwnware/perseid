@@ -68,6 +68,7 @@ internal fun LibraryRow(
     item: DownloadJob,
     actions: LibraryRowActions,
     showSavedCheck: Boolean = false,
+    handle: (@Composable () -> Unit)? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = DesignSize.Tiny),
@@ -104,6 +105,7 @@ internal fun LibraryRow(
         IconButton(onClick = actions.delete, modifier = Modifier.size(DesignSize.TouchTarget)) {
             Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.library_delete))
         }
+        handle?.invoke()
     }
 }
 

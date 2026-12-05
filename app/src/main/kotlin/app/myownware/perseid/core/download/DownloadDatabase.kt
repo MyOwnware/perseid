@@ -69,6 +69,7 @@ internal data class DownloadJob(
     val folderId: Long? = null,
     val playbackMs: Long? = null,
     val playedAt: Long? = null,
+    val position: Long? = null,
 ) {
     val canCancel get() = state !in setOf(JobState.Publishing, JobState.Cancelling, JobState.Saved, JobState.Cancelled)
     val active
@@ -185,7 +186,11 @@ internal data class LibraryFolder(
 
 @Dao
 internal abstract class LibraryDao {
-    @Query("SELECT * FROM downloads WHERE state = 'Saved' ORDER BY finishedAt DESC, rowid DESC")
+    // Files never reordered have no position and stay on top, newest first.
+    @Query(
+        "SELECT * FROM downloads WHERE state = 'Saved' " +
+            "ORDER BY position IS NOT NULL, position, finishedAt DESC, rowid DESC",
+    )
     abstract fun library(): Flow<List<DownloadJob>>
 
     @Query("DELETE FROM downloads WHERE id = :id AND state = 'Saved'")
@@ -216,7 +221,7 @@ internal abstract class LibraryDao {
     protected abstract suspend fun removeFolder(id: Long)
 
     @Query(
-        "UPDATE downloads SET folderId = :folderId WHERE id = :id AND state = 'Saved' " +
+        "UPDATE downloads SET folderId = :folderId, position = NULL WHERE id = :id AND state = 'Saved' " +
             "AND (:folderId IS NULL OR :folderId IN (SELECT id FROM folders))",
     )
     abstract suspend fun moveToFolder(
@@ -251,6 +256,20 @@ internal interface PlaybackDao {
     )
 }
 
+@Dao
+internal abstract class OrderDao {
+    @Transaction
+    open suspend fun reorder(ids: List<String>) {
+        ids.forEachIndexed { index, id -> setPosition(id, index.toLong()) }
+    }
+
+    @Query("UPDATE downloads SET position = :position WHERE id = :id AND state = 'Saved'")
+    protected abstract suspend fun setPosition(
+        id: String,
+        position: Long,
+    )
+}
+
 internal suspend fun DownloadDao.transition(
     id: String,
     expected: JobState,
@@ -259,12 +278,13 @@ internal suspend fun DownloadDao.transition(
 
 @Database(
     entities = [DownloadJob::class, LibraryFolder::class],
-    version = 5,
+    version = 6,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6),
     ],
 )
 internal abstract class DownloadDatabase : RoomDatabase() {
@@ -275,4 +295,6 @@ internal abstract class DownloadDatabase : RoomDatabase() {
     abstract fun storage(): StorageDao
 
     abstract fun playback(): PlaybackDao
+
+    abstract fun order(): OrderDao
 }

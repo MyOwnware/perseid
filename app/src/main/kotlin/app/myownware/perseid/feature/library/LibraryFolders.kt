@@ -3,11 +3,13 @@ package app.myownware.perseid.feature.library
 import app.myownware.perseid.core.download.DownloadJob
 import app.myownware.perseid.core.download.LibraryDao
 import app.myownware.perseid.core.download.LibraryFolder
+import app.myownware.perseid.core.download.OrderDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal class LibraryFolders(
     private val dao: LibraryDao,
+    private val order: OrderDao,
 ) {
     val folders = dao.folders()
 
@@ -27,7 +29,14 @@ internal class LibraryFolders(
         item: DownloadJob,
         folderId: Long?,
     ) = withContext(Dispatchers.IO) { dao.moveToFolder(item.id, folderId) }
+
+    suspend fun reorder(ids: List<String>) = withContext(Dispatchers.IO) { order.reorder(ids) }
 }
+
+internal fun <T> List<T>.moved(
+    from: Int,
+    to: Int,
+): List<T> = toMutableList().apply { add(to, removeAt(from)) }
 
 internal const val FOLDER_NAME_MAX_LENGTH = 40
 
