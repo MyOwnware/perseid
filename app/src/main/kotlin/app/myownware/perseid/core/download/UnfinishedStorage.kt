@@ -17,11 +17,14 @@ internal class UnfinishedStorage(
     private val database: DownloadDatabase,
     private val scheduling: Mutex,
 ) {
-    suspend fun usage(): StorageUsage =
+    /** Saved audio and video, plus the partial files that [clear] removes. */
+    suspend fun mediaBytes(): Long =
         withContext(Dispatchers.IO) {
             scheduling.withLock {
-                val eligible = database.withTransaction { unfinishedBytes(database.storage().unfinished()) }
-                measureStorage(context, eligible)
+                database.withTransaction {
+                    val storage = database.storage()
+                    storage.savedBytes() + unfinishedBytes(storage.unfinished())
+                }
             }
         }
 

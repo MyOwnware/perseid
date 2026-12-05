@@ -30,8 +30,7 @@ import app.myownware.perseid.feature.library.LibraryViewModel
 import app.myownware.perseid.feature.player.PlayerHost
 import app.myownware.perseid.feature.settings.EngineUpdateViewModel
 import app.myownware.perseid.feature.settings.SettingsScreen
-import app.myownware.perseid.feature.settings.StorageDetailsScreen
-import app.myownware.perseid.feature.settings.StorageSummary
+import app.myownware.perseid.feature.settings.StorageSection
 import app.myownware.perseid.feature.settings.StorageViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -65,7 +64,10 @@ class MainActivity : ComponentActivity() {
 
     private val storage by viewModels<StorageViewModel> {
         viewModelFactory {
-            initializer { StorageViewModel((application as PerseidApp).container.downloads.storage) }
+            initializer {
+                val container = (application as PerseidApp).container
+                StorageViewModel(container.downloads.storage, container.library::deleteAll)
+            }
         }
     }
 
@@ -88,12 +90,11 @@ class MainActivity : ComponentActivity() {
                     PerseidShell(
                         download,
                         { library },
-                        settingsContent = { openStorage ->
+                        settingsContent = {
                             SettingsScreen(appLanguage(this), ::selectLanguage, engineUpdate, preferences) {
-                                StorageSummary(storage, openStorage)
+                                StorageSection(storage)
                             }
                         },
-                        storageContent = { StorageDetailsScreen(storage) },
                     )
                 }
             }
