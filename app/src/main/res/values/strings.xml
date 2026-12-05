@@ -115,6 +115,16 @@
   <string name="settings_storage_unknown">Vérification…</string>
   <string name="settings_licenses_link">Licences</string>
   <string name="settings_meteor">Faire passer une étoile filante</string>
+  <string name="settings_app_update">Mises à jour de l’app</string>
+  <string name="settings_app_update_auto">Vérifier automatiquement</string>
+  <string name="settings_app_update_auto_hint">Une fois par jour, à l’ouverture. Contacte GitHub.</string>
+  <string name="update_checking">Recherche d’une mise à jour…</string>
+  <string name="update_current">Perseid est à jour (%1$s).</string>
+  <string name="update_failed">Impossible de vérifier. Vérifiez votre connexion.</string>
+  <string name="update_available">Perseid %1$s est disponible</string>
+  <string name="update_download">Télécharger</string>
+  <string name="update_notes">Nouveautés</string>
+  <string name="update_later">Plus tard</string>
   <string name="settings_storage_media">Audio et vidéo</string>
   <string name="settings_storage_clear">Vider</string>
   <string name="settings_storage_confirm">Supprimer tous les audios et vidéos ?</string>

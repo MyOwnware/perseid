@@ -17,7 +17,7 @@ internal class EngineRelease(
     private val publicKey: ByteArray,
 ) {
     fun latest(): String {
-        val release = ObjectMapper().readTree(fetch("$API/releases/latest", MAX_METADATA_BYTES))
+        val release = ObjectMapper().readTree(fetchFromGithub("$API/releases/latest", MAX_METADATA_BYTES))
         val tag = release.path("tag_name").asText()
         if (!isEngineVersion(tag)) throw EngineUpdateFailure(EngineProblem.Network)
         return tag
@@ -29,15 +29,16 @@ internal class EngineRelease(
     ) {
         require(isEngineVersion(version))
         val release = "$REPO/releases/download/$version"
-        val checksums = fetch("$release/SHA2-256SUMS", MAX_METADATA_BYTES)
-        val signature = fetch("$release/SHA2-256SUMS.sig", MAX_METADATA_BYTES)
+        val checksums = fetchFromGithub("$release/SHA2-256SUMS", MAX_METADATA_BYTES)
+        val signature = fetchFromGithub("$release/SHA2-256SUMS.sig", MAX_METADATA_BYTES)
         val checksum = verifiedEngineChecksum(checksums, signature, publicKey)
         target.outputStream().use { downloadTo("$release/yt-dlp", it, MAX_ARCHIVE_BYTES) }
         verifyEngineArchive(target, checksum, version)
     }
 }
 
-private fun fetch(
+/** Reads a GitHub URL over HTTPS, following redirects only to GitHub hosts, up to [limit] bytes. */
+internal fun fetchFromGithub(
     url: String,
     limit: Long,
 ): ByteArray =

@@ -65,14 +65,14 @@ internal fun SettingsScreen(
     onLanguage: (AppLanguage) -> Unit,
     engine: EngineUpdateViewModel,
     preferences: AppPreferences,
-    storage: @Composable () -> Unit,
+    sections: SettingsSections,
 ) {
     val state by engine.state.collectAsState()
     val selected by preferences.state.collectAsState()
     LaunchedEffect(engine) { engine.refresh() }
     DisposableEffect(engine) { onDispose(engine::close) }
     var open by rememberSaveable { mutableStateOf<Setting?>(null) }
-    SettingsRows(selected, language, state.installed, storage) {
+    SettingsRows(selected, language, state.installed, sections) {
         open = it
         if (it == Setting.Engine) engine.check()
     }
@@ -134,7 +134,7 @@ private fun SettingsRows(
     selected: Preferences,
     language: AppLanguage,
     version: String,
-    storage: @Composable () -> Unit,
+    sections: SettingsSections,
     onOpen: (Setting) -> Unit,
 ) {
     val appearance =
@@ -156,8 +156,8 @@ private fun SettingsRows(
     Column(verticalArrangement = Arrangement.spacedBy(DesignSize.Section)) {
         SettingsGroup(R.string.settings_appearance, appearance, onOpen)
         SettingsGroup(R.string.settings_downloads, defaults, onOpen)
-        storage()
-        SettingsGroup(R.string.settings_app, app, onOpen)
+        sections.storage()
+        SettingsGroup(R.string.settings_app, app, onOpen, leading = sections.appUpdates)
         SettingsFooter(onLicenses = { onOpen(Setting.Licenses) })
     }
 }
@@ -167,15 +167,24 @@ private fun SettingsGroup(
     title: Int,
     items: List<Pair<Setting, String?>>,
     onOpen: (Setting) -> Unit,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     SettingsSection(stringResource(title)) {
+        leading?.invoke()
+        val divider = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
         for ((index, entry) in items.withIndex()) {
-            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+            if (index > 0 || leading != null) HorizontalDivider(color = divider)
             val (item, value) = entry
             SettingRow(stringResource(item.title), value, item.icon) { onOpen(item) }
         }
     }
 }
+
+/** Settings parts that need their own state holders. */
+internal class SettingsSections(
+    val storage: @Composable () -> Unit,
+    val appUpdates: @Composable () -> Unit,
+)
 
 @Composable
 private fun themeLabel(theme: AppTheme): String =
