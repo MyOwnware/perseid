@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,15 +69,13 @@ private enum class Destination(
     Download(R.string.download_title, R.drawable.ic_download),
     Library(R.string.library_title, R.drawable.ic_video_library),
     Settings(R.string.settings_title, R.drawable.ic_settings),
-    Storage(R.string.settings_storage_details, R.drawable.ic_settings),
 }
 
 @Composable
 internal fun PerseidShell(
     download: DownloadViewModel,
     library: () -> LibraryViewModel,
-    settingsContent: @Composable (() -> Unit) -> Unit,
-    storageContent: @Composable () -> Unit,
+    settingsContent: @Composable () -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.Download) }
     val state by download.state.collectAsState()
@@ -90,23 +87,19 @@ internal fun PerseidShell(
             handledShare = state.shareRevision
         }
     }
-    val inStorage = destination == Destination.Storage
-    val closeStorage: (() -> Unit)? = if (inStorage) ({ destination = Destination.Settings }) else null
-    BackHandler(destination != Destination.Download) {
-        destination = if (inStorage) Destination.Settings else Destination.Download
-    }
+    BackHandler(destination != Destination.Download) { destination = Destination.Download }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-        topBar = { ShellTopBar(destination, library, closeStorage) },
+        topBar = { ShellTopBar(destination, library) },
         snackbarHost = { SnackbarHost(snackbars) },
         bottomBar = {
             Column {
                 PlayerBar()
-                DestinationBar(if (inStorage) Destination.Settings else destination) { destination = it }
+                DestinationBar(destination) { destination = it }
             }
         },
     ) { insets ->
@@ -128,8 +121,7 @@ internal fun PerseidShell(
             } else {
                 DestinationContent(
                     destination,
-                    settingsContent = { settingsContent { destination = Destination.Storage } },
-                    storageContent = storageContent,
+                    settingsContent = settingsContent,
                     downloadContent = {
                         DownloadScreen(download, library, snackbars) { destination = Destination.Library }
                     },
@@ -143,12 +135,11 @@ internal fun PerseidShell(
 private fun ShellTopBar(
     destination: Destination,
     library: () -> LibraryViewModel,
-    closeStorage: (() -> Unit)?,
 ) {
     if (destination == Destination.Library) {
         LibraryTopBar(library(), stringResource(destination.title))
     } else {
-        PerseidTopBar(stringResource(destination.title), onBack = closeStorage)
+        PerseidTopBar(stringResource(destination.title))
     }
 }
 
@@ -156,10 +147,9 @@ private fun ShellTopBar(
 private fun DestinationContent(
     destination: Destination,
     settingsContent: @Composable () -> Unit,
-    storageContent: @Composable () -> Unit,
     downloadContent: @Composable () -> Unit,
 ) {
-    val scroll = key(destination == Destination.Storage) { rememberScrollState() }
+    val scroll = rememberScrollState()
     Column(
         Modifier
             .widthIn(max = 600.dp)
@@ -171,7 +161,6 @@ private fun DestinationContent(
             Destination.Download -> downloadContent()
             Destination.Library -> Unit
             Destination.Settings -> settingsContent()
-            Destination.Storage -> storageContent()
         }
     }
 }

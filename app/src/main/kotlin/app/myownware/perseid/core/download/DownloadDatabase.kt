@@ -176,6 +176,9 @@ internal interface StorageDao {
 
     @Query("SELECT id FROM downloads")
     suspend fun jobIds(): List<String>
+
+    @Query("SELECT COALESCE(SUM(sizeBytes), 0) FROM downloads WHERE state = 'Saved'")
+    suspend fun savedBytes(): Long
 }
 
 @Entity(tableName = "folders")

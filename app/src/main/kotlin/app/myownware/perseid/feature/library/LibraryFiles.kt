@@ -46,6 +46,9 @@ internal class LibraryFiles(
             }
         }
 
+    /** Deletes every saved file, and returns false if any of them stayed. */
+    suspend fun deleteAll(): Boolean = items.first().map { delete(it) }.all { it }
+
     private fun deleteExport(uri: Uri): Boolean =
         try {
             resolver.delete(uri, "${MediaStore.MediaColumns.RELATIVE_PATH} = ?", arrayOf(DOWNLOAD_PATH)) > 0 ||

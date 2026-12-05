@@ -6,7 +6,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -52,23 +51,13 @@ class NavigationTest {
         checkText(R.string.library_empty_title)
         clickNavigation(R.string.settings_title)
         checkText(R.string.settings_downloads)
-        checkStorageDetails()
+        compose.onNodeWithText(label(R.string.settings_storage_media)).performScrollTo().assertExists()
         checkSettingsDialog(R.string.settings_theme, R.string.settings_theme_dark)
         checkSettingsDialog(R.string.settings_default_choice, R.string.media_audio)
         checkSettingsDialog(R.string.settings_default_quality, R.string.settings_quality_best)
         checkSettingsDialog(R.string.settings_privacy, R.string.settings_privacy_summary)
         checkSettingsDialog(R.string.settings_licenses, R.string.settings_license_apache)
         checkSettingsDialog(R.string.settings_about, R.string.settings_about_license)
-    }
-
-    private fun checkStorageDetails() {
-        val details = label(R.string.settings_storage_summary).substringAfter('·').trim()
-        compose.onNodeWithText(details, substring = true).performScrollTo().performClick()
-        checkText(R.string.settings_storage_details)
-        val savedPath = label(R.string.settings_storage_path).substringBefore("%1\$s").trim()
-        compose.onNodeWithText(savedPath, substring = true).assertExists()
-        compose.onNodeWithContentDescription(label(R.string.settings_back)).performClick()
-        checkText(R.string.settings_downloads)
     }
 
     private fun checkSettingsDialog(
