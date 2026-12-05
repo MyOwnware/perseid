@@ -57,6 +57,7 @@ import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.design.PerseidTopBar
 import app.myownware.perseid.feature.download.DownloadScreen
 import app.myownware.perseid.feature.download.DownloadViewModel
+import app.myownware.perseid.feature.download.NotificationPromptOnLaunch
 import app.myownware.perseid.feature.library.LibraryScreen
 import app.myownware.perseid.feature.library.LibraryTopBar
 import app.myownware.perseid.feature.library.LibraryViewModel
@@ -78,6 +79,7 @@ internal fun PerseidShell(
     settingsContent: @Composable () -> Unit,
     updateBanner: @Composable () -> Unit,
 ) {
+    NotificationPromptOnLaunch()
     var destination by rememberSaveable { mutableStateOf(Destination.Download) }
     val state by download.state.collectAsState()
     val snackbars = remember { SnackbarHostState() }

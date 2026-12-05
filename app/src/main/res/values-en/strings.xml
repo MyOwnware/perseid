@@ -124,6 +124,7 @@
   <string name="update_download">Download</string>
   <string name="update_notes">What’s new</string>
   <string name="update_later">Later</string>
+  <string name="notifications_not_now">Not now</string>
   <string name="settings_storage_media">Audio and video</string>
   <string name="settings_storage_clear">Clear</string>
   <string name="settings_storage_confirm">Delete all audio and video?</string>

@@ -125,6 +125,7 @@
   <string name="update_download">Télécharger</string>
   <string name="update_notes">Nouveautés</string>
   <string name="update_later">Plus tard</string>
+  <string name="notifications_not_now">Pas maintenant</string>
   <string name="settings_storage_media">Audio et vidéo</string>
   <string name="settings_storage_clear">Vider</string>
   <string name="settings_storage_confirm">Supprimer tous les audios et vidéos ?</string>

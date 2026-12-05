@@ -128,6 +128,7 @@
   <string name="update_download">تنزيل</string>
   <string name="update_notes">ما الجديد</string>
   <string name="update_later">لاحقًا</string>
+  <string name="notifications_not_now">ليس الآن</string>
   <string name="settings_storage_media">الصوت والفيديو</string>
   <string name="settings_storage_clear">مسح</string>
   <string name="settings_storage_confirm">حذف كل الملفات الصوتية والفيديو؟</string>

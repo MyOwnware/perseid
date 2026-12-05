@@ -22,6 +22,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
 import app.myownware.perseid.R
 
+/** Explains notifications once, the first time Perseid opens, before Android asks for the permission. */
+@Composable
+internal fun NotificationPromptOnLaunch() {
+    val context = LocalContext.current
+    var explain by rememberSaveable { mutableStateOf(shouldExplainNotifications(context)) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    if (explain) {
+        NotificationExplanation(R.string.notifications_not_now) { request ->
+            explain = false
+            markNotificationsExplained(context)
+            if (request && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+}
+
+/** Asks at the first download only when Perseid was opened through a share and never explained it. */
 @Composable
 internal fun downloadAction(onDownload: () -> Unit): () -> Unit {
     val context = LocalContext.current
@@ -29,9 +47,9 @@ internal fun downloadAction(onDownload: () -> Unit): () -> Unit {
     var explain by rememberSaveable { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { start() }
     if (explain) {
-        NotificationExplanation { request ->
+        NotificationExplanation(R.string.download_notifications_skip) { request ->
             explain = false
-            notificationPreferences(context).edit { putBoolean(NOTIFICATION_EXPLAINED, true) }
+            markNotificationsExplained(context)
             if (request && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
@@ -44,8 +62,14 @@ internal fun downloadAction(onDownload: () -> Unit): () -> Unit {
     }
 }
 
+private fun markNotificationsExplained(context: Context) =
+    notificationPreferences(context).edit { putBoolean(NOTIFICATION_EXPLAINED, true) }
+
 @Composable
-private fun NotificationExplanation(onChoice: (Boolean) -> Unit) {
+private fun NotificationExplanation(
+    skip: Int,
+    onChoice: (Boolean) -> Unit,
+) {
     val colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
     AlertDialog(
         onDismissRequest = { onChoice(false) },
@@ -58,7 +82,7 @@ private fun NotificationExplanation(onChoice: (Boolean) -> Unit) {
         },
         dismissButton = {
             TextButton(onClick = { onChoice(false) }, colors = colors) {
-                Text(stringResource(R.string.download_notifications_skip))
+                Text(stringResource(skip))
             }
         },
     )
