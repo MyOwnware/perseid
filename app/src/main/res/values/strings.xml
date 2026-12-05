@@ -133,7 +133,7 @@
   <string name="settings_storage_error">Certains fichiers n’ont pas pu être supprimés.</string>
   <string name="settings_privacy_summary">Aucun compte, aucune publicité, aucun suivi. Vos données restent sur cet appareil.</string>
   <string name="settings_privacy_storage">Perseid conserve vos réglages, vos liens de téléchargement, leur progression et votre bibliothèque sur votre téléphone. Les fichiers temporaires sont privés. Les fichiers terminés sont enregistrés dans Download/Perseid.</string>
-  <string name="settings_privacy_network">Perseid contacte les sites sources et leurs serveurs de médias pour les aperçus et les téléchargements que vous demandez, y compris les nouvelles tentatives. Si vous touchez Mettre à jour le moteur, Perseid consulte GitHub. Il télécharge la mise à jour uniquement après votre confirmation.</string>
+  <string name="settings_privacy_network">Perseid contacte le site source quand vous demandez un aperçu ou un téléchargement. Il contacte GitHub seulement quand vous vérifiez une mise à jour, ou une fois par jour si vous activez la vérification automatique.</string>
   <string name="settings_about_license">Licence : GPL-3.0</string>
   <string name="settings_about_source">Code source</string>
   <string name="settings_about_issue">Signaler un problème</string>

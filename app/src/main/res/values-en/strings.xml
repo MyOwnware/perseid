@@ -132,7 +132,7 @@
   <string name="settings_storage_error">Some files could not be deleted.</string>
   <string name="settings_privacy_summary">No accounts, ads or tracking. Your data stays on this device.</string>
   <string name="settings_privacy_storage">Perseid stores your settings, download links, progress and library on your phone. Temporary files are private. Finished media is saved in Download/Perseid.</string>
-  <string name="settings_privacy_network">Perseid contacts source sites and their media servers when you request a preview or download, including retries. When you tap Update download engine, it checks GitHub. It downloads an engine update only after you confirm.</string>
+  <string name="settings_privacy_network">Perseid contacts the source site when you ask for a preview or a download. It contacts GitHub only when you check for an update, or once a day if you turn on automatic checks.</string>
   <string name="settings_about_license">License: GPL-3.0</string>
   <string name="settings_about_source">Source code</string>
   <string name="settings_about_issue">Report a problem</string>

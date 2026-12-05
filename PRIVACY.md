@@ -1,15 +1,34 @@
 # Privacy
 
-Perseid has no accounts, ads, analytics, telemetry, crash reporting, tracking SDKs or Google Play Services. It has no server of its own.
+**In short:** Perseid has no account, no ads, no analytics, no tracking and no server of its own. What you download and how you use the app stays on your phone. Perseid goes online only for the things listed below.
 
-Tap Paste to let Perseid read the current clipboard text. You can also enter a link yourself or send one through Android's share sheet. The app requests a preview when you tap Preview or Paste, submit the field with the keyboard, or share a link to Perseid. It contacts the source site and the services that supply metadata and the thumbnail. Those services can see your IP address and the requests they receive.
+## When Perseid goes online
 
-Preview links and images are held in app memory. The app does not write links or titles to release logs. It prepares the bundled engine in private on-device storage the first time you request a preview. Private app data is excluded from Android backup and device transfer.
+| What you do | Who Perseid contacts | What they can see |
+| --- | --- | --- |
+| Paste, share or enter a link and ask for a preview | The site the link points to, and the services that supply its title and thumbnail | Your IP address and that link |
+| Tap **Download** | The same site, to get the file. A download can retry on its own after a lost connection. | Your IP address and that link |
+| Tap **Update download engine** | GitHub, to find and fetch a newer yt-dlp engine. The update installs only after you confirm, and its signature is checked. | Your IP address |
+| Tap **App updates**, or turn on **Check automatically** (off by default) | GitHub, to read the latest Perseid version. When turned on, at most once a day, when you open the app. | Your IP address |
+| Tap **Download** or **What's new** on an update | Your browser opens the Perseid release on GitHub | Your IP address |
 
-When you tap Download, Perseid reconnects to the source and downloads the selected tracks. It stores the link you entered, format IDs, title, thumbnail, progress and file locations in a local database. Temporary files stay in private app storage. Perseid does not keep the temporary media URLs returned by the source. Finished files are saved in Download/Perseid/ and can be opened or shared at your request. Android may retain those files after you uninstall Perseid.
+Perseid never sends your links, history or files to GitHub. Playing saved files needs no network.
 
-Android's foreground-service and data-sync permissions let the download run while you leave the app. WorkManager uses network-state checks and a wake lock to run the transfer and registers app components for scheduling, including after device restarts. Perseid asks for notification permission on Android 13 and later so you can see progress, cancel a transfer or open a saved file from the notification. If you decline, progress still appears in the app. Perseid needs no broad storage permission.
+## What stays on your phone
 
-Saved files play inside Perseid without any network access. Android's media-playback foreground-service permission keeps audio playing after you leave the app and shows the playback controls in the notification and on the lock screen. Those controls show the title, author and thumbnail of the playing file. Like any media app, Perseid's player is visible to Android, to Bluetooth headsets and cars, and to apps you have given notification access, which can see and control what plays. Perseid's player accepts no other direct connections from other apps.
+- **Your library:** finished files in `Download/Perseid/`. Android may keep them after you uninstall Perseid. **Settings → Storage → Clear** deletes them all.
+- **App data:** settings, download links, titles, thumbnails, progress, folders, playback positions and unfinished downloads, in private app storage.
+- **No backups:** private app data is excluded from Android backup and device transfer.
+- **No logging:** release builds do not log links, titles or file names.
 
-The engine update is the only network activity outside media previews and downloads. When you tap **Update download engine**, Perseid asks the GitHub API for the latest stable yt-dlp release. If you confirm an update, it retrieves the engine, checksums and signature from GitHub and its release asset hosts. GitHub can see your IP address and these requests. Perseid sends no media links or download history with them. Restoring the previous engine happens on the device. Update requests stop when Perseid leaves the foreground.
+## Permissions
+
+| Permission | Why |
+| --- | --- |
+| Internet | Previews, downloads and the updates you ask for |
+| Notifications (Android 13+) | Show download progress and finished files. Perseid asks once, the first time you open it. If you decline, progress still shows in the app. |
+| Foreground service, data sync, user-initiated jobs | Keep a download running when you leave the app, and after a lost connection |
+| Network state, wake lock, run at startup | Wait for a connection, keep the phone awake during a transfer, and continue queued downloads after a restart |
+| Media playback service | Keep audio playing in the background, with controls in the notification and on the lock screen |
+
+Perseid needs no storage permission. Like any media player, its playback controls show the title, author and thumbnail of what is playing to Android, Bluetooth devices and apps you gave notification access.
