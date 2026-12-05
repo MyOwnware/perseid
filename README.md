@@ -71,7 +71,7 @@ Look for `OK` and compare the signer certificate SHA-256 digest with the fingerp
 
 **Does Instagram work?** Some public posts work. Instagram often requires sign-in, and a public post can still be unavailable to the download engine.
 
-**What takes up storage?** Finished files live in `Download/Perseid/`. The installed app, engine, and unfinished downloads also use space. Open **Settings → Storage → Details** to see what uses space and clear eligible unfinished downloads. Library lets you delete saved files.
+**What takes up storage?** Finished files live in `Download/Perseid/`. **Settings → Storage** shows how much space your saved audio, video and unfinished downloads use, and **Clear** deletes all of them after you confirm. Library lets you delete files one by one.
 
 **When should I update the engine?** Try **Settings → Update download engine** if a link that used to work starts failing. You can restore the previous engine from Settings. Sites can change before an engine update is available.
 
