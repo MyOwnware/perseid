@@ -29,16 +29,24 @@
 | Download | <img src="docs/assets/download-light.webp" width="240" alt="Empty Download screen in light mode"> | <img src="docs/assets/download-dark.webp" width="240" alt="Empty Download screen in dark mode"> |
 | Preview | <img src="docs/assets/preview-light.webp" width="240" alt="Video preview and download options in light mode"> | <img src="docs/assets/preview-dark.webp" width="240" alt="Video preview and download options in dark mode"> |
 | Download sections | <img src="docs/assets/sections-light.webp" width="240" alt="Download screen with an active transfer, a paused transfer, and recently saved items in light mode"> | <img src="docs/assets/sections-dark.webp" width="240" alt="Download screen with an active transfer, a paused transfer, and recently saved items in dark mode"> |
-| Library | <img src="docs/assets/library-light.webp" width="240" alt="Saved downloads in the light Library"> | <img src="docs/assets/library-dark.webp" width="240" alt="Saved downloads in the dark Library"> |
-| Settings | <img src="docs/assets/settings-light.webp" width="240" alt="Appearance, download and storage settings in light mode"> | <img src="docs/assets/settings-dark.webp" width="240" alt="Appearance, download and storage settings in dark mode"> |
+| Library | <img src="docs/assets/library-light.webp" width="240" alt="Library with a NASA folder card and a saved video in light mode"> | <img src="docs/assets/library-dark.webp" width="240" alt="Library with a NASA folder card and a saved video in dark mode"> |
+| Settings | <img src="docs/assets/settings-light.webp" width="240" alt="Appearance, download, storage and app update settings in light mode"> | <img src="docs/assets/settings-dark.webp" width="240" alt="Appearance, download, storage and app update settings in dark mode"> |
+
+The player keeps a dark background in both themes.
+
+<p align="center">
+  <img src="docs/assets/player-video.webp" width="240" alt="Big Buck Bunny paused in the player, with skip, speed, sleep timer and repeat controls">
+  <img src="docs/assets/player-folder.webp" width="240" alt="A NASA video playing from a folder, with the next file ready">
+</p>
 
 ## Features
 
-- Share or paste a public media link to see a preview and available formats.
+- Share a link to Perseid from any app and download it from a sheet, without leaving that app. You can also paste a link to see a preview and the available formats.
 - Save video or just the audio. The default video setting picks the best available quality up to 1080p.
 - Queue links and let Perseid download them one at a time in the background. Pause and resume manually, or let a transfer resume after a connection loss when the source supports it.
-- Find finished files in `Download/Perseid/`. Search, play, share, or delete them in Library.
-- Use Perseid in English, French, or Arabic. Choose your theme and download defaults in Settings.
+- Play saved files in Perseid's own player, offline. Audio keeps playing with the screen off. Change the speed, skip 10 or 30 seconds, set a sleep timer, repeat one file or the whole list, and rotate a video. Each file picks up where you stopped.
+- Find finished files in `Download/Perseid/`. In Library, search them, sort them into folders, drag them into your own order, and play a whole folder from its card.
+- Use Perseid in English, French, or Arabic. Choose your theme and download defaults in Settings. See how much space your files take and clear them in one tap.
 - Check for app and download engine updates in Settings. Restore the previous engine if an update causes problems.
 
 **Privacy.** Perseid has no account, ads, analytics, telemetry, crash reporting, or tracking. Your settings and download history stay on your device. Media sites receive requests when you preview or download a link. GitHub receives requests only when you check for an app or engine update, or once a day if you turn on automatic app update checks. [Privacy details](PRIVACY.md)
@@ -54,14 +62,14 @@ From version 1.1, **Settings → App updates** tells you when a new version is o
 
 ### Verify (optional)
 
-Download the matching `.apk.sha256` file from the same release. In the directory with both files, verify the checksum and signing certificate. These commands use v0.5.2 as an example.
+Download the matching `.apk.sha256` file from the same release. In the directory with both files, verify the checksum and signing certificate. These commands use v1.1.0 as an example.
 
 ```sh
-sha256sum -c perseid-video-downloader-v0.5.2-arm64.apk.sha256
-apksigner verify --print-certs perseid-video-downloader-v0.5.2-arm64.apk
+sha256sum -c perseid-video-downloader-v1.1.0-arm64.apk.sha256
+apksigner verify --print-certs perseid-video-downloader-v1.1.0-arm64.apk
 ```
 
-Look for `OK` and compare the signer certificate SHA-256 digest with the fingerprint in the [release notes](https://github.com/MyOwnware/perseid/releases/tag/v0.5.2). On macOS, use `shasum -a 256 -c` for the checksum. Android SDK Build-Tools includes [apksigner](https://developer.android.com/tools/apksigner).
+Look for `OK` and compare the signer certificate SHA-256 digest with the fingerprint in the [release notes](https://github.com/MyOwnware/perseid/releases/tag/v1.1.0). Every release so far is signed with the same certificate, so Android installs a new version over the old one and keeps your files and settings. On macOS, use `shasum -a 256 -c` for the checksum. Android SDK Build-Tools includes [apksigner](https://developer.android.com/tools/apksigner).
 
 ## FAQ
 
