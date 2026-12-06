@@ -95,7 +95,9 @@
   <string name="engine_updated">Le moteur a été mis à jour.</string>
   <string name="engine_restored">La version précédente du moteur a été restaurée.</string>
   <string name="engine_offline">Pas de connexion Internet.</string>
-  <string name="engine_verification_failed">Échec de la mise à jour. La signature ou la somme de contrôle n’a pas pu être vérifiée.</string>
+  <string name="engine_signature_failed">Échec de la mise à jour. La signature de la liste des sommes de contrôle n’a pas pu être vérifiée.</string>
+  <string name="engine_checksum_failed">Échec de la mise à jour. Le fichier téléchargé ne correspond pas à sa somme de contrôle signée.</string>
+  <string name="engine_version_failed">Échec de la mise à jour. Le fichier téléchargé n’est pas la version attendue du moteur.</string>
   <string name="engine_network_failed">Échec de la mise à jour. Impossible de récupérer la version sur GitHub.</string>
   <string name="engine_storage_failed">Impossible de lire ou d’enregistrer le moteur.</string>
   <string name="library_all">Tout</string>

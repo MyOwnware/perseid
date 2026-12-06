@@ -26,7 +26,7 @@ class EngineArchiveTest {
             assertThrows(EngineUpdateFailure::class.java) {
                 verifyEngineArchive(archive, sha256(archive), "2099.1.1")
             }
-        assertEquals(EngineProblem.Verification, failure.problem)
+        assertEquals(EngineProblem.Version, failure.problem)
     }
 
     private fun bundledArchive(): File {

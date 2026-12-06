@@ -94,7 +94,9 @@
   <string name="engine_updated">The engine was updated.</string>
   <string name="engine_restored">The previous engine was restored.</string>
   <string name="engine_offline">No internet connection.</string>
-  <string name="engine_verification_failed">Update failed. The signature or checksum could not be verified.</string>
+  <string name="engine_signature_failed">Update failed. The checksum list’s signature could not be verified.</string>
+  <string name="engine_checksum_failed">Update failed. The downloaded file does not match its signed checksum.</string>
+  <string name="engine_version_failed">Update failed. The downloaded file is not the expected engine version.</string>
   <string name="engine_network_failed">Update failed. The GitHub release could not be retrieved.</string>
   <string name="engine_storage_failed">The engine could not be read or saved.</string>
   <string name="library_all">All</string>

@@ -98,7 +98,9 @@
   <string name="engine_updated">تم تحديث المحرك.</string>
   <string name="engine_restored">تمت استعادة الإصدار السابق من المحرك.</string>
   <string name="engine_offline">لا يوجد اتصال بالإنترنت.</string>
-  <string name="engine_verification_failed">فشل التحديث. تعذّر التحقق من التوقيع أو البصمة الرقمية.</string>
+  <string name="engine_signature_failed">فشل التحديث. تعذّر التحقق من توقيع قائمة البصمات الرقمية.</string>
+  <string name="engine_checksum_failed">فشل التحديث. الملف الذي تم تنزيله لا يطابق بصمته الرقمية الموقّعة.</string>
+  <string name="engine_version_failed">فشل التحديث. الملف الذي تم تنزيله ليس إصدار المحرك المتوقع.</string>
   <string name="engine_network_failed">فشل التحديث. تعذّر جلب الإصدار من GitHub.</string>
   <string name="engine_storage_failed">تعذّرت قراءة المحرك أو حفظه.</string>
   <string name="library_all">الكل</string>

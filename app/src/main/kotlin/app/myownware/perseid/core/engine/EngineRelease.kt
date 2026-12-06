@@ -7,11 +7,12 @@ import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URI
 
-internal enum class EngineProblem { Offline, Network, Verification, Storage }
+internal enum class EngineProblem { Offline, Network, Signature, Checksum, Version, Storage }
 
 internal class EngineUpdateFailure(
     val problem: EngineProblem,
-) : IOException()
+    cause: Throwable? = null,
+) : IOException(problem.name, cause)
 
 internal class EngineRelease(
     private val publicKey: ByteArray,

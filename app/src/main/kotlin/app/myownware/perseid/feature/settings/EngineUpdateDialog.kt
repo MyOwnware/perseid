@@ -74,7 +74,9 @@ private fun EngineUpdateState.message(): Int? =
 private fun EngineProblem?.message(): Int =
     when (this) {
         EngineProblem.Offline -> R.string.engine_offline
-        EngineProblem.Verification -> R.string.engine_verification_failed
+        EngineProblem.Signature -> R.string.engine_signature_failed
+        EngineProblem.Checksum -> R.string.engine_checksum_failed
+        EngineProblem.Version -> R.string.engine_version_failed
         EngineProblem.Storage -> R.string.engine_storage_failed
         else -> R.string.engine_network_failed
     }

@@ -25,17 +25,30 @@ class EngineVerificationTest {
     }
 
     @Test
-    fun modifiedChecksumListAndWrongSignatureAreRejected() {
-        assertVerificationFailure { verifiedEngineChecksum(checksums.copyOf(checksums.size - 1), signature, key) }
-        assertVerificationFailure { verifiedEngineChecksum(checksums, signature.copyOf(signature.size - 64), key) }
+    fun modifiedChecksumListAndWrongSignatureFailTheSignatureCheck() {
+        assertFailure(EngineProblem.Signature) {
+            verifiedEngineChecksum(checksums.copyOf(checksums.size - 1), signature, key)
+        }
+        assertFailure(EngineProblem.Signature) {
+            verifiedEngineChecksum(checksums, signature.copyOf(signature.size - 64), key)
+        }
+        assertFailure(EngineProblem.Signature) {
+            verifiedEngineChecksum(fixture("2026.12.06/SHA2-256SUMS"), signature, key)
+        }
     }
 
     @Test
-    fun wrongChecksumAndReplayUnderAnotherVersionAreRejected() {
-        val asset = File(artifacts, "yt-dlp")
+    fun wrongChecksumFailsTheChecksumCheck() {
         val expected = verifiedEngineChecksum(checksums, signature, key)
-        assertVerificationFailure { verifyEngineArchive(asset, "0".repeat(expected.length), "2026.11.23") }
-        assertVerificationFailure { verifyEngineArchive(asset, expected, "2026.11.24") }
+        assertFailure(EngineProblem.Checksum) {
+            verifyEngineArchive(File(artifacts, "yt-dlp"), "0".repeat(expected.length), "2026.11.23")
+        }
+    }
+
+    @Test
+    fun replayUnderAnotherVersionFailsTheVersionCheck() {
+        val expected = verifiedEngineChecksum(checksums, signature, key)
+        assertFailure(EngineProblem.Version) { verifyEngineArchive(File(artifacts, "yt-dlp"), expected, "2026.12.06") }
     }
 
     private fun fixture(name: String): ByteArray {
@@ -45,8 +58,11 @@ class EngineVerificationTest {
 
     private fun fixtureFile(name: String): File = File(requireNotNull(javaClass.getResource("/engine/$name")).toURI())
 
-    private fun assertVerificationFailure(action: () -> Unit) {
+    private fun assertFailure(
+        problem: EngineProblem,
+        action: () -> Unit,
+    ) {
         val failure = assertThrows(EngineUpdateFailure::class.java) { action() }
-        assertEquals(EngineProblem.Verification, failure.problem)
+        assertEquals(problem, failure.problem)
     }
 }

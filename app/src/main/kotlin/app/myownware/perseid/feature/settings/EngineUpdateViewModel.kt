@@ -1,5 +1,6 @@
 package app.myownware.perseid.feature.settings
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.myownware.perseid.BuildConfig
@@ -94,17 +95,24 @@ internal class EngineUpdateViewModel(
                 try {
                     action()
                 } catch (failure: EngineUpdateFailure) {
-                    failed(failure.problem)
-                } catch (_: IOException) {
-                    failed(fallback)
-                } catch (_: YoutubeDLException) {
-                    failed(EngineProblem.Storage)
+                    failed(failure.problem, failure)
+                } catch (failure: IOException) {
+                    failed(fallback, failure)
+                } catch (failure: YoutubeDLException) {
+                    failed(EngineProblem.Storage, failure)
                 }
             }
     }
 
-    private suspend fun failed(problem: EngineProblem) {
+    private suspend fun failed(
+        problem: EngineProblem,
+        failure: Exception,
+    ) {
         coroutineContext.ensureActive()
+        // Release logs stay quiet: the causes can contain URLs and file paths.
+        if (BuildConfig.DEBUG) Log.w(ENGINE_TAG, "Engine operation failed: $problem", failure)
         mutableState.update { it.copy(status = EngineStatus.Failed, problem = problem) }
     }
 }
+
+private const val ENGINE_TAG = "PerseidEngine"
