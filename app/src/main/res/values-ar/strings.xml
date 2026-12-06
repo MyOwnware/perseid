@@ -90,6 +90,7 @@
   <string name="engine_restore">استعادة الإصدار السابق (%1$s)</string>
   <string name="engine_check">التحقق من وجود تحديث</string>
   <string name="engine_confirm">تنزيل التحديث وتثبيته</string>
+  <string name="engine_source">يُنزّل التحديث المحرك مباشرة من صفحة yt-dlp على GitHub ويتجاوز فحوصات متجر التطبيقات.</string>
   <string name="engine_checking">جارٍ البحث عن تحديثات…</string>
   <string name="engine_available">يتوفر تحديث.</string>
   <string name="engine_up_to_date">المحرك محدّث.</string>

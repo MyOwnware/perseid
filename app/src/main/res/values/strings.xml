@@ -87,6 +87,7 @@
   <string name="engine_restore">Restaurer la version précédente (%1$s)</string>
   <string name="engine_check">Rechercher une mise à jour</string>
   <string name="engine_confirm">Télécharger et mettre à jour</string>
+  <string name="engine_source">La mise à jour télécharge le moteur directement depuis le GitHub de yt-dlp, sans passer par les vérifications de la boutique d’applications.</string>
   <string name="engine_checking">Recherche de mises à jour…</string>
   <string name="engine_available">Une mise à jour est disponible.</string>
   <string name="engine_up_to_date">Le moteur est à jour.</string>
