@@ -1,0 +1,4 @@
+Your own player: play saved audio and video inside Perseid, with speed, skip, sleep timer, repeat and rotation. Each file continues where you stopped.
+Organize downloads into folders, drag files into your own order, and play a folder from its card.
+Download shared links from a sheet without leaving the app.
+Settings tells you when a new Perseid version is out, and storage shows as one size you can clear.

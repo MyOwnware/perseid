@@ -1,0 +1,4 @@
+Votre propre lecteur : lisez sons et vidéos dans Perseid, avec vitesse, sauts, minuterie de sommeil, répétition et rotation. Chaque fichier reprend là où vous l'avez arrêté.
+Rangez vos téléchargements dans des dossiers, glissez les fichiers dans votre ordre et lisez un dossier depuis sa carte.
+Téléchargez un lien partagé depuis un panneau, sans quitter l'application.
+Les Réglages vous signalent une nouvelle version de Perseid, et le stockage s'affiche en une taille à vider d'un geste.
