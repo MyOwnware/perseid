@@ -8,11 +8,11 @@ import org.bouncycastle.openpgp.PGPSignatureList
 import org.bouncycastle.openpgp.PGPUtil
 import org.bouncycastle.openpgp.operator.jcajce.JcaKeyFingerprintCalculator
 import org.bouncycastle.openpgp.operator.jcajce.JcaPGPContentVerifierBuilderProvider
+import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
-import java.util.zip.ZipException
-import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 
 internal fun verifiedEngineChecksum(
     checksums: ByteArray,
@@ -48,20 +48,33 @@ internal fun verifyEngineArchive(
     }
 }
 
+// Android's ZipFile rejects archives that do not start with a zip header, and yt-dlp starts with a shebang line.
 private fun archiveHasVersion(
     archive: File,
     version: String,
 ): Boolean =
     try {
-        ZipFile(archive).use { zip ->
-            val entry = zip.getEntry("yt_dlp/version.py") ?: return false
-            zip.getInputStream(entry).bufferedReader().use { reader ->
-                reader.lineSequence().take(VERSION_HEADER_LINES).any { it == "__version__ = '$version'" }
-            }
+        BufferedInputStream(archive.inputStream()).use { input ->
+            skipShebang(input)
+            val zip = ZipInputStream(input)
+            generateSequence { zip.nextEntry }.firstOrNull { it.name == "yt_dlp/version.py" } ?: return false
+            zip
+                .bufferedReader()
+                .lineSequence()
+                .take(VERSION_HEADER_LINES)
+                .any { it == "__version__ = '$version'" }
         }
-    } catch (_: ZipException) {
+    } catch (_: IOException) {
         false
     }
+
+private fun skipShebang(input: BufferedInputStream) {
+    input.mark(MAX_SHEBANG_BYTES)
+    if (input.read() == '#'.code && input.read() == '!'.code) {
+        repeat(MAX_SHEBANG_BYTES - 2) { if (input.read() == '\n'.code) return }
+    }
+    input.reset()
+}
 
 private fun validSignature(
     data: ByteArray,
@@ -103,3 +116,4 @@ private val ENGINE_CHECKSUM = Regex("([0-9a-fA-F]{64}) [ *]yt-dlp")
 private const val SIGNING_FINGERPRINT = "ac0cbbe6848d6a873464af4e57cf65933b5a7581"
 
 private const val VERSION_HEADER_LINES = 10
+private const val MAX_SHEBANG_BYTES = 128
