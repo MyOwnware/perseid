@@ -18,6 +18,13 @@ class EngineVerificationTest {
     }
 
     @Test
+    fun currentUpstreamReleaseVerifies() {
+        val expected =
+            verifiedEngineChecksum(fixture("2026.12.06/SHA2-256SUMS"), fixture("2026.12.06/SHA2-256SUMS.sig"), key)
+        verifyEngineArchive(fixtureFile("2026.12.06/yt-dlp"), expected, "2026.12.06")
+    }
+
+    @Test
     fun modifiedChecksumListAndWrongSignatureAreRejected() {
         assertVerificationFailure { verifiedEngineChecksum(checksums.copyOf(checksums.size - 1), signature, key) }
         assertVerificationFailure { verifiedEngineChecksum(checksums, signature.copyOf(signature.size - 64), key) }
@@ -35,6 +42,8 @@ class EngineVerificationTest {
         val resource = requireNotNull(javaClass.getResourceAsStream("/engine/$name"))
         return resource.use { it.readBytes() }
     }
+
+    private fun fixtureFile(name: String): File = File(requireNotNull(javaClass.getResource("/engine/$name")).toURI())
 
     private fun assertVerificationFailure(action: () -> Unit) {
         val failure = assertThrows(EngineUpdateFailure::class.java) { action() }
