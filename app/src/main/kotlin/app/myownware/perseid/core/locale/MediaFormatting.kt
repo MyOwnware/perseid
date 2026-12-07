@@ -105,6 +105,18 @@ internal fun formatDuration(
     }
 }
 
+internal fun formatTotalDuration(
+    locale: Locale,
+    seconds: Long,
+): String {
+    val hours = TimeUnit.SECONDS.toHours(seconds)
+    val minutes = TimeUnit.SECONDS.toMinutes(seconds - TimeUnit.HOURS.toSeconds(hours)).coerceAtLeast(1)
+    val formatter = MeasureFormat.getInstance(locale.westernDigits(), MeasureFormat.FormatWidth.SHORT)
+    val minute = Measure(minutes, MeasureUnit.MINUTE)
+    if (hours == 0L) return formatter.formatMeasures(minute)
+    return formatter.formatMeasures(Measure(hours, MeasureUnit.HOUR), minute)
+}
+
 internal fun formatSpeed(
     speed: Float,
     locale: Locale,

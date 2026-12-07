@@ -46,7 +46,7 @@
   <string name="preview_sign_in">هذا المحتوى خاص أو يتطلب تسجيل الدخول. جرّب رابطًا عامًا.</string>
   <string name="preview_instagram_sign_in">يتطلب هذا المنشور تسجيل الدخول، لذا لا يمكن لتطبيق Perseid حفظه.</string>
   <string name="preview_not_found">لم يُعثر على المحتوى أو تمت إزالته. تحقق من الرابط.</string>
-  <string name="preview_playlist">هذا الرابط قائمة تشغيل. لا يستطيع تطبيق Perseid تنزيل قوائم التشغيل بعد.</string>
+  <string name="preview_playlist">هذا الرابط قائمة تشغيل. الصقه في Perseid لاختيار الفيديوهات.</string>
   <string name="preview_unknown">تعذّر عرض المعاينة.</string>
   <string name="site_changed">ربما تغيّر هذا الموقع.</string>
   <string name="fix_update">تحديث المحرك وإعادة المحاولة</string>
@@ -260,5 +260,74 @@
     <item quantity="few">تعذّر تنزيل %1$s</item>
     <item quantity="many">تعذّر تنزيل %1$s</item>
     <item quantity="other">تعذّر تنزيل %1$s</item>
+  </plurals>
+  <plurals name="playlist_videos">
+    <item quantity="zero">%1$s فيديو</item>
+    <item quantity="one">%1$s فيديو</item>
+    <item quantity="two">%1$s فيديو</item>
+    <item quantity="few">%1$s فيديو</item>
+    <item quantity="many">%1$s فيديو</item>
+    <item quantity="other">%1$s فيديو</item>
+  </plurals>
+  <plurals name="playlist_videos_so_far">
+    <item quantity="zero">%1$s فيديو حتى الآن</item>
+    <item quantity="one">%1$s فيديو حتى الآن</item>
+    <item quantity="two">%1$s فيديو حتى الآن</item>
+    <item quantity="few">%1$s فيديو حتى الآن</item>
+    <item quantity="many">%1$s فيديو حتى الآن</item>
+    <item quantity="other">%1$s فيديو حتى الآن</item>
+  </plurals>
+  <plurals name="playlist_selected_count">
+    <item quantity="zero">تم تحديد %1$s من %2$s</item>
+    <item quantity="one">تم تحديد %1$s من %2$s</item>
+    <item quantity="two">تم تحديد %1$s من %2$s</item>
+    <item quantity="few">تم تحديد %1$s من %2$s</item>
+    <item quantity="many">تم تحديد %1$s من %2$s</item>
+    <item quantity="other">تم تحديد %1$s من %2$s</item>
+  </plurals>
+  <string name="playlist_select_all">تحديد الكل</string>
+  <string name="playlist_select_none">إلغاء تحديد الكل</string>
+  <string name="playlist_selected">محدد</string>
+  <string name="playlist_not_selected">غير محدد</string>
+  <string name="playlist_saved">محفوظ</string>
+  <string name="playlist_private">فيديو خاص</string>
+  <string name="playlist_deleted">فيديو محذوف</string>
+  <string name="playlist_members_only">للأعضاء فقط</string>
+  <string name="playlist_not_yet">غير متاح بعد</string>
+  <string name="playlist_loading_more">جارٍ تحميل البقية…</string>
+  <plurals name="playlist_download_video">
+    <item quantity="zero">تنزيل %1$s فيديو</item>
+    <item quantity="one">تنزيل %1$s فيديو</item>
+    <item quantity="two">تنزيل %1$s فيديو</item>
+    <item quantity="few">تنزيل %1$s فيديو</item>
+    <item quantity="many">تنزيل %1$s فيديو</item>
+    <item quantity="other">تنزيل %1$s فيديو</item>
+  </plurals>
+  <plurals name="playlist_download_audio">
+    <item quantity="zero">تنزيل صوت %1$s فيديو</item>
+    <item quantity="one">تنزيل صوت %1$s فيديو</item>
+    <item quantity="two">تنزيل صوت %1$s فيديو</item>
+    <item quantity="few">تنزيل صوت %1$s فيديو</item>
+    <item quantity="many">تنزيل صوت %1$s فيديو</item>
+    <item quantity="other">تنزيل صوت %1$s فيديو</item>
+  </plurals>
+  <plurals name="playlist_confirm_title">
+    <item quantity="zero">تنزيل %1$s فيديو؟</item>
+    <item quantity="one">تنزيل %1$s فيديو؟</item>
+    <item quantity="two">تنزيل %1$s فيديو؟</item>
+    <item quantity="few">تنزيل %1$s فيديو؟</item>
+    <item quantity="many">تنزيل %1$s فيديو؟</item>
+    <item quantity="other">تنزيل %1$s فيديو؟</item>
+  </plurals>
+  <string name="playlist_confirm_message">قد يستغرق ذلك وقتًا طويلًا ومساحة كبيرة.</string>
+  <string name="playlist_confirm_download">تنزيل</string>
+  <string name="playlist_no_space">لا توجد مساحة كافية: يلزم نحو %1$s، والمتاح %2$s.</string>
+  <plurals name="playlist_queued">
+    <item quantity="zero">تمت إضافة %1$s فيديو إلى قائمة الانتظار</item>
+    <item quantity="one">تمت إضافة %1$s فيديو إلى قائمة الانتظار</item>
+    <item quantity="two">تمت إضافة %1$s فيديو إلى قائمة الانتظار</item>
+    <item quantity="few">تمت إضافة %1$s فيديو إلى قائمة الانتظار</item>
+    <item quantity="many">تمت إضافة %1$s فيديو إلى قائمة الانتظار</item>
+    <item quantity="other">تمت إضافة %1$s فيديو إلى قائمة الانتظار</item>
   </plurals>
 </resources>

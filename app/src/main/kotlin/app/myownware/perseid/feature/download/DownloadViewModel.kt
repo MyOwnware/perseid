@@ -100,6 +100,7 @@ internal class DownloadViewModel(
     private val preparing = Mutex()
     private var prepared = false
     val controls = DownloadControls(downloads) { scope ?: viewModelScope }
+    val rowThumbnails = RowThumbnails(engine::thumbnail)
     val playlist = PlaylistControls(mutableState, playlists, downloads) { scope ?: viewModelScope }
     val engineFix =
         engineControl?.let { control ->

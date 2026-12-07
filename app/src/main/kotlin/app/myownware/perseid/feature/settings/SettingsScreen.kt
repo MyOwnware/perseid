@@ -209,7 +209,7 @@ private fun mediaLabel(type: MediaType): String =
     )
 
 @Composable
-private fun qualityLabel(quality: VideoQuality): String {
+internal fun qualityLabel(quality: VideoQuality): String {
     val limit = quality.heightLimit ?: return stringResource(R.string.settings_quality_best)
     val resolution = formatVideoResolution(LocalContext.current, limit)
     return stringResource(R.string.settings_quality_default, resolution)

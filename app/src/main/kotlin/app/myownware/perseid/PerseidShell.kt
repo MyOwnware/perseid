@@ -121,15 +121,15 @@ internal fun PerseidShell(
                             .fillMaxWidth()
                             .padding(horizontal = DesignSize.Gutter, vertical = DesignSize.Section),
                 )
+            } else if (destination == Destination.Download) {
+                DownloadScreen(
+                    download,
+                    library,
+                    snackbars,
+                    banner = updateBanner,
+                ) { destination = Destination.Library }
             } else {
-                DestinationContent(
-                    destination,
-                    settingsContent = settingsContent,
-                    downloadContent = {
-                        updateBanner()
-                        DownloadScreen(download, library, snackbars) { destination = Destination.Library }
-                    },
-                )
+                SettingsContent(settingsContent)
             }
         }
     }
@@ -148,11 +148,7 @@ private fun ShellTopBar(
 }
 
 @Composable
-private fun DestinationContent(
-    destination: Destination,
-    settingsContent: @Composable () -> Unit,
-    downloadContent: @Composable () -> Unit,
-) {
+private fun SettingsContent(content: @Composable () -> Unit) {
     val scroll = rememberScrollState()
     Column(
         Modifier
@@ -161,11 +157,7 @@ private fun DestinationContent(
             .verticalScroll(scroll)
             .padding(horizontal = DesignSize.Gutter, vertical = DesignSize.Section),
     ) {
-        when (destination) {
-            Destination.Download -> downloadContent()
-            Destination.Library -> Unit
-            Destination.Settings -> settingsContent()
-        }
+        content()
     }
 }
 

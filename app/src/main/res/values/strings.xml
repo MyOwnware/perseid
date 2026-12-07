@@ -46,7 +46,7 @@
   <string name="preview_sign_in">Ce média est privé ou nécessite une connexion. Essayez un lien public.</string>
   <string name="preview_instagram_sign_in">Il faut se connecter pour voir cette publication. Perseid ne peut pas l’enregistrer.</string>
   <string name="preview_not_found">Ce média est introuvable ou a été supprimé. Vérifiez le lien.</string>
-  <string name="preview_playlist">Ce lien est une playlist. Perseid ne peut pas encore télécharger les playlists.</string>
+  <string name="preview_playlist">Ce lien est une playlist. Collez-le dans Perseid pour choisir les vidéos.</string>
   <string name="preview_unknown">Impossible d’afficher l’aperçu.</string>
   <string name="site_changed">Ce site a peut-être changé.</string>
   <string name="fix_update">Mettre à jour et réessayer</string>
@@ -241,5 +241,46 @@
   <plurals name="download_playlist_failed">
     <item quantity="one">%1$s échec</item>
     <item quantity="other">%1$s échecs</item>
+  </plurals>
+  <plurals name="playlist_videos">
+    <item quantity="one">%1$s vidéo</item>
+    <item quantity="other">%1$s vidéos</item>
+  </plurals>
+  <plurals name="playlist_videos_so_far">
+    <item quantity="one">%1$s vidéo pour l’instant</item>
+    <item quantity="other">%1$s vidéos pour l’instant</item>
+  </plurals>
+  <plurals name="playlist_selected_count">
+    <item quantity="one">%1$s sur %2$s sélectionnée</item>
+    <item quantity="other">%1$s sur %2$s sélectionnées</item>
+  </plurals>
+  <string name="playlist_select_all">Tout sélectionner</string>
+  <string name="playlist_select_none">Ne rien sélectionner</string>
+  <string name="playlist_selected">Sélectionnée</string>
+  <string name="playlist_not_selected">Non sélectionnée</string>
+  <string name="playlist_saved">Enregistrée</string>
+  <string name="playlist_private">Vidéo privée</string>
+  <string name="playlist_deleted">Vidéo supprimée</string>
+  <string name="playlist_members_only">Réservée aux membres</string>
+  <string name="playlist_not_yet">Pas encore disponible</string>
+  <string name="playlist_loading_more">Chargement de la suite…</string>
+  <plurals name="playlist_download_video">
+    <item quantity="one">Télécharger %1$s vidéo</item>
+    <item quantity="other">Télécharger %1$s vidéos</item>
+  </plurals>
+  <plurals name="playlist_download_audio">
+    <item quantity="one">Télécharger l’audio de %1$s vidéo</item>
+    <item quantity="other">Télécharger l’audio de %1$s vidéos</item>
+  </plurals>
+  <plurals name="playlist_confirm_title">
+    <item quantity="one">Télécharger %1$s vidéo ?</item>
+    <item quantity="other">Télécharger %1$s vidéos ?</item>
+  </plurals>
+  <string name="playlist_confirm_message">Cela peut prendre beaucoup de temps et beaucoup d’espace.</string>
+  <string name="playlist_confirm_download">Télécharger</string>
+  <string name="playlist_no_space">Pas assez d’espace libre : environ %1$s nécessaires, %2$s disponibles.</string>
+  <plurals name="playlist_queued">
+    <item quantity="one">%1$s vidéo ajoutée à la file d’attente</item>
+    <item quantity="other">%1$s vidéos ajoutées à la file d’attente</item>
   </plurals>
 </resources>
