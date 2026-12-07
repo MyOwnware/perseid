@@ -277,7 +277,9 @@
   </plurals>
   <string name="playlist_confirm_message">This may take a long time and a lot of space.</string>
   <string name="playlist_confirm_download">Download</string>
-  <string name="playlist_no_space">Not enough free space: about %1$s needed, %2$s free.</string>
+  <string name="playlist_low_space">This needs about %1$s and only %2$s is free. Some downloads will fail if storage fills up.</string>
+  <string name="playlist_select_fewer">Select fewer</string>
+  <string name="playlist_download_anyway">Download anyway</string>
   <plurals name="playlist_queued">
     <item quantity="one">%1$s video added to the queue</item>
     <item quantity="other">%1$s videos added to the queue</item>
