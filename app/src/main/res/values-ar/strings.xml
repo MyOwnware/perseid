@@ -224,4 +224,5 @@
   <string name="player_sleep_end_of_file">نهاية الملف</string>
   <string name="player_sleep_minutes">%1$s د</string>
   <string name="player_rotate">تدوير الشاشة</string>
+  <string name="download_open_app">فتح Perseid</string>
 </resources>

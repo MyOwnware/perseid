@@ -23,6 +23,7 @@ import app.myownware.perseid.core.design.downloadTitle
 import app.myownware.perseid.core.download.DownloadError
 import app.myownware.perseid.core.download.DownloadJob
 import app.myownware.perseid.core.download.JobState
+import app.myownware.perseid.core.download.message
 import app.myownware.perseid.core.download.requiresRestart
 
 @Composable
@@ -85,14 +86,3 @@ private fun AttentionActions(
         }
     }
 }
-
-private fun DownloadError?.message(): Int =
-    when (this) {
-        DownloadError.CannotResume -> R.string.download_resume_blocked
-        DownloadError.NoSpace -> R.string.download_no_space
-        DownloadError.Offline -> R.string.download_offline
-        DownloadError.Refused, DownloadError.Expired -> R.string.download_refused
-        DownloadError.Merge -> R.string.download_merge_failed
-        DownloadError.Save -> R.string.download_save_failed
-        else -> R.string.download_failed
-    }
