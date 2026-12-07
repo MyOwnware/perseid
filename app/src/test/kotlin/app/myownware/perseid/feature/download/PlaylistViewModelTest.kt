@@ -29,7 +29,14 @@ class PlaylistViewModelTest {
     private val engine = SingleVideoEngine()
     private val source = FakePlaylists()
     private val defaults = Preferences(choice = MediaType.Audio, quality = VideoQuality.UpTo720)
-    private val model = DownloadViewModel(engine, scope, preferences = { defaults }, playlists = source)
+    private val savedLinks = listOf("https://youtu.be/b")
+    private val model =
+        DownloadViewModel(
+            engine,
+            scope,
+            preferences = { defaults },
+            playlists = PlaylistInputs(source) { savedLinks },
+        )
 
     @After
     fun close() {
@@ -53,6 +60,17 @@ class PlaylistViewModelTest {
         source.lines.close()
         assertFalse((model.state.value.preview as PlaylistPreview).loading)
         assertEquals(0, engine.previews)
+    }
+
+    @Test
+    fun videosAlreadyInTheLibraryArriveMarkedAndUnchecked() {
+        model.paste("https://www.youtube.com/playlist?list=PL1")
+        source.lines.trySend(line("https://www.youtube.com/watch?v=a"))
+        source.lines.trySend(line("https://www.youtube.com/watch?v=b"))
+
+        val listing = model.state.value.preview as PlaylistPreview
+        assertEquals(setOf("https://www.youtube.com/watch?v=b"), listing.saved)
+        assertEquals(setOf("https://www.youtube.com/watch?v=a"), listing.selected)
     }
 
     @Test

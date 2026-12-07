@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
                     downloads = { container.downloads },
                     preferences = { container.preferences.state.value },
                     engineControl = { container.engineUpdater },
+                    playlists = container.playlists,
                 )
             }
         }
