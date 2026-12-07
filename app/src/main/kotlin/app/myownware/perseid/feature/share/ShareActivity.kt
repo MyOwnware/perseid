@@ -33,6 +33,7 @@ class ShareActivity : ComponentActivity() {
                         val request = DownloadRequest(url, defaults.choice, emptyList(), site, null, null)
                         container.downloads.start(request, null, defaults.quality)
                     },
+                    engineControl = { container.engineUpdater },
                 )
             }
         }
