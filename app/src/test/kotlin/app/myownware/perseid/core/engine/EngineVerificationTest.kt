@@ -14,7 +14,7 @@ class EngineVerificationTest {
     @Test
     fun authenticReleaseMatchesTheArchive() {
         val expected = verifiedEngineChecksum(checksums, signature, key)
-        verifyEngineArchive(File(artifacts, "yt-dlp"), expected, "2026.11.23")
+        verifyEngineArchive(File(artifacts, "yt-dlp"), expected, "2026.12.06")
     }
 
     @Test
@@ -33,7 +33,7 @@ class EngineVerificationTest {
             verifiedEngineChecksum(checksums, signature.copyOf(signature.size - 64), key)
         }
         assertFailure(EngineProblem.Signature) {
-            verifiedEngineChecksum(fixture("2026.12.06/SHA2-256SUMS"), signature, key)
+            verifiedEngineChecksum(fixture("2026.11.23/SHA2-256SUMS"), signature, key)
         }
     }
 
@@ -41,14 +41,14 @@ class EngineVerificationTest {
     fun wrongChecksumFailsTheChecksumCheck() {
         val expected = verifiedEngineChecksum(checksums, signature, key)
         assertFailure(EngineProblem.Checksum) {
-            verifyEngineArchive(File(artifacts, "yt-dlp"), "0".repeat(expected.length), "2026.11.23")
+            verifyEngineArchive(File(artifacts, "yt-dlp"), "0".repeat(expected.length), "2026.12.06")
         }
     }
 
     @Test
     fun replayUnderAnotherVersionFailsTheVersionCheck() {
         val expected = verifiedEngineChecksum(checksums, signature, key)
-        assertFailure(EngineProblem.Version) { verifyEngineArchive(File(artifacts, "yt-dlp"), expected, "2026.12.06") }
+        assertFailure(EngineProblem.Version) { verifyEngineArchive(File(artifacts, "yt-dlp"), expected, "2026.11.23") }
     }
 
     private fun fixture(name: String): ByteArray {
