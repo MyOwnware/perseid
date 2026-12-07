@@ -9,7 +9,8 @@ internal sealed interface PlaylistNotice {
         val count: Int,
     ) : PlaylistNotice
 
-    data class NoSpace(
+    /** The estimate is above the free space; the user may still go on. */
+    data class LowSpace(
         val needed: Long,
         val free: Long,
     ) : PlaylistNotice
@@ -22,7 +23,7 @@ internal fun playlistNotice(
     freeBytes: Long,
 ): PlaylistNotice? =
     when {
-        neededBytes != null && neededBytes > freeBytes -> PlaylistNotice.NoSpace(neededBytes, freeBytes)
+        neededBytes != null && neededBytes > freeBytes -> PlaylistNotice.LowSpace(neededBytes, freeBytes)
         needsConfirmation(count) -> PlaylistNotice.Confirm(count)
         else -> null
     }

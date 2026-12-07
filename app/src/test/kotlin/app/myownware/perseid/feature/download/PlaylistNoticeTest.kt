@@ -23,9 +23,9 @@ class PlaylistNoticeTest {
     }
 
     @Test
-    fun refusesWhenTheEstimateDoesNotFitEvenBelowTheThreshold() {
-        assertEquals(PlaylistNotice.NoSpace(5_000, 4_000), playlistNotice(3, 5_000, 4_000))
-        assertEquals(PlaylistNotice.NoSpace(5_000, 4_000), playlistNotice(600, 5_000, 4_000))
+    fun warnsWhenTheEstimateDoesNotFitEvenBelowTheThreshold() {
+        assertEquals(PlaylistNotice.LowSpace(5_000, 4_000), playlistNotice(3, 5_000, 4_000))
+        assertEquals(PlaylistNotice.LowSpace(5_000, 4_000), playlistNotice(600, 5_000, 4_000))
         assertNull(playlistNotice(3, null, 0))
     }
 

@@ -31,8 +31,18 @@ internal class PlaylistControls(
 
     fun edit(update: (PlaylistPreview) -> PlaylistPreview) {
         state.update { current ->
-            (current.preview as? PlaylistPreview)?.let { current.copy(preview = update(it)) } ?: current
+            (current.preview as? PlaylistPreview)?.let { current.copy(preview = edited(it, update)) } ?: current
         }
+    }
+
+    // A notice describes the choice it was shown for, so a new choice drops it.
+    private fun edited(
+        old: PlaylistPreview,
+        update: (PlaylistPreview) -> PlaylistPreview,
+    ): PlaylistPreview {
+        val new = update(old)
+        val changed = new.selected != old.selected || new.type != old.type || new.quality != old.quality
+        return if (changed) new.copy(notice = null) else new
     }
 
     fun download() {

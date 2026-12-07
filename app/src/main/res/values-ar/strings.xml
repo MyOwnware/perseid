@@ -321,7 +321,9 @@
   </plurals>
   <string name="playlist_confirm_message">قد يستغرق ذلك وقتًا طويلًا ومساحة كبيرة.</string>
   <string name="playlist_confirm_download">تنزيل</string>
-  <string name="playlist_no_space">لا توجد مساحة كافية: يلزم نحو %1$s، والمتاح %2$s.</string>
+  <string name="playlist_low_space">يحتاج هذا إلى نحو %1$s والمتاح %2$s فقط. ستفشل بعض التنزيلات إذا امتلأ التخزين.</string>
+  <string name="playlist_select_fewer">تحديد عدد أقل</string>
+  <string name="playlist_download_anyway">التنزيل على أي حال</string>
   <plurals name="playlist_queued">
     <item quantity="zero">تمت إضافة %1$s فيديو إلى قائمة الانتظار</item>
     <item quantity="one">تمت إضافة %1$s فيديو إلى قائمة الانتظار</item>

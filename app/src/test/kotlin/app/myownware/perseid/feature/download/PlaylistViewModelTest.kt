@@ -160,13 +160,36 @@ class PlaylistViewModelTest {
     }
 
     @Test
-    fun aSelectionThatCannotFitIsRefusedBeforeQueueing() {
+    fun aSelectionThatMayNotFitWarnsAndCanStillBeDownloaded() {
         freeBytes = 1_000
         model.paste("https://www.youtube.com/playlist?list=PL1")
         source.lines.trySend(PlaylistLine(PlaylistHeader("List", null, null), PlaylistEntry("a", "A", 600)))
 
         model.playlist.download()
-        assertEquals(PlaylistNotice.NoSpace(600 * 16_000L, 1_000), awaitListing { it.notice != null }.notice)
+        assertEquals(PlaylistNotice.LowSpace(600 * 16_000L, 1_000), awaitListing { it.notice != null }.notice)
+        assertEquals(null, listing().queued)
+
+        model.playlist.confirm()
+        assertEquals(1, awaitListing { it.queued != null }.queued)
+    }
+
+    @Test
+    fun selectFewerClosesTheWarningAndAChangedSelectionClearsIt() {
+        freeBytes = 1_000
+        model.paste("https://www.youtube.com/playlist?list=PL1")
+        source.lines.trySend(PlaylistLine(PlaylistHeader("List", null, null), PlaylistEntry("a", "A", 600)))
+        source.lines.trySend(PlaylistLine(PlaylistHeader("List", null, null), PlaylistEntry("b", "B", 600)))
+        awaitListing { it.entries.size == 2 }
+
+        model.playlist.download()
+        awaitListing { it.notice != null }
+        model.playlist.dismissNotice()
+        assertEquals(null, listing().notice)
+
+        model.playlist.download()
+        awaitListing { it.notice != null }
+        model.playlist.edit { it.toggle("b") }
+        assertEquals(null, listing().notice)
         assertEquals(null, listing().queued)
     }
 

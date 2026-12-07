@@ -2,6 +2,7 @@ package app.myownware.perseid.feature.download
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -16,10 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignSize
-import app.myownware.perseid.core.design.ErrorMessage
 import app.myownware.perseid.core.design.PrimaryButton
+import app.myownware.perseid.core.design.SecondaryButton
 import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.locale.formatFileSize
 
@@ -33,7 +37,8 @@ internal fun PlaylistBar(
     val playlist = model.playlist
     val start = downloadAction { playlist.download() }
     QueuedMessage(preview.queued, snackbars, playlist::queuedShown)
-    DownloadBar(preview, start)
+    val warning = preview.notice as? PlaylistNotice.LowSpace
+    if (warning == null) DownloadBar(preview, start) else SpaceWarning(warning, playlist)
     (preview.notice as? PlaylistNotice.Confirm)?.let { ConfirmDialog(it.count, playlist) }
 }
 
@@ -48,27 +53,37 @@ private fun DownloadBar(
             MediaType.Video -> R.plurals.playlist_download_video
             MediaType.Audio -> R.plurals.playlist_download_audio
         }
-    Column(
-        Modifier.padding(vertical = DesignSize.RowGap),
-        verticalArrangement = Arrangement.spacedBy(DesignSize.Small),
-    ) {
-        (preview.notice as? PlaylistNotice.NoSpace)?.let { NoSpaceMessage(it) }
-        PrimaryButton(
-            label = pluralStringResource(label, count, count.toString()),
-            onClick = onDownload,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = count > 0,
-            icon = R.drawable.ic_download,
-        )
-    }
+    PrimaryButton(
+        label = pluralStringResource(label, count, count.toString()),
+        onClick = onDownload,
+        modifier = Modifier.padding(vertical = DesignSize.RowGap).fillMaxWidth(),
+        enabled = count > 0,
+        icon = R.drawable.ic_download,
+    )
 }
 
 @Composable
-private fun NoSpaceMessage(notice: PlaylistNotice.NoSpace) {
+private fun SpaceWarning(
+    warning: PlaylistNotice.LowSpace,
+    playlist: PlaylistControls,
+) {
     val context = LocalContext.current
-    val needed = formatFileSize(context, notice.needed)
-    val free = formatFileSize(context, notice.free)
-    ErrorMessage(stringResource(R.string.playlist_no_space, needed, free)) {}
+    val needed = formatFileSize(context, warning.needed)
+    val free = formatFileSize(context, warning.free)
+    val downloadAnyway = downloadAction(playlist::confirm)
+    Column(
+        Modifier
+            .padding(vertical = DesignSize.RowGap)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(DesignSize.Small),
+    ) {
+        Text(stringResource(R.string.playlist_low_space, needed, free), style = MaterialTheme.typography.bodyMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(DesignSize.Small)) {
+            val selectFewer = stringResource(R.string.playlist_select_fewer)
+            SecondaryButton(selectFewer, playlist::dismissNotice, Modifier.weight(1f))
+            PrimaryButton(stringResource(R.string.playlist_download_anyway), downloadAnyway, Modifier.weight(1f))
+        }
+    }
 }
 
 @Composable
