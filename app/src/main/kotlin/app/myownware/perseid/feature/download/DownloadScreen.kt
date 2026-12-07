@@ -196,6 +196,8 @@ internal fun PreviewContent(
         is PreviewState.Failed -> {
             failed(state)
         }
+
+        is PlaylistPreview -> {}
     }
 }
 
