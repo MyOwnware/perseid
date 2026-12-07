@@ -6,25 +6,34 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.myownware.perseid.MainActivity
 import app.myownware.perseid.PerseidApp
 import app.myownware.perseid.core.design.PerseidTheme
 import app.myownware.perseid.core.design.isDark
+import app.myownware.perseid.core.download.SHOW_DOWNLOAD
+import app.myownware.perseid.core.engine.DownloadRequest
 import app.myownware.perseid.core.locale.localizedContext
-import app.myownware.perseid.feature.download.DownloadViewModel
 
 class ShareActivity : ComponentActivity() {
-    private val download by viewModels<DownloadViewModel> {
+    private val share by viewModels<ShareViewModel> {
         viewModelFactory {
             initializer {
                 val container = (application as PerseidApp).container
-                DownloadViewModel(container.previewEngine, downloads = { container.downloads }) {
-                    container.preferences.state.value
-                }
+                ShareViewModel(
+                    container.previewEngine,
+                    preferences = { container.preferences.state.value },
+                    rememberChoice = container.preferences::setShare,
+                    queue = { url, site, defaults ->
+                        val request = DownloadRequest(url, defaults.choice, emptyList(), site, null, null)
+                        container.downloads.start(request, null, defaults.quality)
+                    },
+                )
             }
         }
     }
@@ -40,8 +49,10 @@ class ShareActivity : ComponentActivity() {
         val preferences = (application as PerseidApp).container.preferences
         setContent {
             val selected by preferences.state.collectAsState()
+            val state by share.state.collectAsState()
+            LaunchedEffect(state.outcome) { state.outcome?.let(::finishWith) }
             PerseidTheme(dark = selected.theme.isDark()) {
-                ShareSheet(download, onClose = ::finish)
+                if (state.sheet && state.outcome == null) ShareSheet(share, onClose = ::finish)
             }
         }
     }
@@ -53,6 +64,18 @@ class ShareActivity : ComponentActivity() {
 
     private fun accept(intent: Intent) {
         if (intent.action != Intent.ACTION_SEND || intent.type != "text/plain") return
-        download.share(intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty())
+        share.accept(intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString())
+    }
+
+    private fun finishWith(outcome: ShareOutcome) {
+        if (outcome is ShareOutcome.Options) {
+            val open =
+                Intent(this, MainActivity::class.java)
+                    .setAction(SHOW_DOWNLOAD)
+                    .putExtra(Intent.EXTRA_TEXT, outcome.url)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            startActivity(open)
+        }
+        finish()
     }
 }

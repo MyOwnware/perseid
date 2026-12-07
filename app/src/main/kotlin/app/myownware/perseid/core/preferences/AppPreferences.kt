@@ -17,10 +17,13 @@ internal enum class VideoQuality(
     Best(null),
 }
 
+internal enum class ShareChoice { Ask, DownloadNow, ChooseOptions }
+
 internal data class Preferences(
     val theme: AppTheme = AppTheme.System,
     val choice: MediaType = MediaType.Video,
     val quality: VideoQuality = VideoQuality.UpTo1080,
+    val share: ShareChoice = ShareChoice.Ask,
 )
 
 internal class AppPreferences(
@@ -35,6 +38,8 @@ internal class AppPreferences(
 
     fun setQuality(quality: VideoQuality) = save("default_quality", quality)
 
+    fun setShare(share: ShareChoice) = save("share_choice", share)
+
     private fun save(
         key: String,
         value: Enum<*>,
@@ -48,6 +53,7 @@ internal class AppPreferences(
             storage.option("theme", AppTheme.System),
             storage.option("default_choice", MediaType.Video),
             storage.option("default_quality", VideoQuality.UpTo1080),
+            storage.option("share_choice", ShareChoice.Ask),
         )
 }
 

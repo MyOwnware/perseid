@@ -10,7 +10,7 @@ class AppPreferencesTest {
     @Test
     fun missingOrUnknownPreferencesUseDefaults() {
         val storage = preferenceStorage(mutableMapOf("theme" to "unknown"))
-        val defaults = Preferences(AppTheme.System, MediaType.Video, VideoQuality.UpTo1080)
+        val defaults = Preferences(AppTheme.System, MediaType.Video, VideoQuality.UpTo1080, ShareChoice.Ask)
         assertEquals(defaults, AppPreferences(storage).state.value)
     }
 
@@ -21,7 +21,8 @@ class AppPreferencesTest {
         preferences.setTheme(AppTheme.Dark)
         preferences.setChoice(MediaType.Audio)
         preferences.setQuality(VideoQuality.UpTo480)
-        val expected = Preferences(AppTheme.Dark, MediaType.Audio, VideoQuality.UpTo480)
+        preferences.setShare(ShareChoice.DownloadNow)
+        val expected = Preferences(AppTheme.Dark, MediaType.Audio, VideoQuality.UpTo480, ShareChoice.DownloadNow)
         assertEquals(expected, preferences.state.value)
         assertEquals(expected, AppPreferences(storage).state.value)
         assertEquals("ar", storage.getString("app_language", null))
