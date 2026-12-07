@@ -5,10 +5,10 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.MediaStore
 import androidx.core.net.toUri
-import app.myownware.perseid.core.download.DOWNLOAD_PATH
 import app.myownware.perseid.core.download.DownloadJob
 import app.myownware.perseid.core.download.LibraryDao
 import app.myownware.perseid.core.download.SavedMedia
+import app.myownware.perseid.core.download.relativePath
 import app.myownware.perseid.core.engine.MediaType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -39,7 +39,8 @@ internal class LibraryFiles(
             changes.withLock {
                 withContext(NonCancellable) {
                     val uri = item.contentUri?.toUri()
-                    val removed = removeLibraryFile(inspect(item)) { uri != null && deleteExport(uri) }
+                    val path = item.relativePath
+                    val removed = removeLibraryFile(inspect(item)) { uri != null && deleteExport(uri, path) }
                     if (removed) removeEntry(item)
                     removed
                 }
@@ -49,10 +50,13 @@ internal class LibraryFiles(
     /** Deletes every saved file, and returns false if any of them stayed. */
     suspend fun deleteAll(): Boolean = items.first().map { delete(it) }.all { it }
 
-    private fun deleteExport(uri: Uri): Boolean =
+    private fun deleteExport(
+        uri: Uri,
+        path: String,
+    ): Boolean =
         try {
-            resolver.delete(uri, "${MediaStore.MediaColumns.RELATIVE_PATH} = ?", arrayOf(DOWNLOAD_PATH)) > 0 ||
-                inspect(uri) == LibraryFile.Missing
+            resolver.delete(uri, "${MediaStore.MediaColumns.RELATIVE_PATH} = ?", arrayOf(path)) > 0 ||
+                inspect(uri, path) == LibraryFile.Missing
         } catch (_: SecurityException) {
             false
         } catch (_: IllegalArgumentException) {
@@ -61,15 +65,18 @@ internal class LibraryFiles(
 
     private fun inspect(item: DownloadJob): LibraryFile {
         val uri = item.contentUri?.toUri() ?: return LibraryFile.Missing
-        return inspect(uri)
+        return inspect(uri, item.relativePath)
     }
 
-    private fun inspect(uri: Uri): LibraryFile =
+    private fun inspect(
+        uri: Uri,
+        path: String,
+    ): LibraryFile =
         try {
             val columns = arrayOf(MediaStore.MediaColumns.RELATIVE_PATH)
             val inLibrary =
                 resolver.query(uri, columns, null, null, null)?.use { cursor ->
-                    cursor.moveToFirst() && cursor.getString(0) == DOWNLOAD_PATH
+                    cursor.moveToFirst() && cursor.getString(0) == path
                 }
             when (inLibrary) {
                 false -> {

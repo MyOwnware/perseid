@@ -20,6 +20,8 @@ internal data class SavedMedia(
 
 internal const val DOWNLOAD_PATH = "Download/Perseid/"
 
+internal val DownloadJob.relativePath get() = DOWNLOAD_PATH + subfolder?.let { "$it/" }.orEmpty()
+
 internal suspend fun reserveExport(
     resolver: ContentResolver,
     media: File,
@@ -32,8 +34,8 @@ internal suspend fun reserveExport(
         val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
         val markerName = "perseid-${job.id}.$extension"
         val uri =
-            attached ?: findPendingExport(resolver, collection, markerName)
-                ?: insertPending(resolver, collection, markerName, mime)
+            attached ?: findPendingExport(resolver, collection, markerName, job.relativePath)
+                ?: insertPending(resolver, collection, markerName, mime, job.relativePath)
         SavedMedia(uri, mime)
     }
 
@@ -46,7 +48,7 @@ internal suspend fun publishMedia(
     if (exportPending(resolver, saved.uri) == true) {
         copyPendingFile(resolver, saved.uri, media)
         val extension = exportExtension(media.extension, saved.mime)
-        val name = availableName(resolver, job.title, extension)
+        val name = availableName(resolver, job.title, extension, job.relativePath)
         val values =
             ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, name)
@@ -77,11 +79,12 @@ private fun availableName(
     resolver: ContentResolver,
     title: String,
     extension: String,
+    path: String,
 ): String {
     val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
     for (number in 1..Int.MAX_VALUE) {
         val name = downloadFileName(title, extension, number)
-        if (!nameExists(resolver, collection, name)) return name
+        if (!nameExists(resolver, collection, name, path)) return name
     }
     throw DownloadFailure(DownloadError.Save)
 }
@@ -98,10 +101,11 @@ private fun findPendingExport(
     resolver: ContentResolver,
     collection: Uri,
     name: String,
+    path: String,
 ): Uri? {
     val columns = arrayOf(MediaStore.Downloads._ID)
     val selection = "${MediaStore.Downloads.DISPLAY_NAME} = ? AND ${MediaStore.Downloads.RELATIVE_PATH} = ?"
-    val arguments = arrayOf(name, DOWNLOAD_PATH)
+    val arguments = arrayOf(name, path)
     val cursor =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val query =
@@ -127,11 +131,12 @@ private fun insertPending(
     collection: Uri,
     name: String,
     mime: String,
+    path: String,
 ): Uri {
     val values =
         ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
-            put(MediaStore.Downloads.RELATIVE_PATH, DOWNLOAD_PATH)
+            put(MediaStore.Downloads.RELATIVE_PATH, path)
             put(MediaStore.Downloads.MIME_TYPE, mime)
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
@@ -142,12 +147,13 @@ private fun nameExists(
     resolver: ContentResolver,
     collection: Uri,
     name: String,
+    path: String,
 ): Boolean =
     resolver
         .query(
             collection,
             arrayOf(MediaStore.Downloads._ID),
             "${MediaStore.Downloads.DISPLAY_NAME} = ? AND ${MediaStore.Downloads.RELATIVE_PATH} = ?",
-            arrayOf(name, DOWNLOAD_PATH),
+            arrayOf(name, path),
             null,
         )?.use { it.moveToFirst() } == true
