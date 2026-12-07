@@ -57,4 +57,38 @@ class MediaExportTest {
             }
         }
     }
+
+    @Test
+    fun publishesAPlaylistVideoInsideItsFolder() {
+        runBlocking {
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            val context = instrumentation.targetContext
+            val resolver = context.contentResolver
+            val folder = createTempDirectory(context.cacheDir.toPath()).toFile()
+            val id = UUID.randomUUID().toString()
+            val job =
+                DownloadJob(id, "", MediaType.Audio, "", "Perseid test $id", null, folder.path, null, 0)
+                    .copy(subfolder = "Perseid test playlist")
+            try {
+                val bytes =
+                    instrumentation.context.assets
+                        .open("audio.m4a")
+                        .use { it.readBytes() }
+                val media = folder.resolve("audio.m4a").apply { writeBytes(bytes) }
+                val saved = reserveExport(resolver, media, job)
+                try {
+                    publishMedia(resolver, media, job, saved)
+                    val columns = arrayOf(MediaStore.MediaColumns.RELATIVE_PATH)
+                    checkNotNull(resolver.query(saved.uri, columns, null, null, null)).use { row ->
+                        assertTrue(row.moveToFirst())
+                        assertEquals("${DOWNLOAD_PATH}Perseid test playlist/", row.getString(0))
+                    }
+                } finally {
+                    resolver.delete(saved.uri, null, null)
+                }
+            } finally {
+                folder.deleteRecursively()
+            }
+        }
+    }
 }

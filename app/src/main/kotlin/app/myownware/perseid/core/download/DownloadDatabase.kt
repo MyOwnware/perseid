@@ -79,6 +79,9 @@ internal data class DownloadJob(
     val position: Long? = null,
     val quality: VideoQuality? = null,
     val errorDetail: String? = null,
+    val subfolder: String? = null,
+    // Rows queued together from one playlist share a batch, which groups their notification.
+    val batchId: String? = null,
 ) {
     // A shared link queued with "Download now" has no formats until the job reads the link.
     val needsFormats get() = formatIds.isEmpty() && quality != null
@@ -323,7 +326,7 @@ internal suspend fun DownloadDao.transition(
 
 @Database(
     entities = [DownloadJob::class, LibraryFolder::class],
-    version = 8,
+    version = 9,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -332,6 +335,7 @@ internal suspend fun DownloadDao.transition(
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9),
     ],
 )
 internal abstract class DownloadDatabase : RoomDatabase() {
