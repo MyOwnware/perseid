@@ -13,8 +13,7 @@ import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.engine.PreviewEngine
 import app.myownware.perseid.core.engine.PreviewError
 import app.myownware.perseid.core.engine.PreviewFailure
-import app.myownware.perseid.core.engine.YOUTUBE_PREVIEW_EXTRA_MILLIS
-import app.myownware.perseid.core.engine.isYoutubePreview
+import app.myownware.perseid.core.engine.previewTimeoutMillis
 import app.myownware.perseid.core.preferences.Preferences
 import app.myownware.perseid.core.preferences.VideoQuality
 import app.myownware.perseid.core.report.technicalLine
@@ -195,9 +194,8 @@ internal class DownloadViewModel(
 
     private suspend fun load(url: String) {
         try {
-            val extra = if (isYoutubePreview(url)) YOUTUBE_PREVIEW_EXTRA_MILLIS else 0
             val preview =
-                withTimeout(PREVIEW_TIMEOUT_MILLIS + extra) {
+                withTimeout(previewTimeoutMillis(url)) {
                     mutableState.publishPreview(PreviewState.Preparing)
                     prepare()
                     mutableState.publishPreview(PreviewState.Loading)
@@ -235,7 +233,6 @@ internal class DownloadViewModel(
 
     private companion object {
         const val TYPING_DEBOUNCE_MILLIS = 250L
-        const val PREVIEW_TIMEOUT_MILLIS = 30_000L
     }
 }
 

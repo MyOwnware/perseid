@@ -254,7 +254,7 @@ private fun PreviewLoading(label: Int) {
     }
 }
 
-private fun previewMessage(error: PreviewError): Int =
+internal fun previewMessage(error: PreviewError): Int =
     when (error) {
         PreviewError.Offline -> R.string.preview_offline
         PreviewError.Unsupported -> R.string.preview_unsupported

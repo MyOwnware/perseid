@@ -16,10 +16,13 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,7 +39,13 @@ import app.myownware.perseid.core.design.PerseidSheet
 import app.myownware.perseid.core.design.PrimaryButton
 import app.myownware.perseid.core.design.SecondaryButton
 import app.myownware.perseid.core.engine.MediaPreview
+import app.myownware.perseid.core.engine.PreviewError
+import app.myownware.perseid.feature.download.Failure
+import app.myownware.perseid.feature.download.FailurePanel
+import app.myownware.perseid.feature.download.FixTarget
+import app.myownware.perseid.feature.download.PreviewState
 import app.myownware.perseid.feature.download.downloadAction
+import app.myownware.perseid.feature.download.previewMessage
 
 @Composable
 internal fun ShareSheet(
@@ -44,6 +53,7 @@ internal fun ShareSheet(
     onClose: () -> Unit,
 ) {
     val state by model.state.collectAsState()
+    val snackbars = remember { SnackbarHostState() }
     PerseidSheet(onDismiss = onClose) {
         Column(
             Modifier
@@ -53,14 +63,25 @@ internal fun ShareSheet(
             verticalArrangement = Arrangement.spacedBy(DesignSize.Section),
         ) {
             SheetTitle(state.site)
-            if (state.invalid) {
-                Text(stringResource(R.string.share_invalid), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                SecondaryButton(stringResource(R.string.settings_close), onClose, Modifier.fillMaxWidth())
-            } else {
-                SharedMedia(state.media)
-                RememberChoice(state.remember, model::setRemember)
-                ShareActions(model)
+            val failed = state.failure
+            when {
+                state.invalid -> {
+                    Text(stringResource(R.string.share_invalid), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    SecondaryButton(stringResource(R.string.settings_close), onClose, Modifier.fillMaxWidth())
+                }
+
+                failed != null -> {
+                    ShareFailure(failed, checkNotNull(state.url), model, snackbars)
+                    SecondaryButton(stringResource(R.string.settings_close), onClose, Modifier.fillMaxWidth())
+                }
+
+                else -> {
+                    SharedMedia(state.media)
+                    RememberChoice(state.remember, model::setRemember)
+                    ShareActions(model)
+                }
             }
+            SnackbarHost(snackbars)
         }
     }
 }
@@ -76,6 +97,25 @@ private fun SheetTitle(site: String?) {
             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
+}
+
+@Composable
+private fun ShareFailure(
+    failed: PreviewState.Failed,
+    url: String,
+    model: ShareViewModel,
+    snackbars: SnackbarHostState,
+) {
+    val failure =
+        Failure(
+            FixTarget.Preview,
+            failed.error.name,
+            url,
+            failed.detail,
+            failed.error == PreviewError.SiteChanged,
+            previewMessage(failed.error),
+        )
+    FailurePanel(failure, model.engineFix, snackbars, preview = true)
 }
 
 @Composable

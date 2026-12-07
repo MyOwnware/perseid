@@ -9,6 +9,12 @@ private val YoutubePreviewClients = listOf("visionos", "default")
 internal const val YOUTUBE_PREVIEW_EXTRA_MILLIS = 8_000L
 private const val MAX_PREVIEW_HEIGHT = 1080
 
+private const val PREVIEW_TIMEOUT_MILLIS = 30_000L
+
+/** How long reading a link may take before it counts as failed; YouTube may try a second client. */
+internal fun previewTimeoutMillis(url: String): Long =
+    PREVIEW_TIMEOUT_MILLIS + if (isYoutubePreview(url)) YOUTUBE_PREVIEW_EXTRA_MILLIS else 0
+
 internal fun isYoutubePreview(url: String): Boolean {
     val host = URI.create(url).host?.lowercase() ?: return false
     return host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com")

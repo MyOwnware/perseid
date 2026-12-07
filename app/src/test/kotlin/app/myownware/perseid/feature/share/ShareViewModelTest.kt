@@ -7,6 +7,7 @@ import app.myownware.perseid.core.engine.PreviewError
 import app.myownware.perseid.core.engine.PreviewFailure
 import app.myownware.perseid.core.preferences.Preferences
 import app.myownware.perseid.core.preferences.ShareChoice
+import app.myownware.perseid.feature.download.PreviewState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,13 +60,29 @@ class ShareViewModelTest {
     }
 
     @Test
-    fun aFailedPreviewKeepsTheSheetUsable() {
+    fun anUnsupportedSiteShowsItsErrorInsteadOfReading() {
         model.accept("https://example.org/video")
         engine.result.completeExceptionally(PreviewFailure(PreviewError.Unsupported))
         assertTrue(model.state.value.sheet)
         assertEquals("example.org", model.state.value.site)
-        model.downloadNow()
-        assertEquals(listOf("https://example.org/video" to "example.org"), queued)
+        assertEquals(
+            PreviewError.Unsupported,
+            model.state.value.failure
+                ?.error,
+        )
+        assertNull(model.state.value.media)
+    }
+
+    @Test
+    fun beingOfflineShowsItsErrorWithTheEngineLine() {
+        model.accept("https://example.org/video")
+        val cause = IllegalStateException("ERROR: Unable to download webpage: network is unreachable")
+        engine.result.completeExceptionally(PreviewFailure(PreviewError.Offline, cause))
+        assertEquals(
+            PreviewState.Failed(PreviewError.Offline, "Unable to download webpage: network is unreachable"),
+            model.state.value.failure,
+        )
+        assertNull(model.state.value.outcome)
     }
 
     @Test

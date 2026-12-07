@@ -2,12 +2,17 @@ package app.myownware.perseid.feature.share
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.myownware.perseid.core.engine.EngineControl
 import app.myownware.perseid.core.engine.MediaPreview
 import app.myownware.perseid.core.engine.PreviewEngine
 import app.myownware.perseid.core.engine.PreviewError
 import app.myownware.perseid.core.engine.PreviewFailure
+import app.myownware.perseid.core.engine.previewTimeoutMillis
 import app.myownware.perseid.core.preferences.Preferences
 import app.myownware.perseid.core.preferences.ShareChoice
+import app.myownware.perseid.core.report.technicalLine
+import app.myownware.perseid.feature.download.EngineFix
+import app.myownware.perseid.feature.download.PreviewState
 import app.myownware.perseid.feature.download.firstSharedLink
 import app.myownware.perseid.feature.download.isPlaylistLink
 import app.myownware.perseid.feature.download.singleVideoForMix
@@ -15,10 +20,12 @@ import app.myownware.perseid.feature.download.siteName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 
 internal sealed interface ShareOutcome {
     data object Queued : ShareOutcome
@@ -33,6 +40,7 @@ internal data class ShareState(
     val site: String? = null,
     val media: MediaPreview? = null,
     val invalid: Boolean = false,
+    val failure: PreviewState.Failed? = null,
     val remember: Boolean = false,
     val outcome: ShareOutcome? = null,
     // A remembered choice or a playlist finishes without showing the sheet.
@@ -45,10 +53,19 @@ internal class ShareViewModel(
     private val rememberChoice: (ShareChoice) -> Unit,
     private val queue: suspend (url: String, site: String, defaults: Preferences) -> Unit,
     private val scope: CoroutineScope? = null,
+    engineControl: (() -> EngineControl)? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ShareState())
     val state = mutableState.asStateFlow()
     private var details: Job? = null
+    val engineFix =
+        engineControl?.let { control ->
+            EngineFix(control, { scope ?: viewModelScope }) {
+                state.value.url
+                    ?.takeIf { state.value.failure != null }
+                    ?.let(::loadDetails)
+            }
+        }
 
     fun accept(text: String?) {
         details?.cancel()
@@ -93,23 +110,40 @@ internal class ShareViewModel(
     }
 
     private fun loadDetails(url: String) {
+        mutableState.update { if (it.url == url) it.copy(failure = null) else it }
         details =
             (scope ?: viewModelScope).launch {
                 try {
-                    engine.prepare()
-                    val media = engine.preview(url)
+                    val media =
+                        withTimeout(previewTimeoutMillis(url)) {
+                            engine.prepare()
+                            engine.preview(url)
+                        }
                     showDetails(url, media)
                     val thumbnail = media.thumbnailUrl?.let { engine.thumbnail(it) } ?: return@launch
                     showDetails(url, media.copy(thumbnail = thumbnail))
+                } catch (_: TimeoutCancellationException) {
+                    showFailure(url, PreviewState.Failed(PreviewError.Unknown))
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: PreviewFailure) {
                     // Some sites only show that a link is a playlist once it is read.
-                    if (failure.error == PreviewError.Playlist) finish(ShareOutcome.Options(url))
+                    if (failure.error == PreviewError.Playlist) {
+                        finish(ShareOutcome.Options(url))
+                    } else {
+                        showFailure(url, PreviewState.Failed(failure.error, technicalLine(failure.cause, listOf(url))))
+                    }
                 } catch (_: Exception) {
-                    // Details are only a preview: the site name stays, and the download reports its own errors.
+                    showFailure(url, PreviewState.Failed(PreviewError.Unknown))
                 }
             }
+    }
+
+    private fun showFailure(
+        url: String,
+        failure: PreviewState.Failed,
+    ) {
+        mutableState.update { if (it.url == url && it.media == null) it.copy(failure = failure) else it }
     }
 
     private fun showDetails(
