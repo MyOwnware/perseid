@@ -4,10 +4,14 @@ import app.myownware.perseid.core.engine.EngineControl
 import app.myownware.perseid.core.engine.EngineProblem
 import app.myownware.perseid.core.engine.EngineSelection
 import app.myownware.perseid.core.engine.EngineUpdateFailure
+import app.myownware.perseid.feature.download.EngineFix
+import app.myownware.perseid.feature.download.FixTarget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -60,6 +64,20 @@ class EngineUpdateViewModelTest {
         assertEquals(EngineProblem.Startup, model.state.value.problem)
     }
 
+    @Test
+    fun anUpdateFromTheRetryFlowShowsInSettingsAtOnce() {
+        EngineFix({ engine }, { scope }) {}.update(FixTarget.Preview)
+        assertState(NEW, OLD, EngineStatus.Idle)
+    }
+
+    @Test
+    fun aRollbackStartedElsewhereShowsInSettingsAtOnce() {
+        model.check()
+        model.confirm()
+        scope.launch { engine.restore {} }
+        assertState(OLD, NEW, EngineStatus.Updated)
+    }
+
     private fun assertState(
         installed: String,
         other: String?,
@@ -73,7 +91,12 @@ class EngineUpdateViewModelTest {
 }
 
 private class FakeEngine : EngineControl {
+    override val active = MutableStateFlow<EngineSelection?>(null)
     var selection = EngineSelection(OLD, null, "1:$OLD")
+        set(value) {
+            field = value
+            active.value = value
+        }
     var starts = true
     var downloads = 0
 

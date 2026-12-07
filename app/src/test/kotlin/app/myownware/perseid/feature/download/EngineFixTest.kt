@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -96,6 +97,7 @@ class EngineFixTest {
 }
 
 private class FakeEngineControl : EngineControl {
+    override val active = MutableStateFlow<EngineSelection?>(null)
     var selection = EngineSelection(OLD, null, "1:$OLD")
     var starts = true
     var downloads = 0

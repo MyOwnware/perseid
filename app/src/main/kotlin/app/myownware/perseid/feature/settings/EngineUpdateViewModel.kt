@@ -15,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -42,6 +43,10 @@ internal class EngineUpdateViewModel(
     private val mutableState = MutableStateFlow(EngineUpdateState())
     val state = mutableState.asStateFlow()
     private var operation: Job? = null
+
+    init {
+        (scope ?: viewModelScope).launch { engine.active.filterNotNull().collect(::showInstalled) }
+    }
 
     fun refresh() =
         runOperation(EngineProblem.Storage) {
