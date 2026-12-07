@@ -224,5 +224,9 @@ internal fun DownloadError?.message(): Int =
         DownloadError.Refused, DownloadError.Expired -> R.string.download_refused
         DownloadError.Merge -> R.string.download_merge_failed
         DownloadError.Save -> R.string.download_save_failed
+        DownloadError.SignIn -> R.string.preview_sign_in
+        DownloadError.NotFound -> R.string.preview_not_found
+        DownloadError.Unsupported -> R.string.preview_unsupported
+        DownloadError.SiteChanged -> R.string.site_changed
         else -> R.string.download_failed
     }

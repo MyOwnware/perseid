@@ -43,6 +43,10 @@ internal enum class DownloadError {
     Expired,
     CannotResume,
     CouldNotStart,
+    SignIn,
+    NotFound,
+    Unsupported,
+    SiteChanged,
 }
 
 @Entity(tableName = "downloads")

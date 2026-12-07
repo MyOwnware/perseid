@@ -209,6 +209,7 @@ private fun PreviewProblem(error: PreviewError) {
             PreviewError.SignIn -> R.string.preview_sign_in
             PreviewError.InstagramSignIn -> R.string.preview_instagram_sign_in
             PreviewError.NotFound -> R.string.preview_not_found
+            PreviewError.SiteChanged -> R.string.site_changed
             PreviewError.Unknown -> R.string.preview_unknown
         }
     ErrorMessage(stringResource(text)) {}
