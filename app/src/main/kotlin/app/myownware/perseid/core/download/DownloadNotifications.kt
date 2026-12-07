@@ -47,18 +47,28 @@ internal class DownloadNotifications(
         job: DownloadJob,
         progress: Progress? = null,
         queued: Int = 0,
+        position: BatchPosition? = null,
     ): ForegroundInfo {
         val local = localizedContext(context)
         val text = progress?.let { progressText(local, it) } ?: local.getString(R.string.download_running)
         val queueLabel = local.resources.getQuantityString(R.plurals.download_queued_count, queued, queued.toString())
+        val title =
+            position?.let {
+                local.getString(
+                    R.string.download_playlist_progress,
+                    job.subfolder,
+                    it.current.toString(),
+                    it.total.toString(),
+                )
+            }
         val notification =
-            builder(local, job.title)
+            builder(local, title ?: job.title)
                 .setContentText(text)
-                .setSubText(queueLabel.takeIf { queued > 0 })
+                .setSubText(if (position != null) job.title else queueLabel.takeIf { queued > 0 })
                 .setProgress(MAX_PERCENT, progress?.percent ?: 0, progress == null)
                 .setOnlyAlertOnce(true)
                 .setOngoing(true)
-                .addAction(0, local.getString(R.string.download_cancel_action), cancelIntent(job.id))
+                .addAction(0, local.getString(R.string.download_cancel_action), cancelIntent(context, job.id))
                 .build()
         return ForegroundInfo(TRANSFER_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
     }
@@ -96,13 +106,33 @@ internal class DownloadNotifications(
             builder(local, job.title)
                 .setContentText(local.getString(R.string.download_saved))
                 .setAutoCancel(true)
-                .addAction(0, local.getString(R.string.download_open), activity(media.openIntent(), 1))
+                .addAction(0, local.getString(R.string.download_open), activity(context, media.openIntent(), 1))
                 .addAction(
                     0,
                     local.getString(R.string.download_share),
-                    activity(media.shareIntent(), job.id.hashCode()),
+                    activity(context, media.shareIntent(), job.id.hashCode()),
                 ).build()
         context.getSystemService(NotificationManager::class.java).notify(job.id, 2, notification)
+    }
+
+    fun playlistFinished(
+        job: DownloadJob,
+        summary: BatchSummary,
+    ) {
+        if (!canNotify()) return
+        val local = localizedContext(context)
+        val resources = local.resources
+        val saved =
+            resources.getQuantityString(R.plurals.download_playlist_saved, summary.saved, summary.saved.toString())
+        val failed =
+            resources.getQuantityString(R.plurals.download_playlist_failed, summary.failed, summary.failed.toString())
+        val text = if (summary.failed > 0) local.getString(R.string.download_progress_details, saved, failed) else saved
+        val notification =
+            builder(local, job.subfolder ?: job.title)
+                .setContentText(text)
+                .setAutoCancel(true)
+                .build()
+        context.getSystemService(NotificationManager::class.java).notify(job.batchId, 2, notification)
     }
 
     fun failed(job: DownloadJob) {
@@ -138,20 +168,24 @@ internal class DownloadNotifications(
             .setContentIntent(openApp(context))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
     }
+}
 
-    private fun activity(
-        intent: Intent,
-        code: Int,
-    ): PendingIntent {
-        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        return PendingIntent.getActivity(context, code, intent, flags)
-    }
+private fun activity(
+    context: Context,
+    intent: Intent,
+    code: Int,
+): PendingIntent {
+    val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    return PendingIntent.getActivity(context, code, intent, flags)
+}
 
-    private fun cancelIntent(id: String): PendingIntent {
-        val intent =
-            Intent(context, CancelDownloadReceiver::class.java).setData(Uri.fromParts("perseid", id, null))
-        return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-    }
+private fun cancelIntent(
+    context: Context,
+    id: String,
+): PendingIntent {
+    val intent =
+        Intent(context, CancelDownloadReceiver::class.java).setData(Uri.fromParts("perseid", id, null))
+    return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
 }
 
 private fun progressText(

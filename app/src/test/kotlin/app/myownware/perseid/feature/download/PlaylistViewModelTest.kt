@@ -17,7 +17,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,12 +33,13 @@ class PlaylistViewModelTest {
     private val source = FakePlaylists()
     private val defaults = Preferences(choice = MediaType.Audio, quality = VideoQuality.UpTo720)
     private val savedLinks = listOf("https://youtu.be/b")
+    private var freeBytes = Long.MAX_VALUE
     private val model =
         DownloadViewModel(
             engine,
             scope,
             preferences = { defaults },
-            playlists = PlaylistInputs(source) { savedLinks },
+            playlists = PlaylistInputs(source, { savedLinks }, { freeBytes }),
         )
 
     @After
@@ -110,18 +114,70 @@ class PlaylistViewModelTest {
         source.lines.trySend(line("b"))
 
         model.selectType(MediaType.Video)
-        model.playlist.selectQuality(VideoQuality.Best)
-        model.playlist.toggle("a")
+        model.playlist.edit { it.copy(quality = VideoQuality.Best) }
+        model.playlist.edit { it.toggle("a") }
 
         val listing = model.state.value.preview as PlaylistPreview
         assertEquals(MediaType.Video, listing.type)
         assertEquals(VideoQuality.Best, listing.quality)
         assertEquals(setOf("b"), listing.selected)
-        model.playlist.selectNone()
+        model.playlist.edit { it.selectNone() }
         assertEquals(emptySet<String>(), (model.state.value.preview as PlaylistPreview).selected)
-        model.playlist.selectAll()
+        model.playlist.edit { it.selectAll() }
         assertEquals(setOf("a", "b"), (model.state.value.preview as PlaylistPreview).selected)
     }
+
+    @Test
+    fun moreThanFiftyVideosWaitForConfirmation() {
+        model.paste("https://www.youtube.com/playlist?list=PL1")
+        repeat(51) { source.lines.trySend(line("v$it")) }
+
+        model.playlist.download()
+        assertEquals(PlaylistNotice.Confirm(51), awaitListing { it.notice != null }.notice)
+        assertEquals(null, listing().queued)
+
+        model.playlist.confirm()
+        assertEquals(null, listing().notice)
+        assertEquals(51, awaitListing { it.queued != null }.queued)
+    }
+
+    @Test
+    fun fiftyVideosQueueAtOnceAndADismissedConfirmationQueuesNothing() {
+        model.paste("https://www.youtube.com/playlist?list=PL1")
+        repeat(51) { source.lines.trySend(line("v$it")) }
+        model.playlist.edit { it.toggle("v0") }
+
+        model.playlist.download()
+        assertEquals(50, awaitListing { it.queued != null }.queued)
+
+        model.playlist.queuedShown()
+        model.playlist.edit { it.toggle("v0") }
+        model.playlist.download()
+        awaitListing { it.notice != null }
+        model.playlist.dismissNotice()
+        assertEquals(null, listing().notice)
+        assertEquals(null, listing().queued)
+    }
+
+    @Test
+    fun aSelectionThatCannotFitIsRefusedBeforeQueueing() {
+        freeBytes = 1_000
+        model.paste("https://www.youtube.com/playlist?list=PL1")
+        source.lines.trySend(PlaylistLine(PlaylistHeader("List", null, null), PlaylistEntry("a", "A", 600)))
+
+        model.playlist.download()
+        assertEquals(PlaylistNotice.NoSpace(600 * 16_000L, 1_000), awaitListing { it.notice != null }.notice)
+        assertEquals(null, listing().queued)
+    }
+
+    private fun listing() = model.state.value.preview as PlaylistPreview
+
+    private fun awaitListing(ready: (PlaylistPreview) -> Boolean): PlaylistPreview =
+        runBlocking {
+            withTimeout(2_000) {
+                model.state.first { (it.preview as? PlaylistPreview)?.let(ready) == true }.preview as PlaylistPreview
+            }
+        }
 
     private fun line(url: String) = PlaylistLine(PlaylistHeader("List", "Owner", null), PlaylistEntry(url, url))
 

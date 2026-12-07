@@ -17,6 +17,8 @@ internal data class PlaylistPreview(
     val loading: Boolean = true,
     // After "Select none", entries that are still arriving stay unchecked too.
     val selectArrivals: Boolean = true,
+    val notice: PlaylistNotice? = null,
+    val queued: Int? = null,
 ) : PreviewState {
     private val known = entries.mapTo(HashSet()) { it.url }
 

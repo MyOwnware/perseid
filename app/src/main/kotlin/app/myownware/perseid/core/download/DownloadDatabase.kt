@@ -352,4 +352,6 @@ internal abstract class DownloadDatabase : RoomDatabase() {
     abstract fun playback(): PlaybackDao
 
     abstract fun order(): OrderDao
+
+    abstract fun playlists(): PlaylistDao
 }

@@ -232,4 +232,13 @@
   <string name="share_reading_link">Reading the link…</string>
   <string name="share_invalid">This text has no link Perseid can open.</string>
   <string name="download_open_app">Open Perseid</string>
+  <string name="download_playlist_progress">%1$s · %2$s of %3$s</string>
+  <plurals name="download_playlist_saved">
+    <item quantity="one">%1$s video saved</item>
+    <item quantity="other">%1$s videos saved</item>
+  </plurals>
+  <plurals name="download_playlist_failed">
+    <item quantity="one">%1$s failed</item>
+    <item quantity="other">%1$s failed</item>
+  </plurals>
 </resources>
