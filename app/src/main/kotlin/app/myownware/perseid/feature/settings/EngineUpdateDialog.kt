@@ -24,6 +24,7 @@ internal fun EngineUpdateDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(DesignSize.Small)) {
                 Text(versionText(state))
+                Text(stringResource(R.string.engine_source))
                 state.message()?.let { Text(stringResource(it)) }
                 state.previous?.takeUnless { state.busy }?.let { version ->
                     SecondaryButton(stringResource(R.string.engine_restore, version), onClick = model::restore)

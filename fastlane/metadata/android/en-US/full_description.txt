@@ -1,0 +1,25 @@
+Perseid saves video and audio from public links so you can watch or listen offline. It uses the yt-dlp engine, which handles links from YouTube, TikTok, Facebook, X and many other sites.
+
+<b>Download</b>
+<ul>
+<li>Share a link to Perseid from any app and download it from a sheet, without leaving that app. You can also paste a link to see a preview and the available formats.</li>
+<li>Save the video or just the audio. The default video setting picks the best quality up to 1080p.</li>
+<li>Queue links and let Perseid download them one at a time in the background. Pause and resume a transfer, or let it resume after a connection loss when the site supports it.</li>
+</ul>
+
+<b>Play and organize</b>
+<ul>
+<li>Play saved files offline in Perseid's own player. Audio keeps playing with the screen off.</li>
+<li>Change the speed, skip 10 or 30 seconds, set a sleep timer, repeat one file or the whole list, and rotate a video. Each file picks up where you stopped.</li>
+<li>Find finished files in Download/Perseid. In Library, search them, sort them into folders and drag them into your own order.</li>
+</ul>
+
+<b>Privacy</b>
+Perseid has no account, ads, analytics, telemetry, crash reporting or tracking. Your settings and download history stay on your device. Media sites receive requests only when you preview or download a link. GitHub receives requests only when you check for an app or engine update, or once a day if you turn on automatic app update checks.
+
+<b>Engine updates</b>
+Sites change often, so Settings lets you update the yt-dlp engine without waiting for a new app version. This is off until you ask for it: the update is downloaded directly from yt-dlp's GitHub releases and does not go through F-Droid's checks. Perseid verifies its signature and checksum before using it, and you can restore the previous engine at any time.
+
+Perseid has no sign-in or DRM support. Save only media you have permission to download and follow each site's terms.
+
+Available in English, French and Arabic.

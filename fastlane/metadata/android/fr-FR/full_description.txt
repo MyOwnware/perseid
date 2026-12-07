@@ -1,0 +1,25 @@
+Perseid enregistre la vidéo et le son de liens publics pour les regarder ou les écouter hors ligne. Il utilise le moteur yt-dlp, qui prend en charge les liens de YouTube, TikTok, Facebook, X et de nombreux autres sites.
+
+<b>Télécharger</b>
+<ul>
+<li>Partagez un lien vers Perseid depuis n'importe quelle application et téléchargez-le depuis un panneau, sans quitter cette application. Vous pouvez aussi coller un lien pour voir un aperçu et les formats disponibles.</li>
+<li>Enregistrez la vidéo ou seulement le son. Le réglage vidéo par défaut choisit la meilleure qualité jusqu'à 1080p.</li>
+<li>Mettez des liens en file d'attente : Perseid les télécharge un par un en arrière-plan. Mettez un transfert en pause et reprenez-le, ou laissez-le reprendre après une coupure quand le site le permet.</li>
+</ul>
+
+<b>Lire et ranger</b>
+<ul>
+<li>Lisez vos fichiers hors ligne dans le lecteur de Perseid. Le son continue écran éteint.</li>
+<li>Changez la vitesse, avancez ou reculez de 10 ou 30 secondes, réglez une minuterie de sommeil, répétez un fichier ou toute la liste, et faites pivoter une vidéo. Chaque fichier reprend là où vous l'avez arrêté.</li>
+<li>Retrouvez vos fichiers dans Download/Perseid. Dans la Bibliothèque, cherchez-les, rangez-les dans des dossiers et glissez-les dans l'ordre de votre choix.</li>
+</ul>
+
+<b>Vie privée</b>
+Perseid n'a ni compte, ni publicité, ni statistiques, ni télémétrie, ni rapport de plantage, ni pistage. Vos réglages et votre historique restent sur votre appareil. Les sites reçoivent des requêtes seulement quand vous prévisualisez ou téléchargez un lien. GitHub reçoit des requêtes seulement quand vous cherchez une mise à jour de l'application ou du moteur, ou une fois par jour si vous activez la vérification automatique des mises à jour de l'application.
+
+<b>Mises à jour du moteur</b>
+Les sites changent souvent : les Réglages permettent de mettre à jour le moteur yt-dlp sans attendre une nouvelle version de l'application. Rien ne se fait sans votre accord : la mise à jour est téléchargée directement depuis les versions GitHub de yt-dlp et ne passe pas par les vérifications de F-Droid. Perseid vérifie sa signature et sa somme de contrôle avant de l'utiliser, et vous pouvez restaurer le moteur précédent à tout moment.
+
+Perseid ne gère ni la connexion à un compte ni les DRM. N'enregistrez que les contenus que vous avez le droit de télécharger et respectez les conditions de chaque site.
+
+Disponible en français, en anglais et en arabe.

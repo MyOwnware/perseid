@@ -86,6 +86,7 @@
   <string name="engine_restore">Restore previous version (%1$s)</string>
   <string name="engine_check">Check for update</string>
   <string name="engine_confirm">Download and update</string>
+  <string name="engine_source">The update downloads the engine directly from yt-dlp’s GitHub and skips the app store’s checks.</string>
   <string name="engine_checking">Checking for updates…</string>
   <string name="engine_available">An update is available.</string>
   <string name="engine_up_to_date">The engine is up to date.</string>
