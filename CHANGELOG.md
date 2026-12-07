@@ -1,6 +1,43 @@
 # Changelog
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.2.0] - 2026-12-07
+
+
+### New
+
+- tell you in a notification when a download fails
+
+- let a download read its link and pick formats itself
+
+- save a shared link in one tap
+
+- say clearly why a link could not be read
+
+- keep a short, private error line for failed downloads
+
+- update the engine and retry what failed in one step
+
+- build a bug report link with the error details filled in
+
+- title a bug report with the site and engine version
+
+- fix, copy or report a failed download in one place
+
+
+### Fixes
+
+- show the engine version right after an update or rollback
+
+- say when a link is a playlist
+
+
+### Under the hood
+
+- turn the bug report into a form with the error details
+
+- bundle yt-dlp 2026.12.06
+
 ## [1.1.1] - 2026-12-07
 
 
