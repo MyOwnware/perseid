@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import app.myownware.perseid.core.download.DownloadCoordinator
 import app.myownware.perseid.core.download.DownloadJob
 import app.myownware.perseid.core.engine.DownloadRequest
+import app.myownware.perseid.core.engine.EngineControl
 import app.myownware.perseid.core.engine.MediaOption
 import app.myownware.perseid.core.engine.MediaPreview
 import app.myownware.perseid.core.engine.MediaType
@@ -86,6 +87,7 @@ internal class DownloadViewModel(
     private val scope: CoroutineScope? = null,
     private val downloads: (() -> DownloadCoordinator)? = null,
     private val preferences: () -> Preferences = { Preferences() },
+    engineControl: (() -> EngineControl)? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(DownloadUiState(queue = if (downloads == null) emptyList() else null))
     val state = mutableState.asStateFlow()
@@ -95,6 +97,22 @@ internal class DownloadViewModel(
     private val preparing = Mutex()
     private var prepared = false
     val controls = DownloadControls(downloads) { scope ?: viewModelScope }
+    val engineFix =
+        engineControl?.let { control ->
+            EngineFix(control, { scope ?: viewModelScope }) { target ->
+                when (target) {
+                    FixTarget.Preview -> {
+                        if (state.value.preview is PreviewState.Failed) updateLink(state.value.link, 0)
+                    }
+
+                    is FixTarget.Download -> {
+                        state.value.queue
+                            ?.find { it.id == target.id }
+                            ?.let { controls.resume(it) }
+                    }
+                }
+            }
+        }
 
     fun observeQueue() {
         if (downloads == null || observingQueue) return
