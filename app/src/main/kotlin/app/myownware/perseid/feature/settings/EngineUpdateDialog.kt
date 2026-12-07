@@ -97,7 +97,7 @@ private fun EngineUpdateState.message(): Int? =
         EngineStatus.Failed -> problem.message()
     }
 
-private fun EngineProblem?.message(): Int =
+internal fun EngineProblem?.message(): Int =
     when (this) {
         EngineProblem.Offline -> R.string.engine_offline
         EngineProblem.Signature -> R.string.engine_signature_failed

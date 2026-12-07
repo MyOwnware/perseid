@@ -17,6 +17,7 @@ import app.myownware.perseid.core.engine.YOUTUBE_PREVIEW_EXTRA_MILLIS
 import app.myownware.perseid.core.engine.isYoutubePreview
 import app.myownware.perseid.core.preferences.Preferences
 import app.myownware.perseid.core.preferences.VideoQuality
+import app.myownware.perseid.core.report.technicalLine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +80,7 @@ internal sealed interface PreviewState {
 
     data class Failed(
         val error: PreviewError,
+        val detail: String? = null,
     ) : PreviewState
 }
 
@@ -196,7 +198,7 @@ internal class DownloadViewModel(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: PreviewFailure) {
-            mutableState.publishPreview(PreviewState.Failed(failure.error))
+            mutableState.publishPreview(PreviewState.Failed(failure.error, technicalLine(failure.cause, listOf(url))))
         } catch (_: Exception) {
             mutableState.publishPreview(PreviewState.Failed(PreviewError.Unknown))
         }

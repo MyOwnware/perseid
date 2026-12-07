@@ -71,10 +71,24 @@ internal fun DownloadScreen(
         if (state.link.isBlank() && queueHasOnlySaved && recent.isEmpty()) {
             EmptyDownload(paste)
         }
-        PreviewContent(state.preview) { preview ->
+        PreviewContent(
+            state.preview,
+            failed = { failed ->
+                val failure =
+                    Failure(
+                        FixTarget.Preview,
+                        failed.error.name,
+                        state.link,
+                        failed.detail,
+                        failed.error == PreviewError.SiteChanged,
+                        previewMessage(failed.error),
+                    )
+                FailurePanel(failure, model.engineFix, snackbars, preview = true)
+            },
+        ) { preview ->
             MediaPreviewCard(preview.media) { MediaSelection(preview, model, start) }
         }
-        DownloadStatus(jobs, model.controls, snackbars) {
+        DownloadStatus(jobs, model.controls, model.engineFix, snackbars) {
             RecentlySaved(recent, library, snackbars, onLibrary)
         }
     }
@@ -157,6 +171,7 @@ private fun LinkInput(
 @Composable
 internal fun PreviewContent(
     state: PreviewState,
+    failed: @Composable (PreviewState.Failed) -> Unit = { ErrorMessage(stringResource(previewMessage(it.error))) {} },
     ready: @Composable (PreviewState.Ready) -> Unit,
 ) {
     when (state) {
@@ -179,7 +194,7 @@ internal fun PreviewContent(
         }
 
         is PreviewState.Failed -> {
-            PreviewProblem(state.error)
+            failed(state)
         }
     }
 }
@@ -200,17 +215,13 @@ private fun PreviewLoading(label: Int) {
     }
 }
 
-@Composable
-private fun PreviewProblem(error: PreviewError) {
-    val text =
-        when (error) {
-            PreviewError.Offline -> R.string.preview_offline
-            PreviewError.Unsupported -> R.string.preview_unsupported
-            PreviewError.SignIn -> R.string.preview_sign_in
-            PreviewError.InstagramSignIn -> R.string.preview_instagram_sign_in
-            PreviewError.NotFound -> R.string.preview_not_found
-            PreviewError.SiteChanged -> R.string.site_changed
-            PreviewError.Unknown -> R.string.preview_unknown
-        }
-    ErrorMessage(stringResource(text)) {}
-}
+private fun previewMessage(error: PreviewError): Int =
+    when (error) {
+        PreviewError.Offline -> R.string.preview_offline
+        PreviewError.Unsupported -> R.string.preview_unsupported
+        PreviewError.SignIn -> R.string.preview_sign_in
+        PreviewError.InstagramSignIn -> R.string.preview_instagram_sign_in
+        PreviewError.NotFound -> R.string.preview_not_found
+        PreviewError.SiteChanged -> R.string.site_changed
+        PreviewError.Unknown -> R.string.preview_unknown
+    }

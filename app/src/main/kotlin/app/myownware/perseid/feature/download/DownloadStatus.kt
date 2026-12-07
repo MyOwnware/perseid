@@ -55,6 +55,7 @@ import kotlinx.coroutines.withContext
 internal fun DownloadStatus(
     jobs: List<DownloadJob>,
     controls: DownloadControls,
+    fix: EngineFix?,
     snackbars: SnackbarHostState,
     savedSection: @Composable () -> Unit,
 ) {
@@ -66,7 +67,7 @@ internal fun DownloadStatus(
         ActiveDownload(job, pending == job.id, controls)
     }
     DownloadSection(R.string.download_needs_attention, attention) { job ->
-        AttentionDownload(job, pending == job.id, controls)
+        AttentionDownload(job, pending == job.id, controls, fix, snackbars)
     }
     savedSection()
 }
