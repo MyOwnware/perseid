@@ -114,6 +114,13 @@ class ShareViewModelTest {
     }
 
     @Test
+    fun aSharedMixDownloadsTheVideoItStartedFrom() {
+        preferences = Preferences(share = ShareChoice.DownloadNow)
+        model.accept("https://www.youtube.com/playlist?list=RD1C_zuHf6lP4")
+        assertEquals(listOf("https://www.youtube.com/watch?v=1C_zuHf6lP4" to "youtube.com"), queued)
+    }
+
+    @Test
     fun textWithoutALinkShowsAMessageAndQueuesNothing() {
         for (text in listOf(null, "", "just words", "ftp://example.org/file", "https://user@example.org/x")) {
             model.accept(text)

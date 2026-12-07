@@ -147,7 +147,7 @@ internal class DownloadViewModel(
         request =
             (scope ?: viewModelScope).launch {
                 delay(debounceMillis)
-                val url = validatedLink(link)
+                val url = validatedLink(link)?.let(::singleVideoForMix)
                 if (url == null) mutableState.publishPreview(PreviewState.Invalid) else load(url)
             }
     }
