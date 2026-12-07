@@ -1,5 +1,7 @@
 package app.myownware.perseid.feature.download
 
+import app.myownware.perseid.core.download.DownloadError
+import app.myownware.perseid.core.download.DownloadFailure
 import app.myownware.perseid.core.engine.MediaOption
 import app.myownware.perseid.core.engine.MediaOptions
 import app.myownware.perseid.core.engine.MediaPreview
@@ -7,6 +9,7 @@ import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.preferences.Preferences
 import app.myownware.perseid.core.preferences.VideoQuality
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class DownloadDefaultsTest {
@@ -33,6 +36,26 @@ class DownloadDefaultsTest {
         val audioOnly = both.copy(options = MediaOptions(audio = audio))
         assertEquals(MediaType.Audio, initialPreview(audioOnly, "", Preferences()).type)
     }
+
+    @Test
+    fun aSharedDownloadUsesTheClosestLowerQualityWhenTheDefaultIsMissing() {
+        val media = MediaPreview("Clip", options = MediaOptions(listOf(1440, 900, 360).map(::named)))
+        val request = defaultRequest(media, "https://example.org/v", Preferences(quality = VideoQuality.UpTo1080))
+        assertEquals(listOf("900p"), request.formatIds)
+        assertEquals(MediaType.Video, request.type)
+        assertEquals("Clip", request.title)
+    }
+
+    @Test
+    fun aSharedDownloadWithNothingToSaveIsRefused() {
+        val failure =
+            assertThrows(DownloadFailure::class.java) {
+                defaultRequest(MediaPreview("Empty"), "https://example.org/v", Preferences())
+            }
+        assertEquals(DownloadError.Refused, failure.error)
+    }
+
+    private fun named(height: Int) = MediaOption(listOf("${height}p"), height, null)
 
     private fun option(height: Int?) = MediaOption(listOf("format"), height, null)
 }
