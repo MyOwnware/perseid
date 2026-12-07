@@ -1,6 +1,34 @@
 # Changelog
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.3.0] - 2026-12-07
+
+
+### New
+
+- list the entries of a playlist link
+
+- track which playlist videos are selected
+
+- mark playlist videos already in the library
+
+- save each playlist in its own folder
+
+- queue playlist videos as separate downloads
+
+- choose videos from a playlist
+
+- warn instead of refusing when a playlist may not fit
+
+
+### Fixes
+
+- open a youtube mix as the video it started from
+
+- open the video list when a shared link is a playlist
+
+- show why a shared link cannot be read
+
 ## [1.2.0] - 2026-12-07
 
 
