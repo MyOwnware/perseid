@@ -32,6 +32,7 @@ class AppContainer(
     internal val playbackHistory by lazy { PlaybackHistory(database.playback()) }
     internal val downloadDao get() = database.downloads()
     internal val sharedLinkDao get() = database.sharedLinks()
+    internal val errorDetailDao get() = database.errorDetails()
     internal val downloads by lazy { DownloadCoordinator(context.applicationContext, database) }
     internal val engineUpdater by lazy { EngineUpdater(context.applicationContext, downloads.execution) }
     internal val transferEngine by lazy { YtDlpTransferEngine(context.applicationContext) }

@@ -6,6 +6,7 @@ import androidx.work.ForegroundInfo
 import app.myownware.perseid.core.AppContainer
 import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.engine.TrackMerge
+import app.myownware.perseid.core.report.technicalLine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -74,16 +75,16 @@ internal class DownloadRunner(
             if (dao.observe(job.id).first()?.state !in UserActions) throw cancelled
             false
         } catch (failure: IOException) {
-            fail(job, failure.downloadError())
+            fail(job, failure.downloadError(), failure)
         } catch (_: PlatformProgressRefused) {
             coordinator.interrupted()
             false
-        } catch (_: IllegalStateException) {
-            fail(job, DownloadError.Unknown)
-        } catch (_: SecurityException) {
-            fail(job, DownloadError.Unknown)
-        } catch (_: SQLException) {
-            fail(job, DownloadError.Save)
+        } catch (failure: IllegalStateException) {
+            fail(job, DownloadError.Unknown, failure)
+        } catch (failure: SecurityException) {
+            fail(job, DownloadError.Unknown, failure)
+        } catch (failure: SQLException) {
+            fail(job, DownloadError.Save, failure)
         } finally {
             withContext(NonCancellable + Dispatchers.IO) { settleUserAction(context, dao, job.id) }
         }
@@ -194,11 +195,17 @@ internal class DownloadRunner(
     private suspend fun fail(
         job: DownloadJob,
         error: DownloadError,
+        failure: Exception,
     ): Boolean {
-        val state = dao.observe(job.id).first()?.state
+        val current = dao.observe(job.id).first()
+        val state = current?.state
         if (state !in setOf(JobState.Downloading, JobState.Merging, JobState.Publishing)) return false
         val outcome = recoveryOutcome(error, context.hasConnection(), job.retries)
         dao.record(job.id, requireNotNull(state), outcome.state, outcome.error, outcome.retries)
+        if (outcome.state == JobState.Failed) {
+            technicalLine(failure, listOfNotNull(job.url, job.title, current?.title))
+                ?.let { container.errorDetailDao.record(job.id, it) }
+        }
         if (outcome.state == JobState.Failed) dao.observe(job.id).first()?.let(notifications::failed)
         return outcome.retry
     }
