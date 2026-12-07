@@ -43,6 +43,7 @@ class MediaLinkTest {
                 "https://soundcloud.com/artist/sets/album",
                 "https://vimeo.com/showcase/123",
                 "https://artist.bandcamp.com/album/record",
+                "https://music.youtube.com/playlist?list=RDCLAK5uy_kb7EBi6y3GrtJri4_ZH56Ms786DFEimbM",
             )
         val singles =
             listOf(
@@ -53,9 +54,51 @@ class MediaLinkTest {
                 "https://www.tiktok.com/@user/video/123",
                 "https://soundcloud.com/artist/track",
                 "https://vimeo.com/123",
+                "https://www.youtube.com/playlist?list=RD1C_zuHf6lP4",
+                "https://www.youtube.com/playlist?list=",
             )
         playlists.forEach { assertTrue(it, isPlaylistLink(it)) }
         singles.forEach { assertFalse(it, isPlaylistLink(it)) }
+    }
+
+    @Test
+    fun opensAMixAsTheVideoItStartedFrom() {
+        assertEquals(
+            "https://www.youtube.com/watch?v=1C_zuHf6lP4",
+            singleVideoForMix("https://www.youtube.com/playlist?list=RD1C_zuHf6lP4"),
+        )
+        assertEquals(
+            "https://www.youtube.com/watch?v=1C_zuHf6lP4",
+            singleVideoForMix("https://m.youtube.com/playlist?list=RDAMVM1C_zuHf6lP4&si=x"),
+        )
+        val unchanged =
+            listOf(
+                "https://www.youtube.com/watch?v=1C_zuHf6lP4&list=RD1C_zuHf6lP4",
+                "https://www.youtube.com/playlist?list=PL2aBZuCeDwlQTMjNAeDU5wVqqm4KPECIT",
+                "https://music.youtube.com/playlist?list=RDCLAK5uy_kb7EBi6y3GrtJri4_ZH56Ms786DFEimbM",
+                "https://www.youtube.com/playlist?list=RDMM",
+                "https://example.org/playlist?list=RD1C_zuHf6lP4",
+            )
+        unchanged.forEach { assertEquals(it, it, singleVideoForMix(it)) }
+    }
+
+    @Test
+    fun listsTheVideosTabOfAChannelHome() {
+        assertEquals("https://www.youtube.com/@NASA/videos", playlistListingLink("https://www.youtube.com/@NASA"))
+        assertEquals("https://www.youtube.com/@NASA/videos", playlistListingLink("https://www.youtube.com/@NASA/"))
+        assertEquals(
+            "https://m.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ/videos?si=x",
+            playlistListingLink("https://m.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ?si=x"),
+        )
+        val unchanged =
+            listOf(
+                "https://www.youtube.com/@NASA/shorts",
+                "https://www.youtube.com/@NASA/videos",
+                "https://www.youtube.com/playlist?list=PL123",
+                "https://soundcloud.com/artist/sets/album",
+                "https://www.zdf.de/serien/die-bergretter-104?staffel=2",
+            )
+        unchanged.forEach { assertEquals(it, it, playlistListingLink(it)) }
     }
 
     @Test

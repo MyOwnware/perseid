@@ -8,6 +8,7 @@ import app.myownware.perseid.core.preferences.Preferences
 import app.myownware.perseid.core.preferences.ShareChoice
 import app.myownware.perseid.feature.download.firstSharedLink
 import app.myownware.perseid.feature.download.isPlaylistLink
+import app.myownware.perseid.feature.download.singleVideoForMix
 import app.myownware.perseid.feature.download.siteName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -49,7 +50,7 @@ internal class ShareViewModel(
 
     fun accept(text: String?) {
         details?.cancel()
-        val url = text?.let(::firstSharedLink)
+        val url = text?.let(::firstSharedLink)?.let(::singleVideoForMix)
         if (url == null) {
             mutableState.value = ShareState(invalid = true, sheet = true)
             return
