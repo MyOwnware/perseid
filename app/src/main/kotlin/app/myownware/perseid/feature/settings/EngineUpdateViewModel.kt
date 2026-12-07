@@ -4,12 +4,13 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.myownware.perseid.BuildConfig
+import app.myownware.perseid.core.engine.EngineControl
 import app.myownware.perseid.core.engine.EngineProblem
 import app.myownware.perseid.core.engine.EngineSelection
 import app.myownware.perseid.core.engine.EngineUpdateFailure
-import app.myownware.perseid.core.engine.EngineUpdater
 import app.myownware.perseid.core.engine.shouldInstallBundled
 import com.yausername.youtubedl_android.YoutubeDLException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,16 +24,20 @@ internal enum class EngineStatus { Idle, Checking, Available, UpToDate, Updating
 
 internal data class EngineUpdateState(
     val installed: String = BuildConfig.BUNDLED_YT_DLP_VERSION,
-    val previous: String? = null,
+    val other: String? = null,
     val available: String? = null,
     val status: EngineStatus = EngineStatus.Idle,
     val problem: EngineProblem? = null,
 ) {
     val busy get() = status in setOf(EngineStatus.Checking, EngineStatus.Updating, EngineStatus.Waiting)
+    val otherIsNewer get() = other != null && shouldInstallBundled(installed, other)
+    val availableOnPhone get() = status == EngineStatus.Available && available == other
 }
 
 internal class EngineUpdateViewModel(
-    private val engine: EngineUpdater,
+    private val engine: EngineControl,
+    private val scope: CoroutineScope? = null,
+    private val log: (EngineProblem, Exception) -> Unit = ::logEngineFailure,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(EngineUpdateState())
     val state = mutableState.asStateFlow()
@@ -80,7 +85,7 @@ internal class EngineUpdateViewModel(
     }
 
     private fun showInstalled(selection: EngineSelection) {
-        mutableState.update { it.copy(installed = selection.current, previous = selection.previous) }
+        mutableState.update { it.copy(installed = selection.current, other = selection.previous) }
     }
 
     private fun runOperation(
@@ -91,10 +96,11 @@ internal class EngineUpdateViewModel(
         if (operation?.isActive == true) return
         mutableState.update { it.copy(status = status, problem = null) }
         operation =
-            viewModelScope.launch {
+            (scope ?: viewModelScope).launch {
                 try {
                     action()
                 } catch (failure: EngineUpdateFailure) {
+                    if (failure.problem == EngineProblem.Startup) showInstalled(engine.installed())
                     failed(failure.problem, failure)
                 } catch (failure: IOException) {
                     failed(fallback, failure)
@@ -109,10 +115,17 @@ internal class EngineUpdateViewModel(
         failure: Exception,
     ) {
         coroutineContext.ensureActive()
-        // Release logs stay quiet: the causes can contain URLs and file paths.
-        if (BuildConfig.DEBUG) Log.w(ENGINE_TAG, "Engine operation failed: $problem", failure)
+        log(problem, failure)
         mutableState.update { it.copy(status = EngineStatus.Failed, problem = problem) }
     }
+}
+
+// Release logs stay quiet: the causes can contain URLs and file paths.
+private fun logEngineFailure(
+    problem: EngineProblem,
+    failure: Exception,
+) {
+    if (BuildConfig.DEBUG) Log.w(ENGINE_TAG, "Engine operation failed: $problem", failure)
 }
 
 private const val ENGINE_TAG = "PerseidEngine"

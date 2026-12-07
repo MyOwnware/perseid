@@ -86,8 +86,13 @@
   <string name="download_cancel_restart">إلغاء</string>
   <string name="download_merging">جارٍ دمج الفيديو والصوت</string>
   <string name="engine_installed">إصدار المحرك: %1$s</string>
-  <string name="engine_versions">الحالي: %1$s · المتاح: %2$s</string>
-  <string name="engine_restore">استعادة الإصدار السابق (%1$s)</string>
+  <string name="engine_in_use">قيد الاستخدام</string>
+  <string name="engine_on_phone">موجود أيضًا على الهاتف</string>
+  <string name="engine_available_label">متاح</string>
+  <string name="engine_go_back">العودة إلى %1$s</string>
+  <string name="engine_use_again">استخدام %1$s مجددًا</string>
+  <string name="engine_available_stored">هذا الإصدار موجود بالفعل على الهاتف.</string>
+  <string name="engine_startup_failed">لم يعمل هذا الإصدار على هذا الهاتف. احتفظ Perseid بالإصدار الذي يعمل.</string>
   <string name="engine_check">التحقق من وجود تحديث</string>
   <string name="engine_confirm">تنزيل التحديث وتثبيته</string>
   <string name="engine_checking">جارٍ البحث عن تحديثات…</string>
@@ -95,8 +100,8 @@
   <string name="engine_up_to_date">المحرك محدّث.</string>
   <string name="engine_updating">جارٍ تنزيل التحديث والتحقق منه…</string>
   <string name="engine_waiting">بانتظار انتهاء التنزيلات…</string>
-  <string name="engine_updated">تم تحديث المحرك.</string>
-  <string name="engine_restored">تمت استعادة الإصدار السابق من المحرك.</string>
+  <string name="engine_updated">تم تحديث المحرك وهو يعمل بشكل صحيح.</string>
+  <string name="engine_restored">يُستخدم الآن الإصدار %1$s.</string>
   <string name="engine_offline">لا يوجد اتصال بالإنترنت.</string>
   <string name="engine_signature_failed">فشل التحديث. تعذّر التحقق من توقيع قائمة البصمات الرقمية.</string>
   <string name="engine_checksum_failed">فشل التحديث. الملف الذي تم تنزيله لا يطابق بصمته الرقمية الموقّعة.</string>

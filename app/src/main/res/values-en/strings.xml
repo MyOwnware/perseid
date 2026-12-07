@@ -82,8 +82,13 @@
   <string name="download_cancel_restart">Cancel</string>
   <string name="download_merging">Joining video and audio</string>
   <string name="engine_installed">Engine version: %1$s</string>
-  <string name="engine_versions">Current: %1$s · Available: %2$s</string>
-  <string name="engine_restore">Restore previous version (%1$s)</string>
+  <string name="engine_in_use">In use</string>
+  <string name="engine_on_phone">Also on phone</string>
+  <string name="engine_available_label">Available</string>
+  <string name="engine_go_back">Go back to %1$s</string>
+  <string name="engine_use_again">Use %1$s again</string>
+  <string name="engine_available_stored">This version is already on the phone.</string>
+  <string name="engine_startup_failed">That version did not start on this phone. Perseid kept the one that works.</string>
   <string name="engine_check">Check for update</string>
   <string name="engine_confirm">Download and update</string>
   <string name="engine_checking">Checking for updates…</string>
@@ -91,8 +96,8 @@
   <string name="engine_up_to_date">The engine is up to date.</string>
   <string name="engine_updating">Downloading and verifying the update…</string>
   <string name="engine_waiting">Waiting for downloads to finish…</string>
-  <string name="engine_updated">The engine was updated.</string>
-  <string name="engine_restored">The previous engine was restored.</string>
+  <string name="engine_updated">The engine was updated and starts correctly.</string>
+  <string name="engine_restored">Now using %1$s.</string>
   <string name="engine_offline">No internet connection.</string>
   <string name="engine_signature_failed">Update failed. The checksum list’s signature could not be verified.</string>
   <string name="engine_checksum_failed">Update failed. The downloaded file does not match its signed checksum.</string>
