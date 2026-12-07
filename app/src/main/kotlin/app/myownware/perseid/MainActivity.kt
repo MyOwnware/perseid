@@ -43,9 +43,12 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val container = (application as PerseidApp).container
-                DownloadViewModel(container.previewEngine, downloads = { container.downloads }) {
-                    container.preferences.state.value
-                }
+                DownloadViewModel(
+                    container.previewEngine,
+                    downloads = { container.downloads },
+                    preferences = { container.preferences.state.value },
+                    engineControl = { container.engineUpdater },
+                )
             }
         }
     }
