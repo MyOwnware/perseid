@@ -28,7 +28,7 @@ internal data class ErrorReport(
         val fields =
             listOf(
                 "template" to "bug_report.yml",
-                "title" to "$type on ${site ?: "a site"}",
+                "title" to title(),
                 "site" to site.orEmpty(),
                 "error" to type,
                 "details" to detail.orEmpty(),
@@ -39,6 +39,11 @@ internal data class ErrorReport(
             )
         val query = fields.joinToString("&") { (name, value) -> "$name=${URLEncoder.encode(value, "UTF-8")}" }
         return "$NEW_ISSUE?$query"
+    }
+
+    private fun title(): String {
+        val problem = if (type == SITE_CHANGED) "site may have changed" else type
+        return "${site ?: "Unknown site"}: $problem (engine $engineVersion)"
     }
 }
 
@@ -84,4 +89,5 @@ private val Link = Regex("""\b[a-z][a-z0-9+.-]*://\S+""", RegexOption.IGNORE_CAS
 private val FilePath = Regex("""(?:/[^\s/'"]+){2,}""")
 private val Spaces = Regex("""\s+""")
 private const val MAX_DETAIL_LENGTH = 200
+private const val SITE_CHANGED = "SiteChanged"
 private const val NEW_ISSUE = "https://github.com/MyOwnware/perseid/issues/new"

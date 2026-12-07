@@ -66,7 +66,8 @@ class ErrorReportTest {
         val url = report("[youtube] Unable to extract uploader id").issueUrl()
         val expected =
             "https://github.com/MyOwnware/perseid/issues/new?template=bug_report.yml" +
-                "&title=SiteChanged+on+youtube.com&site=youtube.com&error=SiteChanged" +
+                "&title=youtube.com%3A+site+may+have+changed+%28engine+2026.11.20%29" +
+                "&site=youtube.com&error=SiteChanged" +
                 "&details=%5Byoutube%5D+Unable+to+extract+uploader+id&app=1.2.0&engine=2026.11.20" +
                 "&android=16&device=Xiaomi+Redmi+Note+14"
         assertEquals(expected, url)
