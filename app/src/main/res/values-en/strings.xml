@@ -212,5 +212,12 @@
   <string name="player_sleep_end_of_file">End of file</string>
   <string name="player_sleep_minutes">%1$s min</string>
   <string name="player_rotate">Rotate screen</string>
+  <string name="settings_share">When I share a link</string>
+  <string name="settings_share_ask">Ask every time</string>
+  <string name="share_download_now">Download now</string>
+  <string name="share_choose_options">Choose options</string>
+  <string name="share_remember">Remember my choice</string>
+  <string name="share_reading_link">Reading the link…</string>
+  <string name="share_invalid">This text has no link Perseid can open.</string>
   <string name="download_open_app">Open Perseid</string>
 </resources>

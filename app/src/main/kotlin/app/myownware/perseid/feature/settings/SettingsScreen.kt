@@ -53,6 +53,7 @@ private enum class Setting(
     Language(R.string.settings_language, R.drawable.ic_translate),
     Choice(R.string.settings_default_choice, R.drawable.ic_tune),
     Quality(R.string.settings_default_quality, R.drawable.ic_high_quality),
+    Share(R.string.settings_share, R.drawable.ic_share),
     Engine(R.string.settings_engine_update, R.drawable.ic_update),
     Privacy(R.string.settings_privacy, R.drawable.ic_privacy_tip),
     Licenses(R.string.settings_licenses, R.drawable.ic_info),
@@ -108,6 +109,10 @@ internal fun SettingsScreen(
             }
         }
 
+        Setting.Share -> {
+            ShareChoiceDialog(title, selected.share, preferences::setShare, close)
+        }
+
         Setting.Engine -> {
             EngineUpdateDialog(engine, state) {
                 engine.close()
@@ -146,6 +151,7 @@ private fun SettingsRows(
         listOf(
             Setting.Choice to mediaLabel(selected.choice),
             Setting.Quality to qualityLabel(selected.quality),
+            Setting.Share to shareLabel(selected.share),
         )
     val app =
         listOf(
@@ -210,7 +216,7 @@ private fun qualityLabel(quality: VideoQuality): String {
 }
 
 @Composable
-private fun <T> OptionsDialog(
+internal fun <T> OptionsDialog(
     title: String,
     options: List<Pair<T, String>>,
     selected: T,
