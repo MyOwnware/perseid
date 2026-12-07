@@ -83,8 +83,13 @@
   <string name="download_cancel_restart">Annuler</string>
   <string name="download_merging">Assemblage de la vidéo et de l’audio</string>
   <string name="engine_installed">Version du moteur : %1$s</string>
-  <string name="engine_versions">Actuelle : %1$s · Disponible : %2$s</string>
-  <string name="engine_restore">Restaurer la version précédente (%1$s)</string>
+  <string name="engine_in_use">En service</string>
+  <string name="engine_on_phone">Aussi sur le téléphone</string>
+  <string name="engine_available_label">Disponible</string>
+  <string name="engine_go_back">Revenir à %1$s</string>
+  <string name="engine_use_again">Utiliser à nouveau %1$s</string>
+  <string name="engine_available_stored">Cette version est déjà sur le téléphone.</string>
+  <string name="engine_startup_failed">Cette version n’a pas démarré sur ce téléphone. Perseid garde celle qui fonctionne.</string>
   <string name="engine_check">Rechercher une mise à jour</string>
   <string name="engine_confirm">Télécharger et mettre à jour</string>
   <string name="engine_checking">Recherche de mises à jour…</string>
@@ -92,8 +97,8 @@
   <string name="engine_up_to_date">Le moteur est à jour.</string>
   <string name="engine_updating">Téléchargement et vérification de la mise à jour…</string>
   <string name="engine_waiting">En attente de la fin des téléchargements…</string>
-  <string name="engine_updated">Le moteur a été mis à jour.</string>
-  <string name="engine_restored">La version précédente du moteur a été restaurée.</string>
+  <string name="engine_updated">Le moteur a été mis à jour et démarre correctement.</string>
+  <string name="engine_restored">La version %1$s est maintenant utilisée.</string>
   <string name="engine_offline">Pas de connexion Internet.</string>
   <string name="engine_signature_failed">Échec de la mise à jour. La signature de la liste des sommes de contrôle n’a pas pu être vérifiée.</string>
   <string name="engine_checksum_failed">Échec de la mise à jour. Le fichier téléchargé ne correspond pas à sa somme de contrôle signée.</string>
