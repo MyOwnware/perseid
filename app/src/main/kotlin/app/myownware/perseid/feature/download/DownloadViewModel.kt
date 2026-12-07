@@ -10,6 +10,7 @@ import app.myownware.perseid.core.engine.EngineControl
 import app.myownware.perseid.core.engine.MediaOption
 import app.myownware.perseid.core.engine.MediaPreview
 import app.myownware.perseid.core.engine.MediaType
+import app.myownware.perseid.core.engine.PlaylistSource
 import app.myownware.perseid.core.engine.PreviewEngine
 import app.myownware.perseid.core.engine.PreviewError
 import app.myownware.perseid.core.engine.PreviewFailure
@@ -90,6 +91,7 @@ internal class DownloadViewModel(
     private val downloads: (() -> DownloadCoordinator)? = null,
     private val preferences: () -> Preferences = { Preferences() },
     engineControl: (() -> EngineControl)? = null,
+    private val playlists: PlaylistSource? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(DownloadUiState(queue = if (downloads == null) emptyList() else null))
     val state = mutableState.asStateFlow()
@@ -99,6 +101,7 @@ internal class DownloadViewModel(
     private val preparing = Mutex()
     private var prepared = false
     val controls = DownloadControls(downloads) { scope ?: viewModelScope }
+    val playlist = PlaylistControls(mutableState)
     val engineFix =
         engineControl?.let { control ->
             EngineFix(control, { scope ?: viewModelScope }) { target ->
@@ -148,11 +151,24 @@ internal class DownloadViewModel(
             (scope ?: viewModelScope).launch {
                 delay(debounceMillis)
                 val url = validatedLink(link)?.let(::singleVideoForMix)
-                if (url == null) mutableState.publishPreview(PreviewState.Invalid) else load(url)
+                when {
+                    url == null -> {
+                        mutableState.publishPreview(PreviewState.Invalid)
+                    }
+
+                    playlists != null && isPlaylistLink(url) -> {
+                        playlist.load(playlistListingLink(url), playlists, preferences(), ::prepare)
+                    }
+
+                    else -> {
+                        load(url)
+                    }
+                }
             }
     }
 
     fun selectType(type: MediaType) {
+        playlist.selectType(type)
         val ready = state.value.preview as? PreviewState.Ready ?: return
         val options = ready.media.options
         val available =
@@ -198,7 +214,12 @@ internal class DownloadViewModel(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: PreviewFailure) {
-            mutableState.publishPreview(PreviewState.Failed(failure.error, technicalLine(failure.cause, listOf(url))))
+            if (failure.error == PreviewError.Playlist && playlists != null) {
+                playlist.load(url, playlists, preferences(), ::prepare)
+            } else {
+                val detail = technicalLine(failure.cause, listOf(url))
+                mutableState.publishPreview(PreviewState.Failed(failure.error, detail))
+            }
         } catch (_: Exception) {
             mutableState.publishPreview(PreviewState.Failed(PreviewError.Unknown))
         }
