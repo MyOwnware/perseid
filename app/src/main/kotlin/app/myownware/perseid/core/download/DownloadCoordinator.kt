@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import androidx.core.graphics.scale
 import androidx.room.withTransaction
 import app.myownware.perseid.core.engine.DownloadRequest
+import app.myownware.perseid.core.preferences.VideoQuality
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
@@ -29,13 +30,15 @@ internal class DownloadCoordinator(
     val queue = dao.queue()
     val storage = UnfinishedStorage(context, database, scheduling)
 
+    /** A [quality] without format IDs makes the job read the link and pick formats itself. */
     suspend fun start(
         request: DownloadRequest,
         thumbnail: Bitmap?,
+        quality: VideoQuality? = null,
     ) {
         withContext(NonCancellable + Dispatchers.IO) {
             scheduling.withLock {
-                enqueue(request, thumbnail)
+                enqueue(request, thumbnail, quality)
                 schedule()
             }
         }
@@ -148,13 +151,12 @@ internal class DownloadCoordinator(
     private suspend fun enqueue(
         request: DownloadRequest,
         thumbnail: Bitmap?,
+        quality: VideoQuality?,
     ) {
         val id = UUID.randomUUID()
         val staging = File(context.noBackupFilesDir, "transfers/$id")
-        val image = thumbnail?.let { File(context.noBackupFilesDir, "download-thumbnails/$id.jpg") }
-        val job = request.toJob(id, staging, image)
-        if (image != null) writeThumbnail(image, thumbnail)
-        dao.insert(job)
+        val image = thumbnail?.let { saveThumbnail(context, id.toString(), it) }
+        dao.insert(request.toJob(id, staging, image, quality))
     }
 
     private suspend fun schedule() {
@@ -198,6 +200,7 @@ private fun DownloadRequest.toJob(
     id: UUID,
     staging: File,
     image: File?,
+    quality: VideoQuality?,
 ): DownloadJob =
     DownloadJob(
         id.toString(),
@@ -211,7 +214,14 @@ private fun DownloadRequest.toJob(
         System.currentTimeMillis(),
         author = author,
         durationSeconds = durationSeconds,
+        quality = quality,
     )
+
+internal fun saveThumbnail(
+    context: Context,
+    id: String,
+    thumbnail: Bitmap,
+): File = File(context.noBackupFilesDir, "download-thumbnails/$id.jpg").also { writeThumbnail(it, thumbnail) }
 
 private fun writeThumbnail(
     file: File,

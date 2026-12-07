@@ -5,6 +5,7 @@ import androidx.room.Room
 import app.myownware.perseid.BuildConfig
 import app.myownware.perseid.core.download.DownloadCoordinator
 import app.myownware.perseid.core.download.DownloadDatabase
+import app.myownware.perseid.core.download.LinkResolver
 import app.myownware.perseid.core.download.YtDlpTransferEngine
 import app.myownware.perseid.core.engine.EngineUpdater
 import app.myownware.perseid.core.engine.PreviewEngine
@@ -13,6 +14,7 @@ import app.myownware.perseid.core.locale.LANGUAGE_PREFERENCES
 import app.myownware.perseid.core.player.PlaybackHistory
 import app.myownware.perseid.core.preferences.AppPreferences
 import app.myownware.perseid.core.update.AppUpdates
+import app.myownware.perseid.feature.download.PreviewLinkResolver
 import app.myownware.perseid.feature.library.LibraryFiles
 import app.myownware.perseid.feature.library.LibraryFolders
 
@@ -29,10 +31,12 @@ class AppContainer(
     internal val folders by lazy { LibraryFolders(database.library(), database.order()) }
     internal val playbackHistory by lazy { PlaybackHistory(database.playback()) }
     internal val downloadDao get() = database.downloads()
+    internal val sharedLinkDao get() = database.sharedLinks()
     internal val downloads by lazy { DownloadCoordinator(context.applicationContext, database) }
     internal val engineUpdater by lazy { EngineUpdater(context.applicationContext, downloads.execution) }
     internal val transferEngine by lazy { YtDlpTransferEngine(context.applicationContext) }
     internal val previewEngine: PreviewEngine = YtDlpPreviewEngine(context.applicationContext)
+    internal val linkResolver: LinkResolver by lazy { PreviewLinkResolver(previewEngine) }
     internal val updates by lazy {
         AppUpdates(context.getSharedPreferences("updates", Context.MODE_PRIVATE), BuildConfig.VERSION_NAME)
     }

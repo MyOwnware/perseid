@@ -10,8 +10,10 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.Update
 import app.myownware.perseid.core.engine.MediaType
 import app.myownware.perseid.core.engine.TrackMerge
+import app.myownware.perseid.core.preferences.VideoQuality
 import kotlinx.coroutines.flow.Flow
 
 internal enum class JobState {
@@ -70,11 +72,33 @@ internal data class DownloadJob(
     val playbackMs: Long? = null,
     val playedAt: Long? = null,
     val position: Long? = null,
+    val quality: VideoQuality? = null,
 ) {
+    // A shared link queued with "Download now" has no formats until the job reads the link.
+    val needsFormats get() = formatIds.isEmpty() && quality != null
+
     val canCancel get() = state !in setOf(JobState.Publishing, JobState.Cancelling, JobState.Saved, JobState.Cancelled)
     val active
         get() = state in ActiveStates
 }
+
+@Dao
+internal interface SharedLinkDao {
+    @Update(entity = DownloadJob::class)
+    suspend fun resolve(formats: ResolvedFormats)
+}
+
+/** The columns a shared link fills in once the job has read it. */
+internal data class ResolvedFormats(
+    val id: String,
+    val type: MediaType,
+    val formatIds: String,
+    val title: String,
+    val merge: TrackMerge?,
+    val author: String?,
+    val durationSeconds: Long?,
+    val thumbnailPath: String?,
+)
 
 private val ActiveStates =
     setOf(
@@ -281,17 +305,20 @@ internal suspend fun DownloadDao.transition(
 
 @Database(
     entities = [DownloadJob::class, LibraryFolder::class],
-    version = 6,
+    version = 7,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7),
     ],
 )
 internal abstract class DownloadDatabase : RoomDatabase() {
     abstract fun downloads(): DownloadDao
+
+    abstract fun sharedLinks(): SharedLinkDao
 
     abstract fun library(): LibraryDao
 

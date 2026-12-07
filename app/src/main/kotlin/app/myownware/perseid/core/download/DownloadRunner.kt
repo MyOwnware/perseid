@@ -67,7 +67,7 @@ internal class DownloadRunner(
         return try {
             showProgress(notifications.foreground(job, queued = queuedCount(dao.queue().first())))
             withContext(Dispatchers.IO) { requireStorage(context, context.noBackupFilesDir, 1) }
-            download(job)
+            download(if (job.needsFormats) resolveFormats(context, container, job) else job)
             false
         } catch (cancelled: CancellationException) {
             coroutineContext.ensureActive()
@@ -202,6 +202,32 @@ internal class DownloadRunner(
         if (outcome.state == JobState.Failed) dao.observe(job.id).first()?.let(notifications::failed)
         return outcome.retry
     }
+}
+
+private suspend fun resolveFormats(
+    context: Context,
+    container: AppContainer,
+    job: DownloadJob,
+): DownloadJob {
+    val resolved = container.linkResolver.resolve(job.url, job.type, checkNotNull(job.quality))
+    val request = resolved.request
+    val thumbnail =
+        resolved.thumbnail?.let { withContext(Dispatchers.IO) { saveThumbnail(context, job.id, it).path } }
+    val formats = request.formatIds.joinToString("\n")
+    with(request) {
+        container.sharedLinkDao.resolve(
+            ResolvedFormats(job.id, type, formats, title, merge, author, durationSeconds, thumbnail),
+        )
+    }
+    return job.copy(
+        type = request.type,
+        formatIds = formats,
+        title = request.title,
+        merge = request.merge,
+        author = request.author,
+        durationSeconds = request.durationSeconds,
+        thumbnailPath = thumbnail,
+    )
 }
 
 private fun storageError(
