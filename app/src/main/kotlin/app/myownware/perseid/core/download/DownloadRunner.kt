@@ -65,8 +65,9 @@ internal class DownloadRunner(
     private suspend fun runJob(job: DownloadJob): Boolean {
         if (dao.transition(job.id, job.state, JobState.Downloading) != 1) return false
         latestProgress = null
+        position = job.batchId?.let { batchPosition(container.playlistDao.batch(it), job.id) }
         return try {
-            showProgress(notifications.foreground(job, queued = queuedCount(dao.queue().first())))
+            showProgress(notifications.foreground(job, queued = queuedCount(dao.queue().first()), position = position))
             withContext(Dispatchers.IO) { requireStorage(context, context.noBackupFilesDir, 1) }
             download(if (job.needsFormats) resolveFormats(context, container, job) else job)
             false
@@ -97,7 +98,7 @@ internal class DownloadRunner(
         withContext(NonCancellable) {
             dao.saved(job.id, saved.uri.toString(), saved.mime, System.currentTimeMillis(), media.length())
             withContext(Dispatchers.IO) { File(job.stagingPath).deleteRecursively() }
-            notifications.saved(job, saved)
+            if (job.batchId == null) notifications.saved(job, saved) else notifications.notifyBatch(container, job)
         }
     }
 
@@ -108,7 +109,7 @@ internal class DownloadRunner(
             val queueUpdates =
                 launch {
                     dao.queue().map(::queuedCount).distinctUntilChanged().collect { count ->
-                        showProgress(notifications.foreground(job, latestProgress, count))
+                        showProgress(notifications.foreground(job, latestProgress, count, position))
                     }
                 }
             val transfer =
@@ -132,6 +133,7 @@ internal class DownloadRunner(
         }
 
     private var latestProgress: Progress? = null
+    private var position: BatchPosition? = null
 
     private suspend fun updateProgress(
         job: DownloadJob,
@@ -139,7 +141,7 @@ internal class DownloadRunner(
     ) {
         dao.progress(job.id, progress.percent, progress.speed, progress.eta)
         latestProgress = progress
-        showProgress(notifications.foreground(job, progress, queuedCount(dao.queue().first())))
+        showProgress(notifications.foreground(job, progress, queuedCount(dao.queue().first()), position))
     }
 
     private suspend fun showProgress(info: ForegroundInfo) {
@@ -206,9 +208,22 @@ internal class DownloadRunner(
             technicalLine(failure, listOfNotNull(job.url, job.title, current?.title))
                 ?.let { container.errorDetailDao.record(job.id, it) }
         }
-        if (outcome.state == JobState.Failed) dao.observe(job.id).first()?.let(notifications::failed)
+        when {
+            outcome.state != JobState.Failed -> Unit
+            job.batchId != null -> notifications.notifyBatch(container, job)
+            else -> dao.observe(job.id).first()?.let(notifications::failed)
+        }
         return outcome.retry
     }
+}
+
+// A playlist gets one notification when its last video ends, not one per video.
+private suspend fun DownloadNotifications.notifyBatch(
+    container: AppContainer,
+    job: DownloadJob,
+) {
+    val rows = container.playlistDao.batch(checkNotNull(job.batchId))
+    batchSummary(rows)?.let { playlistFinished(job, it) }
 }
 
 private suspend fun resolveFormats(

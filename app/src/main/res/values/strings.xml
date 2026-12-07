@@ -233,4 +233,13 @@
   <string name="share_reading_link">Lecture du lien…</string>
   <string name="share_invalid">Ce texte ne contient aucun lien que Perseid peut ouvrir.</string>
   <string name="download_open_app">Ouvrir Perseid</string>
+  <string name="download_playlist_progress">%1$s · %2$s sur %3$s</string>
+  <plurals name="download_playlist_saved">
+    <item quantity="one">%1$s vidéo enregistrée</item>
+    <item quantity="other">%1$s vidéos enregistrées</item>
+  </plurals>
+  <plurals name="download_playlist_failed">
+    <item quantity="one">%1$s échec</item>
+    <item quantity="other">%1$s échecs</item>
+  </plurals>
 </resources>

@@ -90,7 +90,7 @@ internal class DownloadViewModel(
     private val downloads: (() -> DownloadCoordinator)? = null,
     private val preferences: () -> Preferences = { Preferences() },
     engineControl: (() -> EngineControl)? = null,
-    private val playlists: PlaylistInputs? = null,
+    playlists: PlaylistInputs? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(DownloadUiState(queue = if (downloads == null) emptyList() else null))
     val state = mutableState.asStateFlow()
@@ -100,7 +100,7 @@ internal class DownloadViewModel(
     private val preparing = Mutex()
     private var prepared = false
     val controls = DownloadControls(downloads) { scope ?: viewModelScope }
-    val playlist = PlaylistControls(mutableState)
+    val playlist = PlaylistControls(mutableState, playlists, downloads) { scope ?: viewModelScope }
     val engineFix =
         engineControl?.let { control ->
             EngineFix(control, { scope ?: viewModelScope }) { target ->
@@ -155,8 +155,8 @@ internal class DownloadViewModel(
                         mutableState.publishPreview(PreviewState.Invalid)
                     }
 
-                    playlists != null && isPlaylistLink(url) -> {
-                        playlist.load(playlistListingLink(url), playlists, preferences(), ::prepare)
+                    playlist.available && isPlaylistLink(url) -> {
+                        playlist.load(playlistListingLink(url), preferences(), ::prepare)
                     }
 
                     else -> {
@@ -167,7 +167,7 @@ internal class DownloadViewModel(
     }
 
     fun selectType(type: MediaType) {
-        playlist.selectType(type)
+        playlist.edit { it.copy(type = type) }
         val ready = state.value.preview as? PreviewState.Ready ?: return
         val options = ready.media.options
         val available =
@@ -213,8 +213,8 @@ internal class DownloadViewModel(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: PreviewFailure) {
-            if (failure.error == PreviewError.Playlist && playlists != null) {
-                playlist.load(url, playlists, preferences(), ::prepare)
+            if (failure.error == PreviewError.Playlist && playlist.available) {
+                playlist.load(url, preferences(), ::prepare)
             } else {
                 val detail = technicalLine(failure.cause, listOf(url))
                 mutableState.publishPreview(PreviewState.Failed(failure.error, detail))

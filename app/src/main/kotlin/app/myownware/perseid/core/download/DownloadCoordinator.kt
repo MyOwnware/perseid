@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import androidx.core.graphics.scale
 import androidx.room.withTransaction
 import app.myownware.perseid.core.engine.DownloadRequest
+import app.myownware.perseid.core.engine.PlaylistEntry
 import app.myownware.perseid.core.preferences.VideoQuality
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -38,7 +39,18 @@ internal class DownloadCoordinator(
     ) {
         withContext(NonCancellable + Dispatchers.IO) {
             scheduling.withLock {
-                enqueue(request, thumbnail, quality)
+                dao.enqueue(context, request, thumbnail, quality)
+                schedule()
+            }
+        }
+    }
+
+    suspend fun startPlaylist(batch: PlaylistBatch) {
+        withContext(NonCancellable + Dispatchers.IO) {
+            scheduling.withLock {
+                val batchId = UUID.randomUUID().toString()
+                val jobs = batch.entries.map { entry -> playlistJob(context, batch, entry, batchId) }
+                database.playlists().enqueue(batch.folder, jobs)
                 schedule()
             }
         }
@@ -148,17 +160,6 @@ internal class DownloadCoordinator(
         }
     }
 
-    private suspend fun enqueue(
-        request: DownloadRequest,
-        thumbnail: Bitmap?,
-        quality: VideoQuality?,
-    ) {
-        val id = UUID.randomUUID()
-        val staging = File(context.noBackupFilesDir, "transfers/$id")
-        val image = thumbnail?.let { saveThumbnail(context, id.toString(), it) }
-        dao.insert(request.toJob(id, staging, image, quality))
-    }
-
     private suspend fun schedule() {
         if (!scheduler.schedule()) pauseForAndroid(dao, notifications, DownloadError.CouldNotStart)
     }
@@ -194,6 +195,43 @@ internal suspend fun settleUserAction(
             return
         }
     }
+}
+
+private suspend fun DownloadDao.enqueue(
+    context: Context,
+    request: DownloadRequest,
+    thumbnail: Bitmap?,
+    quality: VideoQuality?,
+) {
+    val id = UUID.randomUUID()
+    val staging = File(context.noBackupFilesDir, "transfers/$id")
+    val image = thumbnail?.let { saveThumbnail(context, id.toString(), it) }
+    insert(request.toJob(id, staging, image, quality))
+}
+
+private fun playlistJob(
+    context: Context,
+    batch: PlaylistBatch,
+    entry: PlaylistEntry,
+    batchId: String,
+): DownloadJob {
+    val id = UUID.randomUUID().toString()
+    return DownloadJob(
+        id,
+        entry.url,
+        batch.type,
+        "",
+        entry.title ?: entry.url,
+        null,
+        File(context.noBackupFilesDir, "transfers/$id").path,
+        null,
+        System.currentTimeMillis(),
+        author = batch.owner,
+        durationSeconds = entry.durationSeconds,
+        quality = batch.quality,
+        subfolder = batch.folder,
+        batchId = batchId,
+    )
 }
 
 private fun DownloadRequest.toJob(

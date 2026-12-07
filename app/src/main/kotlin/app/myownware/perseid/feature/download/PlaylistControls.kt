@@ -1,37 +1,78 @@
 package app.myownware.perseid.feature.download
 
-import app.myownware.perseid.core.engine.MediaType
+import app.myownware.perseid.core.download.DownloadCoordinator
+import app.myownware.perseid.core.download.PlaylistBatch
 import app.myownware.perseid.core.engine.PlaylistSource
 import app.myownware.perseid.core.engine.PreviewError
 import app.myownware.perseid.core.engine.PreviewFailure
 import app.myownware.perseid.core.preferences.Preferences
-import app.myownware.perseid.core.preferences.VideoQuality
 import app.myownware.perseid.core.report.technicalLine
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal class PlaylistInputs(
     val source: PlaylistSource,
     val savedLinks: suspend () -> List<String>,
+    val freeBytes: () -> Long,
 )
 
 internal class PlaylistControls(
     private val state: MutableStateFlow<DownloadUiState>,
+    private val inputs: PlaylistInputs?,
+    private val downloads: (() -> DownloadCoordinator)?,
+    private val scope: () -> CoroutineScope,
 ) {
-    fun selectType(type: MediaType) = change { it.copy(type = type) }
+    val available get() = inputs != null
 
-    fun selectQuality(quality: VideoQuality) = change { it.copy(quality = quality) }
+    fun edit(update: (PlaylistPreview) -> PlaylistPreview) {
+        state.update { current ->
+            (current.preview as? PlaylistPreview)?.let { current.copy(preview = update(it)) } ?: current
+        }
+    }
 
-    fun toggle(url: String) = change { it.toggle(url) }
+    fun download() {
+        val preview = state.value.preview as? PlaylistPreview ?: return
+        val chosen = preview.selectedEntries
+        if (chosen.isEmpty()) return
+        scope().launch {
+            val needed = estimatedBytes(chosen, preview.type, preview.quality)
+            val free = withContext(Dispatchers.IO) { checkNotNull(inputs).freeBytes() }
+            val notice = playlistNotice(chosen.size, needed, free)
+            if (notice == null) queue(preview) else edit { it.copy(notice = notice) }
+        }
+    }
 
-    fun selectAll() = change { it.selectAll() }
+    fun confirm() {
+        val preview = state.value.preview as? PlaylistPreview ?: return
+        edit { it.copy(notice = null) }
+        scope().launch { queue(preview) }
+    }
 
-    fun selectNone() = change { it.selectNone() }
+    fun dismissNotice() = edit { it.copy(notice = null) }
+
+    fun queuedShown() = edit { it.copy(queued = null) }
+
+    private suspend fun queue(preview: PlaylistPreview) {
+        val chosen = preview.selectedEntries
+        val batch =
+            PlaylistBatch(
+                playlistFolderName(preview.header.title),
+                preview.header.owner,
+                preview.type,
+                preview.quality,
+                chosen,
+            )
+        withContext(Dispatchers.IO) { downloads?.invoke()?.startPlaylist(batch) }
+        edit { it.copy(queued = chosen.size) }
+    }
 
     suspend fun load(
         url: String,
-        inputs: PlaylistInputs,
         defaults: Preferences,
         prepare: suspend () -> Unit,
     ) {
@@ -41,7 +82,7 @@ internal class PlaylistControls(
                 state.update { it.copy(preview = PreviewState.Preparing) }
                 prepare()
                 state.update { it.copy(preview = PreviewState.Loading) }
-                val saved = inputs.savedLinks().mapTo(HashSet(), ::mediaKey)
+                val saved = checkNotNull(inputs).savedLinks().mapTo(HashSet(), ::mediaKey)
                 inputs.source.list(url).collect { line ->
                     state.update { current ->
                         val listed = current.preview as? PlaylistPreview ?: empty
@@ -60,12 +101,6 @@ internal class PlaylistControls(
         state.update { current ->
             val listed = current.preview as? PlaylistPreview
             current.copy(preview = listed?.copy(loading = false) ?: failure.toPreview(url))
-        }
-    }
-
-    private fun change(update: (PlaylistPreview) -> PlaylistPreview) {
-        state.update { current ->
-            (current.preview as? PlaylistPreview)?.let { current.copy(preview = update(it)) } ?: current
         }
     }
 }

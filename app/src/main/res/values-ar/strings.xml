@@ -244,4 +244,21 @@
   <string name="share_reading_link">جارٍ قراءة الرابط…</string>
   <string name="share_invalid">لا يحتوي هذا النص على رابط يمكن لـ Perseid فتحه.</string>
   <string name="download_open_app">فتح Perseid</string>
+  <string name="download_playlist_progress">%1$s · %2$s من %3$s</string>
+  <plurals name="download_playlist_saved">
+    <item quantity="zero">تم حفظ %1$s فيديو</item>
+    <item quantity="one">تم حفظ %1$s فيديو</item>
+    <item quantity="two">تم حفظ %1$s فيديو</item>
+    <item quantity="few">تم حفظ %1$s فيديو</item>
+    <item quantity="many">تم حفظ %1$s فيديو</item>
+    <item quantity="other">تم حفظ %1$s فيديو</item>
+  </plurals>
+  <plurals name="download_playlist_failed">
+    <item quantity="zero">تعذّر تنزيل %1$s</item>
+    <item quantity="one">تعذّر تنزيل %1$s</item>
+    <item quantity="two">تعذّر تنزيل %1$s</item>
+    <item quantity="few">تعذّر تنزيل %1$s</item>
+    <item quantity="many">تعذّر تنزيل %1$s</item>
+    <item quantity="other">تعذّر تنزيل %1$s</item>
+  </plurals>
 </resources>
