@@ -77,6 +77,7 @@ internal data class DownloadJob(
     val playedAt: Long? = null,
     val position: Long? = null,
     val quality: VideoQuality? = null,
+    val errorDetail: String? = null,
 ) {
     // A shared link queued with "Download now" has no formats until the job reads the link.
     val needsFormats get() = formatIds.isEmpty() && quality != null
@@ -90,6 +91,15 @@ internal data class DownloadJob(
 internal interface SharedLinkDao {
     @Update(entity = DownloadJob::class)
     suspend fun resolve(formats: ResolvedFormats)
+}
+
+@Dao
+internal interface ErrorDetailDao {
+    @Query("UPDATE downloads SET errorDetail = :detail WHERE id = :id AND state = 'Failed'")
+    suspend fun record(
+        id: String,
+        detail: String,
+    )
 }
 
 /** The columns a shared link fills in once the job has read it. */
@@ -143,7 +153,7 @@ internal abstract class DownloadDao {
     ): Int
 
     @Query(
-        "UPDATE downloads SET state = 'Queued', retries = 0, error = NULL, finishedAt = NULL " +
+        "UPDATE downloads SET state = 'Queued', retries = 0, error = NULL, errorDetail = NULL, finishedAt = NULL " +
             "WHERE id = :id AND state IN ('Paused', 'Failed', 'AndroidPaused')",
     )
     abstract suspend fun requeue(id: String): Int
@@ -309,7 +319,7 @@ internal suspend fun DownloadDao.transition(
 
 @Database(
     entities = [DownloadJob::class, LibraryFolder::class],
-    version = 7,
+    version = 8,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -317,12 +327,15 @@ internal suspend fun DownloadDao.transition(
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8),
     ],
 )
 internal abstract class DownloadDatabase : RoomDatabase() {
     abstract fun downloads(): DownloadDao
 
     abstract fun sharedLinks(): SharedLinkDao
+
+    abstract fun errorDetails(): ErrorDetailDao
 
     abstract fun library(): LibraryDao
 
