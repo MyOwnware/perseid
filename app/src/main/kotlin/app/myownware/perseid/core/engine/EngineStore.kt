@@ -82,10 +82,22 @@ internal class EngineStore(
         }
     }
 
-    fun restore(): EngineSelection {
+    fun restore(starts: (String) -> Boolean): EngineSelection {
         val active = requireNotNull(selection())
         val previous = active.previous ?: return active
-        return active.copy(current = previous, previous = active.current).also(::select)
+        return switchTo(active.copy(current = previous, previous = active.current), starts)
+    }
+
+    // A version that does not start is dropped, so the dialog never offers it again.
+    fun switchTo(
+        next: EngineSelection,
+        starts: (String) -> Boolean,
+    ): EngineSelection {
+        val working = requireNotNull(selection())
+        select(next)
+        if (starts(next.current)) return next
+        select(working.copy(previous = null))
+        throw EngineUpdateFailure(EngineProblem.Startup)
     }
 
     private fun archive(version: String): File {

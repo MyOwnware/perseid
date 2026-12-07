@@ -11,16 +11,29 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.coroutines.coroutineContext
 
+internal interface EngineControl {
+    suspend fun installed(): EngineSelection
+
+    suspend fun available(): String
+
+    suspend fun update(
+        version: String,
+        waiting: () -> Unit,
+    ): EngineSelection
+
+    suspend fun restore(waiting: () -> Unit): EngineSelection
+}
+
 internal class EngineUpdater(
     private val context: Context,
     private val execution: Mutex,
-) {
+) : EngineControl {
     private val updates = Mutex()
     private val remote by lazy {
         EngineRelease(context.assets.open("engine/yt-dlp-public.key").use { it.readBytes() })
     }
 
-    suspend fun installed(): EngineSelection =
+    override suspend fun installed(): EngineSelection =
         runInterruptible(Dispatchers.IO) {
             if (updates.tryLock()) {
                 try {
@@ -32,9 +45,9 @@ internal class EngineUpdater(
             BundledEngine.prepare(context)
         }
 
-    suspend fun available(): String = network { remote.latest() }
+    override suspend fun available(): String = network { remote.latest() }
 
-    suspend fun update(
+    override suspend fun update(
         version: String,
         waiting: () -> Unit,
     ): EngineSelection =
@@ -59,7 +72,7 @@ internal class EngineUpdater(
             ?.forEach { it.delete() }
     }
 
-    suspend fun restore(waiting: () -> Unit): EngineSelection =
+    override suspend fun restore(waiting: () -> Unit): EngineSelection =
         withContext(Dispatchers.IO) {
             whenIdle(execution, waiting) { runInterruptible { BundledEngine.restore(context) } }
         }

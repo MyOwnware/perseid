@@ -6,6 +6,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -50,7 +51,7 @@ class EngineStoreTest {
         store.save(current, "current".byteInputStream())
         store.select(EngineSelection(current, old, current))
         assertEquals("current", active.readText())
-        store.restore()
+        store.restore { true }
         store.save("2026.9.1", "unused".byteInputStream())
         File(directory, "pending-selection.tmp").writeText("interrupted")
         File(wrapper, "pending-link.tmp").writeText("interrupted")
@@ -62,8 +63,54 @@ class EngineStoreTest {
         assertEquals(EngineSelection(old, current, current), selected)
         restarted.sync(selected)
         assertEquals("old", active.readText())
-        restarted.restore()
+        restarted.restore { true }
         assertEquals("current", active.readText())
+    }
+
+    @Test
+    fun aNewVersionThatDoesNotStartIsDroppedAndTheWorkingOneStays() {
+        val (store, active) = twoVersions(current = OLD, other = null)
+        store.save(NEW, "new".byteInputStream())
+        val failure =
+            assertThrows(EngineUpdateFailure::class.java) {
+                store.switchTo(EngineSelection(NEW, OLD, BUNDLE)) { it == OLD }
+            }
+        assertEquals(EngineProblem.Startup, failure.problem)
+        assertEquals(EngineSelection(OLD, null, BUNDLE), store.selection())
+        assertEquals("old", active.readText())
+    }
+
+    @Test
+    fun goingBackToAVersionThatDoesNotStartKeepsTheCurrentOne() {
+        val (store, active) = twoVersions(current = NEW, other = OLD)
+        assertThrows(EngineUpdateFailure::class.java) { store.restore { it == NEW } }
+        assertEquals(EngineSelection(NEW, null, BUNDLE), store.selection())
+        assertEquals("new", active.readText())
+    }
+
+    @Test
+    fun goingBackAndForthSwapsTheTwoVersionsAfterEachStartTest() {
+        val (store, active) = twoVersions(current = NEW, other = OLD)
+        val tested = mutableListOf<String>()
+        store.restore { tested.add(it) }
+        assertEquals(EngineSelection(OLD, NEW, BUNDLE), store.selection())
+        assertEquals("old", active.readText())
+        store.restore { tested.add(it) }
+        assertEquals(EngineSelection(NEW, OLD, BUNDLE), store.selection())
+        assertEquals("new", active.readText())
+        assertEquals(listOf(OLD, NEW), tested)
+    }
+
+    private fun twoVersions(
+        current: String,
+        other: String?,
+    ): Pair<EngineStore, File> {
+        val active = File(folder.newFolder("wrapper"), "yt-dlp")
+        val store = EngineStore(folder.newFolder("engine"), active)
+        store.save(OLD, "old".byteInputStream())
+        store.save(NEW, "new".byteInputStream())
+        store.select(EngineSelection(current, other, BUNDLE))
+        return store to active
     }
 
     @Test
@@ -80,3 +127,7 @@ class EngineStoreTest {
             activated.await()
         }
 }
+
+private const val OLD = "2026.11.23"
+private const val NEW = "2026.12.06"
+private const val BUNDLE = "1:2026.11.23"

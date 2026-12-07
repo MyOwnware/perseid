@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import app.myownware.perseid.BuildConfig
 import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import com.yausername.youtubedl_android.YoutubeDLResponse
 import java.io.File
@@ -47,15 +48,23 @@ internal object BundledEngine {
         if (!shouldInstallBundled(active.current, version)) return active
         val storage = requireNotNull(store)
         candidate.inputStream().use { storage.save(version, it) }
-        return active.copy(current = version, previous = active.current).also(storage::select)
+        return storage.switchTo(active.copy(current = version, previous = active.current), ::startsAs)
     }
 
     @Synchronized
     fun restore(context: Context): EngineSelection {
         if (Thread.interrupted()) throw InterruptedException()
         prepare(context)
-        return requireNotNull(store).restore()
+        return requireNotNull(store).restore(::startsAs)
     }
+
+    // Runs offline: a newer yt-dlp can need a newer Python than the one bundled with the app.
+    fun startsAs(version: String): Boolean =
+        try {
+            execute(versionRequest(), "engine-start-test").out.trim() == version
+        } catch (_: YoutubeDLException) {
+            false
+        }
 
     @Synchronized
     fun execute(
@@ -120,10 +129,9 @@ internal object BundledEngine {
     }
 }
 
-private fun installedVersion(): String {
-    val request = YoutubeDLRequest(emptyList<String>()).apply { addOption("--version") }
-    return YoutubeDL.execute(request).out.trim()
-}
+private fun installedVersion(): String = YoutubeDL.execute(versionRequest()).out.trim()
+
+private fun versionRequest() = YoutubeDLRequest(emptyList<String>()).apply { addOption("--version") }
 
 internal fun shouldInstallBundled(
     installed: String,

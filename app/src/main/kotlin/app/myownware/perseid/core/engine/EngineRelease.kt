@@ -7,7 +7,7 @@ import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URI
 
-internal enum class EngineProblem { Offline, Network, Signature, Checksum, Version, Storage }
+internal enum class EngineProblem { Offline, Network, Signature, Checksum, Version, Startup, Storage }
 
 internal class EngineUpdateFailure(
     val problem: EngineProblem,
