@@ -105,6 +105,20 @@ internal class DownloadNotifications(
         context.getSystemService(NotificationManager::class.java).notify(job.id, 2, notification)
     }
 
+    fun failed(job: DownloadJob) {
+        if (!canNotify()) return
+        val local = localizedContext(context)
+        val message = local.getString(job.error.message())
+        val notification =
+            builder(local, job.title)
+                .setContentText(message)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                .setAutoCancel(true)
+                .addAction(0, local.getString(R.string.download_open_app), openApp(context))
+                .build()
+        context.getSystemService(NotificationManager::class.java).notify(job.id, 2, notification)
+    }
+
     private fun builder(
         local: Context,
         title: String,
@@ -117,12 +131,11 @@ internal class DownloadNotifications(
                 NotificationManager.IMPORTANCE_LOW,
             ),
         )
-        val open = Intent(context, MainActivity::class.java).setAction(SHOW_DOWNLOAD)
         return NotificationCompat
             .Builder(local, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_download)
             .setContentTitle(title)
-            .setContentIntent(activity(open, 0))
+            .setContentIntent(openApp(context))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
     }
 
@@ -195,4 +208,21 @@ internal fun launchSavedMedia(
         false
     } catch (_: SecurityException) {
         false
+    }
+
+private fun openApp(context: Context): PendingIntent {
+    val intent = Intent(context, MainActivity::class.java).setAction(SHOW_DOWNLOAD)
+    val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    return PendingIntent.getActivity(context, 0, intent, flags)
+}
+
+internal fun DownloadError?.message(): Int =
+    when (this) {
+        DownloadError.CannotResume -> R.string.download_resume_blocked
+        DownloadError.NoSpace -> R.string.download_no_space
+        DownloadError.Offline -> R.string.download_offline
+        DownloadError.Refused, DownloadError.Expired -> R.string.download_refused
+        DownloadError.Merge -> R.string.download_merge_failed
+        DownloadError.Save -> R.string.download_save_failed
+        else -> R.string.download_failed
     }

@@ -199,6 +199,7 @@ internal class DownloadRunner(
         if (state !in setOf(JobState.Downloading, JobState.Merging, JobState.Publishing)) return false
         val outcome = recoveryOutcome(error, context.hasConnection(), job.retries)
         dao.record(job.id, requireNotNull(state), outcome.state, outcome.error, outcome.retries)
+        if (outcome.state == JobState.Failed) dao.observe(job.id).first()?.let(notifications::failed)
         return outcome.retry
     }
 }

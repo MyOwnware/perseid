@@ -213,4 +213,5 @@
   <string name="player_sleep_end_of_file">Fin du fichier</string>
   <string name="player_sleep_minutes">%1$s min</string>
   <string name="player_rotate">Pivoter l’écran</string>
+  <string name="download_open_app">Ouvrir Perseid</string>
 </resources>
