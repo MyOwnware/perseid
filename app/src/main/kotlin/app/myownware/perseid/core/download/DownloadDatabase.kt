@@ -47,6 +47,7 @@ internal enum class DownloadError {
     NotFound,
     Unsupported,
     SiteChanged,
+    Playlist,
 }
 
 @Entity(tableName = "downloads")

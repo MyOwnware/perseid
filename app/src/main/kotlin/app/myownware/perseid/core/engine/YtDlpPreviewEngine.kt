@@ -30,6 +30,7 @@ internal class YtDlpPreviewEngine(
             } else {
                 readMetadataFor(url)
             }
+        if (metadata.isPlaylist()) throw PreviewFailure(PreviewError.Playlist)
         val author = metadata.metadataText("uploader") ?: metadata.metadataText("channel")
         return MediaPreview(
             title = previewTitle(metadata, url, author),
@@ -90,6 +91,8 @@ internal class YtDlpPreviewEngine(
                 addOption("--no-remote-components")
                 addOption("--no-update")
                 addOption("--no-playlist")
+                // A playlist is refused anyway, so its entries are listed without being read one by one.
+                addOption("--flat-playlist")
                 addOption("--skip-download")
                 addOption("--no-check-formats")
                 addOption("--dump-single-json")

@@ -223,5 +223,6 @@ private fun previewMessage(error: PreviewError): Int =
         PreviewError.InstagramSignIn -> R.string.preview_instagram_sign_in
         PreviewError.NotFound -> R.string.preview_not_found
         PreviewError.SiteChanged -> R.string.site_changed
+        PreviewError.Playlist -> R.string.preview_playlist
         PreviewError.Unknown -> R.string.preview_unknown
     }

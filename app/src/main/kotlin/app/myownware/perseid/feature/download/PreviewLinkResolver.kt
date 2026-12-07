@@ -46,5 +46,6 @@ private fun PreviewError.downloadError(): DownloadError =
         PreviewError.SignIn, PreviewError.InstagramSignIn -> DownloadError.SignIn
         PreviewError.NotFound -> DownloadError.NotFound
         PreviewError.SiteChanged -> DownloadError.SiteChanged
+        PreviewError.Playlist -> DownloadError.Playlist
         PreviewError.Unknown -> DownloadError.Unknown
     }

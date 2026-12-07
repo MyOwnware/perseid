@@ -7,6 +7,8 @@ private val formatMetadataReader = ObjectMapper().reader()
 
 internal fun readMetadata(json: String): JsonNode = formatMetadataReader.readTree(json)
 
+internal fun JsonNode.isPlaylist(): Boolean = path("_type").asText() == "playlist"
+
 internal fun JsonNode.mediaOptions(): MediaOptions {
     val formats = path("formats").toList().ifEmpty { listOf(this) }
     return mapMediaFormats(formats.mapNotNull { it.toStreamFormat() })
