@@ -1,5 +1,5 @@
-yt-dlp 2026.11.23 and wrapper bootstrap yt-dlp
-https://github.com/yt-dlp/yt-dlp/tree/2026.11.23
+yt-dlp 2026.12.06 and wrapper bootstrap yt-dlp
+https://github.com/yt-dlp/yt-dlp/tree/2026.12.06
 
 This is free and unencumbered software released into the public domain.
 
@@ -27,7 +27,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org/>
 
 yt-dlp-ejs
-https://github.com/yt-dlp/ejs/tree/0.8.0
+https://github.com/yt-dlp/ejs/tree/0.9.0
 
 This is free and unencumbered software released into the public domain.
 

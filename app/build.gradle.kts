@@ -30,8 +30,8 @@ val releaseVersion =
     }
 val arm64Only = releaseVersion != null || providers.gradleProperty("perseidArm64").orNull == "true"
 
-val ytDlpVersion = "2026.11.23"
-val ytDlpSha256 = "e8665ed64d6b9172773e812f891fb707a0cb1ee8d9ef4fc1acb00cabee4c5256"
+val ytDlpVersion = "2026.12.06"
+val ytDlpSha256 = "72dc239eb5d7706361f166198753981d5353ef2d44672d0a5034a57ce595b26d"
 val ytDlpAsset = layout.projectDirectory.file("src/main/assets/engine/yt-dlp")
 val verifyBundledEngine =
     tasks.register("verifyBundledEngine") {
