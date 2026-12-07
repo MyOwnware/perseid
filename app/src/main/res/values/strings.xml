@@ -46,6 +46,7 @@
   <string name="preview_sign_in">Ce média est privé ou nécessite une connexion. Essayez un lien public.</string>
   <string name="preview_instagram_sign_in">Il faut se connecter pour voir cette publication. Perseid ne peut pas l’enregistrer.</string>
   <string name="preview_not_found">Ce média est introuvable ou a été supprimé. Vérifiez le lien.</string>
+  <string name="preview_playlist">Ce lien est une playlist. Perseid ne peut pas encore télécharger les playlists.</string>
   <string name="preview_unknown">Impossible d’afficher l’aperçu.</string>
   <string name="site_changed">Ce site a peut-être changé.</string>
   <string name="fix_update">Mettre à jour et réessayer</string>

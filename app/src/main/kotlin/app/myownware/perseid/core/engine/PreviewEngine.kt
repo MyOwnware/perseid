@@ -26,6 +26,7 @@ internal enum class PreviewError {
     InstagramSignIn,
     NotFound,
     SiteChanged,
+    Playlist,
     Unknown,
 }
 

@@ -38,6 +38,7 @@ class PreviewLinkResolverTest {
                 PreviewError.NotFound to DownloadError.NotFound,
                 PreviewError.Unsupported to DownloadError.Unsupported,
                 PreviewError.SiteChanged to DownloadError.SiteChanged,
+                PreviewError.Playlist to DownloadError.Playlist,
                 PreviewError.Unknown to DownloadError.Unknown,
             )
         for ((preview, download) in expected) {

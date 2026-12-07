@@ -228,5 +228,6 @@ internal fun DownloadError?.message(): Int =
         DownloadError.NotFound -> R.string.preview_not_found
         DownloadError.Unsupported -> R.string.preview_unsupported
         DownloadError.SiteChanged -> R.string.site_changed
+        DownloadError.Playlist -> R.string.preview_playlist
         else -> R.string.download_failed
     }
