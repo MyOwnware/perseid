@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a problem with Perseid
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In Perseid, "Copy error details" or "Report" fills in most of this form.
+        Do not paste private links, tokens or personal data.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Paste a link from the site
+        2. Tap Download
+        3. See the error
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      description: Domain only, for example youtube.com. For download issues, add a public example you are allowed to share in the steps above.
+  - type: input
+    id: error
+    attributes:
+      label: Error type
+  - type: textarea
+    id: details
+    attributes:
+      label: Technical error line
+      render: text
+  - type: input
+    id: app
+    attributes:
+      label: Perseid version
+    validations:
+      required: true
+  - type: input
+    id: engine
+    attributes:
+      label: Download engine version
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device model
