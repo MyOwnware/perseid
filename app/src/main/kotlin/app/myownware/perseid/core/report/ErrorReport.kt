@@ -1,6 +1,7 @@
 package app.myownware.perseid.core.report
 
 import java.net.URI
+import java.net.URLEncoder
 
 internal data class ErrorReport(
     val site: String?,
@@ -21,6 +22,24 @@ internal data class ErrorReport(
             "Android: $androidVersion",
             "Device: $device",
         ).joinToString("\n")
+
+    /** The GitHub bug form with these details filled in; the field names match bug_report.yml. */
+    fun issueUrl(): String {
+        val fields =
+            listOf(
+                "template" to "bug_report.yml",
+                "title" to "$type on ${site ?: "a site"}",
+                "site" to site.orEmpty(),
+                "error" to type,
+                "details" to detail.orEmpty(),
+                "app" to appVersion,
+                "engine" to engineVersion,
+                "android" to androidVersion,
+                "device" to device,
+            )
+        val query = fields.joinToString("&") { (name, value) -> "$name=${URLEncoder.encode(value, "UTF-8")}" }
+        return "$NEW_ISSUE?$query"
+    }
 }
 
 internal fun siteOf(url: String): String? =
@@ -65,3 +84,4 @@ private val Link = Regex("""\b[a-z][a-z0-9+.-]*://\S+""", RegexOption.IGNORE_CAS
 private val FilePath = Regex("""(?:/[^\s/'"]+){2,}""")
 private val Spaces = Regex("""\s+""")
 private const val MAX_DETAIL_LENGTH = 200
+private const val NEW_ISSUE = "https://github.com/MyOwnware/perseid/issues/new"

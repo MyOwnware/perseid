@@ -61,6 +61,18 @@ class ErrorReportTest {
         assertEquals(expected, report("[youtube] Unable to extract uploader id").text())
     }
 
+    @Test
+    fun issueLinkFillsTheBugFormWithoutTheMediaLink() {
+        val url = report("[youtube] Unable to extract uploader id").issueUrl()
+        val expected =
+            "https://github.com/MyOwnware/perseid/issues/new?template=bug_report.yml" +
+                "&title=SiteChanged+on+youtube.com&site=youtube.com&error=SiteChanged" +
+                "&details=%5Byoutube%5D+Unable+to+extract+uploader+id&app=1.2.0&engine=2026.11.20" +
+                "&android=16&device=Xiaomi+Redmi+Note+14"
+        assertEquals(expected, url)
+        assertFalse(url.contains("a1b2c3d4"))
+    }
+
     private fun report(detail: String?) =
         ErrorReport(siteOf(URL), "SiteChanged", detail, "1.2.0", "2026.11.20", "16", "Xiaomi Redmi Note 14")
 }
