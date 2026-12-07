@@ -114,6 +114,17 @@ class ShareViewModelTest {
     }
 
     @Test
+    fun aLinkFoundToBeAPlaylistOpensTheDownloadScreen() {
+        model.accept("https://www.zdf.de/serien/die-bergretter-104?staffel=2")
+        engine.result.completeExceptionally(PreviewFailure(PreviewError.Playlist))
+        assertEquals(
+            ShareOutcome.Options("https://www.zdf.de/serien/die-bergretter-104?staffel=2"),
+            model.state.value.outcome,
+        )
+        assertEquals(emptyList<Pair<String, String>>(), queued)
+    }
+
+    @Test
     fun aSharedMixDownloadsTheVideoItStartedFrom() {
         preferences = Preferences(share = ShareChoice.DownloadNow)
         model.accept("https://www.youtube.com/playlist?list=RD1C_zuHf6lP4")
