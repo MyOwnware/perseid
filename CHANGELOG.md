@@ -1,6 +1,28 @@
 # Changelog
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.1.1] - 2026-12-07
+
+
+### Fixes
+
+- install engine updates on android again
+
+- say which check failed when an engine update fails
+
+- keep the working engine when a new one does not start
+
+- show which engine versions are on the phone
+
+
+### Under the hood
+
+- show the player, folders and 1.1 settings
+
+- bump androidx.compose:compose-bom
+
+- bump org.jetbrains.kotlin.plugin.compose
+
 ## [1.1.0] - 2026-12-05
 
 
