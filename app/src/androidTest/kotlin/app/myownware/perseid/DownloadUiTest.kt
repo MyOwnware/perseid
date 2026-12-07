@@ -175,7 +175,7 @@ class DownloadUiTest(
             val library = remember { library() }
             LocalizedTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    DownloadStatus(listOf(running, failed, saved), controls, snackbars) {
+                    DownloadStatus(listOf(running, failed, saved), controls, null, snackbars) {
                         RecentlySaved(listOf(saved), { library }, snackbars) {}
                     }
                     SnackbarHost(snackbars)
@@ -212,7 +212,7 @@ class DownloadUiTest(
             val controls = remember { DownloadControls(null) { scope } }
             val snackbars = remember { SnackbarHostState() }
             LocalizedTheme {
-                DownloadStatus(listOf(job.value), controls, snackbars) {}
+                DownloadStatus(listOf(job.value), controls, null, snackbars) {}
             }
         }
         for ((state, text) in states) {

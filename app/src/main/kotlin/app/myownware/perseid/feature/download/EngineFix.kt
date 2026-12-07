@@ -66,6 +66,8 @@ internal class EngineFix(
             }
     }
 
+    suspend fun engineVersion(): String = engine().installed().current
+
     fun dismiss() {
         operation?.cancel()
         mutableState.value = FixState()

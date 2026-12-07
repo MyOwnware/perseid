@@ -2,17 +2,13 @@ package app.myownware.perseid.feature.download
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,15 +27,15 @@ internal fun AttentionDownload(
     job: DownloadJob,
     removing: Boolean,
     controls: DownloadControls,
+    fix: EngineFix?,
+    snackbars: SnackbarHostState,
 ) {
     val restart = job.requiresRestart
-    val message =
+    val action =
         when {
-            removing -> R.string.download_cancelling
-            job.error == DownloadError.CouldNotStart -> R.string.download_start_failed
-            job.state == JobState.AndroidPaused -> R.string.download_android_attention
-            restart -> R.string.download_resume_blocked
-            else -> job.error.message()
+            job.state == JobState.AndroidPaused -> R.string.download_resume_short
+            restart -> R.string.download_start_again
+            else -> R.string.preview_try_again
         }
     Row(
         Modifier.fillMaxWidth().padding(top = DesignSize.Small),
@@ -53,36 +49,38 @@ internal fun AttentionDownload(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                stringResource(message),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+            FailurePanel(
+                job.failure().let { if (removing) it.copy(message = R.string.download_cancelling) else it },
+                fix,
+                snackbars,
+                FailureActions(
+                    main = HelpAction(action) { controls.resume(job, restart) },
+                    remove = HelpAction(R.string.download_remove) { controls.requestCancel(job) },
+                    enabled = !removing,
+                ),
             )
-            AttentionActions(job, restart, removing, controls)
         }
     }
 }
 
-@Composable
-private fun AttentionActions(
-    job: DownloadJob,
-    restart: Boolean,
-    removing: Boolean,
-    controls: DownloadControls,
-) {
-    val action =
-        when {
-            job.state == JobState.AndroidPaused -> R.string.download_resume_action
-            restart -> R.string.download_start_again
-            else -> R.string.preview_try_again
-        }
-    val colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
-    FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(DesignSize.Tiny)) {
-        TextButton(onClick = { controls.resume(job, restart) }, enabled = !removing, colors = colors) {
-            Text(stringResource(action))
-        }
-        TextButton(onClick = { controls.requestCancel(job) }, enabled = !removing, colors = colors) {
-            Text(stringResource(R.string.download_remove))
-        }
-    }
+internal data class Failure(
+    val target: FixTarget,
+    val type: String,
+    val url: String,
+    val detail: String?,
+    val siteChanged: Boolean,
+    val message: Int,
+)
+
+internal fun DownloadJob.failure(): Failure {
+    val type = if (state == JobState.AndroidPaused) "AndroidStopped" else error?.name ?: "Unknown"
+    return Failure(FixTarget.Download(id), type, url, errorDetail, error == DownloadError.SiteChanged, message())
 }
+
+private fun DownloadJob.message(): Int =
+    when {
+        error == DownloadError.CouldNotStart -> R.string.download_start_failed
+        state == JobState.AndroidPaused -> R.string.download_android_attention
+        requiresRestart -> R.string.download_resume_blocked
+        else -> error.message()
+    }
