@@ -4,6 +4,9 @@ import android.content.Context
 import app.myownware.perseid.core.download.hasConnection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -12,6 +15,9 @@ import java.io.File
 import kotlin.coroutines.coroutineContext
 
 internal interface EngineControl {
+    /** The engine in use after the last read, update or rollback, wherever it was started. */
+    val active: StateFlow<EngineSelection?>
+
     suspend fun installed(): EngineSelection
 
     suspend fun available(): String
@@ -29,6 +35,8 @@ internal class EngineUpdater(
     private val execution: Mutex,
 ) : EngineControl {
     private val updates = Mutex()
+    private val inUse = MutableStateFlow<EngineSelection?>(null)
+    override val active = inUse.asStateFlow()
     private val remote by lazy {
         EngineRelease(context.assets.open("engine/yt-dlp-public.key").use { it.readBytes() })
     }
@@ -43,7 +51,7 @@ internal class EngineUpdater(
                 }
             }
             BundledEngine.prepare(context)
-        }
+        }.published()
 
     override suspend fun available(): String = network { remote.latest() }
 
@@ -59,12 +67,14 @@ internal class EngineUpdater(
                     network { remote.download(version, file) }
                     whenIdle(execution, waiting) {
                         runInterruptible { BundledEngine.activate(context, version, file) }
-                    }
+                    }.published()
                 } finally {
                     file.delete()
                 }
             }
         }
+
+    private fun EngineSelection.published() = also { inUse.value = it }
 
     private fun clearUpdateCache() {
         context.cacheDir
@@ -74,7 +84,7 @@ internal class EngineUpdater(
 
     override suspend fun restore(waiting: () -> Unit): EngineSelection =
         withContext(Dispatchers.IO) {
-            whenIdle(execution, waiting) { runInterruptible { BundledEngine.restore(context) } }
+            whenIdle(execution, waiting) { runInterruptible { BundledEngine.restore(context) } }.published()
         }
 
     private suspend fun <T> network(block: () -> T): T =
