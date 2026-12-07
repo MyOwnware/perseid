@@ -33,8 +33,11 @@ class PreviewLinkResolverTest {
         val expected =
             mapOf(
                 PreviewError.Offline to DownloadError.Offline,
-                PreviewError.SignIn to DownloadError.Refused,
-                PreviewError.Unsupported to DownloadError.Refused,
+                PreviewError.SignIn to DownloadError.SignIn,
+                PreviewError.InstagramSignIn to DownloadError.SignIn,
+                PreviewError.NotFound to DownloadError.NotFound,
+                PreviewError.Unsupported to DownloadError.Unsupported,
+                PreviewError.SiteChanged to DownloadError.SiteChanged,
                 PreviewError.Unknown to DownloadError.Unknown,
             )
         for ((preview, download) in expected) {

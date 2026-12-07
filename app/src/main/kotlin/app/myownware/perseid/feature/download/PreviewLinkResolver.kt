@@ -42,6 +42,9 @@ internal fun defaultRequest(
 private fun PreviewError.downloadError(): DownloadError =
     when (this) {
         PreviewError.Offline -> DownloadError.Offline
+        PreviewError.Unsupported -> DownloadError.Unsupported
+        PreviewError.SignIn, PreviewError.InstagramSignIn -> DownloadError.SignIn
+        PreviewError.NotFound -> DownloadError.NotFound
+        PreviewError.SiteChanged -> DownloadError.SiteChanged
         PreviewError.Unknown -> DownloadError.Unknown
-        else -> DownloadError.Refused
     }

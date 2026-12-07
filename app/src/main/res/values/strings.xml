@@ -47,6 +47,7 @@
   <string name="preview_instagram_sign_in">Il faut se connecter pour voir cette publication. Perseid ne peut pas l’enregistrer.</string>
   <string name="preview_not_found">Ce média est introuvable ou a été supprimé. Vérifiez le lien.</string>
   <string name="preview_unknown">Impossible d’afficher l’aperçu.</string>
+  <string name="site_changed">Ce site a peut-être changé. Mettre à jour le moteur de téléchargement et réessayer ?</string>
   <string name="preview_try_again">Réessayer</string>
   <string name="preview_metadata_separator">" · "</string>
   <string name="download_video">Télécharger la vidéo</string>
