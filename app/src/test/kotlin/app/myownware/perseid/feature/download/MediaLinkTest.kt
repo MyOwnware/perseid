@@ -2,6 +2,7 @@ package app.myownware.perseid.feature.download
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -99,6 +100,31 @@ class MediaLinkTest {
                 "https://www.zdf.de/serien/die-bergretter-104?staffel=2",
             )
         unchanged.forEach { assertEquals(it, it, playlistListingLink(it)) }
+    }
+
+    @Test
+    fun matchesTheSameYoutubeVideoWhateverTheLinkForm() {
+        val forms =
+            listOf(
+                "https://www.youtube.com/watch?v=1C_zuHf6lP4",
+                "https://m.youtube.com/watch?v=1C_zuHf6lP4&list=PL123&index=2",
+                "https://youtu.be/1C_zuHf6lP4?si=abc",
+                "https://www.youtube.com/shorts/1C_zuHf6lP4",
+                "https://music.youtube.com/watch?feature=share&v=1C_zuHf6lP4",
+                "https://www.youtube.com/live/1C_zuHf6lP4",
+            )
+        forms.forEach { assertEquals(it, "youtube:1C_zuHf6lP4", mediaKey(it)) }
+        assertNotEquals(mediaKey(forms.first()), mediaKey("https://www.youtube.com/watch?v=nmMRMIE3MGw"))
+    }
+
+    @Test
+    fun matchesOtherSitesByTheirLinkWithoutPrefixOrTrailingSlash() {
+        val episode = "https://www.zdf.de/video/serien/die-bergretter-104/falsches-spiel-126"
+        assertEquals(mediaKey(episode), mediaKey("https://zdf.de/video/serien/die-bergretter-104/falsches-spiel-126/"))
+        assertEquals(mediaKey(episode), mediaKey("$episode#top"))
+        val other = "https://www.zdf.de/video/serien/die-bergretter-104/hoffnungsschimmer-124"
+        assertNotEquals(mediaKey(episode), mediaKey(other))
+        assertNotEquals(mediaKey("https://example.org/watch?id=1"), mediaKey("https://example.org/watch?id=2"))
     }
 
     @Test

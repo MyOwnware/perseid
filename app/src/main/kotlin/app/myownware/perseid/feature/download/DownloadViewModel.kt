@@ -10,7 +10,6 @@ import app.myownware.perseid.core.engine.EngineControl
 import app.myownware.perseid.core.engine.MediaOption
 import app.myownware.perseid.core.engine.MediaPreview
 import app.myownware.perseid.core.engine.MediaType
-import app.myownware.perseid.core.engine.PlaylistSource
 import app.myownware.perseid.core.engine.PreviewEngine
 import app.myownware.perseid.core.engine.PreviewError
 import app.myownware.perseid.core.engine.PreviewFailure
@@ -91,7 +90,7 @@ internal class DownloadViewModel(
     private val downloads: (() -> DownloadCoordinator)? = null,
     private val preferences: () -> Preferences = { Preferences() },
     engineControl: (() -> EngineControl)? = null,
-    private val playlists: PlaylistSource? = null,
+    private val playlists: PlaylistInputs? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(DownloadUiState(queue = if (downloads == null) emptyList() else null))
     val state = mutableState.asStateFlow()

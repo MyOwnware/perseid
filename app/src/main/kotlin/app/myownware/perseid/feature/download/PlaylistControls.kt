@@ -11,6 +11,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
+internal class PlaylistInputs(
+    val source: PlaylistSource,
+    val savedLinks: suspend () -> List<String>,
+)
+
 internal class PlaylistControls(
     private val state: MutableStateFlow<DownloadUiState>,
 ) {
@@ -26,7 +31,7 @@ internal class PlaylistControls(
 
     suspend fun load(
         url: String,
-        source: PlaylistSource,
+        inputs: PlaylistInputs,
         defaults: Preferences,
         prepare: suspend () -> Unit,
     ) {
@@ -36,10 +41,11 @@ internal class PlaylistControls(
                 state.update { it.copy(preview = PreviewState.Preparing) }
                 prepare()
                 state.update { it.copy(preview = PreviewState.Loading) }
-                source.list(url).collect { line ->
+                val saved = inputs.savedLinks().mapTo(HashSet(), ::mediaKey)
+                inputs.source.list(url).collect { line ->
                     state.update { current ->
                         val listed = current.preview as? PlaylistPreview ?: empty
-                        current.copy(preview = listed.withLine(line) { false })
+                        current.copy(preview = listed.withLine(line) { mediaKey(it) in saved })
                     }
                 }
                 null
