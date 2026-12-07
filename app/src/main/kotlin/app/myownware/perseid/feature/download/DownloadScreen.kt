@@ -5,11 +5,14 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
@@ -54,6 +57,7 @@ internal fun DownloadScreen(
     model: DownloadViewModel,
     library: () -> LibraryViewModel,
     snackbars: SnackbarHostState,
+    banner: @Composable () -> Unit = {},
     onLibrary: () -> Unit,
 ) {
     val state by model.state.collectAsState()
@@ -61,14 +65,50 @@ internal fun DownloadScreen(
         withFrameNanos { }
         model.warmUp()
     }
-    Column(verticalArrangement = Arrangement.spacedBy(DesignSize.Section)) {
-        val paste = pasteAction(model)
-        LinkInput(state.link, model, paste)
-        val start = downloadAction { model.controls.start(model.state.value) }
-        val jobs = state.queue.orEmpty()
-        val recent = recentDownloads(jobs)
+    val jobs = state.queue.orEmpty()
+    val queue = rememberQueueRows(jobs, model.controls, snackbars)
+    val recentJobs = recentDownloads(jobs)
+    val recent = rememberRecentRows(recentJobs)
+    val paste = pasteAction(model)
+    val playlist = state.preview as? PlaylistPreview
+    // One lazy list keeps a long playlist or a long queue from composing every row at once.
+    Column(Modifier.widthIn(max = MAX_WIDTH).fillMaxWidth().padding(horizontal = DesignSize.Gutter)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = DesignSize.Section)) {
+            item(contentType = "link") {
+                Column {
+                    banner()
+                    LinkInput(state.link, model, paste)
+                }
+            }
+            if (playlist == null) {
+                item(contentType = "preview") {
+                    SinglePreview(state, model, snackbars, paste, showEmpty = recentJobs.isEmpty())
+                }
+            } else {
+                playlistItems(playlist, model)
+            }
+            downloadStatus(queue, model.controls, model.engineFix, snackbars)
+            recentlySaved(recent, library, snackbars, onLibrary)
+        }
+        if (playlist != null) PlaylistBar(playlist, model, snackbars)
+    }
+}
+
+@Composable
+private fun SinglePreview(
+    state: DownloadUiState,
+    model: DownloadViewModel,
+    snackbars: SnackbarHostState,
+    paste: () -> Unit,
+    showEmpty: Boolean,
+) {
+    val start = downloadAction { model.controls.start(model.state.value) }
+    Column(
+        Modifier.padding(top = DesignSize.Section),
+        verticalArrangement = Arrangement.spacedBy(DesignSize.Section),
+    ) {
         val queueHasOnlySaved = state.queue?.all { it.state == JobState.Saved } == true
-        if (state.link.isBlank() && queueHasOnlySaved && recent.isEmpty()) {
+        if (state.link.isBlank() && queueHasOnlySaved && showEmpty) {
             EmptyDownload(paste)
         }
         PreviewContent(
@@ -87,9 +127,6 @@ internal fun DownloadScreen(
             },
         ) { preview ->
             MediaPreviewCard(preview.media) { MediaSelection(preview, model, start) }
-        }
-        DownloadStatus(jobs, model.controls, model.engineFix, snackbars) {
-            RecentlySaved(recent, library, snackbars, onLibrary)
         }
     }
 }
@@ -228,3 +265,5 @@ private fun previewMessage(error: PreviewError): Int =
         PreviewError.Playlist -> R.string.preview_playlist
         PreviewError.Unknown -> R.string.preview_unknown
     }
+
+private val MAX_WIDTH = 600.dp

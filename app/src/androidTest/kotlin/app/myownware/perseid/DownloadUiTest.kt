@@ -6,8 +6,7 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -41,9 +40,11 @@ import app.myownware.perseid.core.engine.PreviewFailure
 import app.myownware.perseid.core.locale.formatFileSize
 import app.myownware.perseid.feature.download.DownloadControls
 import app.myownware.perseid.feature.download.DownloadScreen
-import app.myownware.perseid.feature.download.DownloadStatus
 import app.myownware.perseid.feature.download.DownloadViewModel
-import app.myownware.perseid.feature.download.RecentlySaved
+import app.myownware.perseid.feature.download.downloadStatus
+import app.myownware.perseid.feature.download.recentlySaved
+import app.myownware.perseid.feature.download.rememberQueueRows
+import app.myownware.perseid.feature.download.rememberRecentRows
 import app.myownware.perseid.feature.library.LibraryViewModel
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -74,9 +75,7 @@ class DownloadUiTest(
         val model = DownloadViewModel(LocalPreview())
         compose.setContent {
             LocalizedTheme {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    DownloadScreen(model, ::library, remember { SnackbarHostState() }) {}
-                }
+                DownloadScreen(model, ::library, remember { SnackbarHostState() }) {}
             }
         }
         label(R.string.download_empty_hint).assertExists()
@@ -101,9 +100,7 @@ class DownloadUiTest(
             )
         compose.setContent {
             LocalizedTheme {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    DownloadScreen(model, ::library, remember { SnackbarHostState() }) {}
-                }
+                DownloadScreen(model, ::library, remember { SnackbarHostState() }) {}
             }
         }
         compose.runOnIdle { model.paste("https://example.org/fixture") }
@@ -147,9 +144,7 @@ class DownloadUiTest(
             )
         compose.setContent {
             LocalizedTheme {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    DownloadScreen(model, ::library, remember { SnackbarHostState() }) {}
-                }
+                DownloadScreen(model, ::library, remember { SnackbarHostState() }) {}
             }
         }
         compose.runOnIdle { model.paste("invalid") }
@@ -174,9 +169,12 @@ class DownloadUiTest(
             val snackbars = remember { SnackbarHostState() }
             val library = remember { library() }
             LocalizedTheme {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    DownloadStatus(listOf(running, failed, saved), controls, null, snackbars) {
-                        RecentlySaved(listOf(saved), { library }, snackbars) {}
+                val queue = rememberQueueRows(listOf(running, failed, saved), controls, snackbars)
+                val recent = rememberRecentRows(listOf(saved))
+                Column {
+                    LazyColumn(Modifier.weight(1f)) {
+                        downloadStatus(queue, controls, null, snackbars)
+                        recentlySaved(recent, { library }, snackbars) {}
                     }
                     SnackbarHost(snackbars)
                 }
@@ -187,7 +185,7 @@ class DownloadUiTest(
         compose.onNodeWithText("Saved video").assertExists()
         val cancel = localized.getString(R.string.download_cancel_action)
         compose.onNodeWithContentDescription(cancel).performScrollTo().performClick()
-        label(R.string.download_undo).performScrollTo().performClick()
+        label(R.string.download_undo).performClick()
         compose.onNodeWithContentDescription(cancel).assertExists()
     }
 
@@ -212,7 +210,8 @@ class DownloadUiTest(
             val controls = remember { DownloadControls(null) { scope } }
             val snackbars = remember { SnackbarHostState() }
             LocalizedTheme {
-                DownloadStatus(listOf(job.value), controls, null, snackbars) {}
+                val queue = rememberQueueRows(listOf(job.value), controls, snackbars)
+                LazyColumn { downloadStatus(queue, controls, null, snackbars) }
             }
         }
         for ((state, text) in states) {

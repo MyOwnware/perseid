@@ -10,6 +10,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -22,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -37,6 +39,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import app.myownware.perseid.R
 import app.myownware.perseid.core.design.DesignMotion
+import app.myownware.perseid.core.design.DesignSize
 import app.myownware.perseid.core.design.DownloadRow
 import app.myownware.perseid.core.design.DownloadRowContent
 import app.myownware.perseid.core.design.TransferState
@@ -51,34 +54,47 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+/** The rows of the queue, remembered so a row that leaves can fade out before it is dropped. */
+internal class QueueRows(
+    val active: SectionRows,
+    val attention: SectionRows,
+    val pendingCancel: String?,
+)
+
 @Composable
-internal fun DownloadStatus(
+internal fun rememberQueueRows(
     jobs: List<DownloadJob>,
     controls: DownloadControls,
-    fix: EngineFix?,
     snackbars: SnackbarHostState,
-    savedSection: @Composable () -> Unit,
-) {
+): QueueRows {
     val pending by controls.pending.collectAsState()
     CancellationSnackbar(pending, controls, snackbars)
     val active = jobs.filter { it.state !in AttentionStates && it.state != JobState.Saved }
     val attention = jobs.filter { it.state in AttentionStates }
-    DownloadSection(R.string.download_in_progress, active) { job ->
-        ActiveDownload(job, pending == job.id, controls)
-    }
-    DownloadSection(R.string.download_needs_attention, attention) { job ->
-        AttentionDownload(job, pending == job.id, controls, fix, snackbars)
-    }
-    savedSection()
+    return QueueRows(rememberSectionRows(active), rememberSectionRows(attention), pending)
 }
 
-@Composable
-internal fun RecentlySaved(
-    jobs: List<DownloadJob>,
-    library: () -> LibraryViewModel,
+internal fun LazyListScope.downloadStatus(
+    queue: QueueRows,
+    controls: DownloadControls,
+    fix: EngineFix?,
     snackbars: SnackbarHostState,
-    onLibrary: () -> Unit,
 ) {
+    section(R.string.download_in_progress, queue.active) { job ->
+        ActiveDownload(job, queue.pendingCancel == job.id, controls)
+    }
+    section(R.string.download_needs_attention, queue.attention) { job ->
+        AttentionDownload(job, queue.pendingCancel == job.id, controls, fix, snackbars)
+    }
+}
+
+internal class RecentRows(
+    val rows: SectionRows,
+    val freshId: String?,
+)
+
+@Composable
+internal fun rememberRecentRows(jobs: List<DownloadJob>): RecentRows {
     val newest = jobs.firstOrNull()
     val fresh by produceState(false, newest?.id) {
         val finished = newest?.finishedAt ?: return@produceState
@@ -88,8 +104,17 @@ internal fun RecentlySaved(
         delay(remaining)
         value = false
     }
-    DownloadSection(R.string.download_recent, jobs, onLibrary) { job ->
-        LibraryItem(job, library(), snackbars, showSavedCheck = fresh && job.id == newest?.id)
+    return RecentRows(rememberSectionRows(jobs), newest?.id?.takeIf { fresh })
+}
+
+internal fun LazyListScope.recentlySaved(
+    recent: RecentRows,
+    library: () -> LibraryViewModel,
+    snackbars: SnackbarHostState,
+    onLibrary: () -> Unit,
+) {
+    section(R.string.download_recent, recent.rows, onLibrary) { job ->
+        LibraryItem(job, library(), snackbars, showSavedCheck = job.id == recent.freshId)
     }
 }
 
@@ -123,65 +148,6 @@ internal fun recentDownloads(jobs: List<DownloadJob>): List<DownloadJob> {
         now = System.currentTimeMillis()
     }
     return recent
-}
-
-@Composable
-private fun DownloadSection(
-    title: Int,
-    jobs: List<DownloadJob>,
-    onSeeAll: (() -> Unit)? = null,
-    content: @Composable (DownloadJob) -> Unit,
-) {
-    val rows = remember { mutableStateOf(jobs) }
-    val live = jobs.associateBy(DownloadJob::id)
-    val outgoing = rows.value.filter { it.id !in live }
-    LaunchedEffect(jobs) { rows.value = jobs + outgoing }
-    if (jobs.isEmpty() && outgoing.isEmpty()) return
-    Column {
-        if (jobs.isNotEmpty()) SectionHeader(title, jobs.size, onSeeAll)
-        for (job in jobs + outgoing) {
-            key(job.id) {
-                val visible = remember { MutableTransitionState(false) }
-                visible.targetState = job.id in live
-                LaunchedEffect(visible.isIdle, visible.currentState) {
-                    if (visible.isIdle && !visible.currentState && !visible.targetState) {
-                        rows.value = rows.value.filterNot { it.id == job.id }
-                    }
-                }
-                AnimatedVisibility(
-                    visible,
-                    enter = fadeIn(tween(DesignMotion.STATE_MILLIS)),
-                    exit = fadeOut(tween(DesignMotion.STATE_MILLIS)),
-                ) {
-                    Column {
-                        HorizontalDivider()
-                        content(job)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionHeader(
-    title: Int,
-    count: Int,
-    onSeeAll: (() -> Unit)?,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(R.string.download_section_label, stringResource(title), count.toString()),
-            Modifier.weight(1f).semantics { heading() },
-            style = MaterialTheme.typography.labelLarge,
-        )
-        if (onSeeAll != null) {
-            TextButton(
-                onClick = onSeeAll,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            ) { Text(stringResource(R.string.download_see_all)) }
-        }
-    }
 }
 
 @Composable

@@ -46,7 +46,7 @@
   <string name="preview_sign_in">This media is private or requires sign-in. Try a public link.</string>
   <string name="preview_instagram_sign_in">This post requires signing in, so Perseid can\'t save it.</string>
   <string name="preview_not_found">This media could not be found or was removed. Check the link.</string>
-  <string name="preview_playlist">This link is a playlist. Perseid can\'t download playlists yet.</string>
+  <string name="preview_playlist">This link is a playlist. Paste it in Perseid to choose the videos.</string>
   <string name="preview_unknown">Could not load the preview.</string>
   <string name="site_changed">This site may have changed.</string>
   <string name="fix_update">Update engine and retry</string>
@@ -240,5 +240,46 @@
   <plurals name="download_playlist_failed">
     <item quantity="one">%1$s failed</item>
     <item quantity="other">%1$s failed</item>
+  </plurals>
+  <plurals name="playlist_videos">
+    <item quantity="one">%1$s video</item>
+    <item quantity="other">%1$s videos</item>
+  </plurals>
+  <plurals name="playlist_videos_so_far">
+    <item quantity="one">%1$s video so far</item>
+    <item quantity="other">%1$s videos so far</item>
+  </plurals>
+  <plurals name="playlist_selected_count">
+    <item quantity="one">%1$s of %2$s selected</item>
+    <item quantity="other">%1$s of %2$s selected</item>
+  </plurals>
+  <string name="playlist_select_all">Select all</string>
+  <string name="playlist_select_none">Select none</string>
+  <string name="playlist_selected">Selected</string>
+  <string name="playlist_not_selected">Not selected</string>
+  <string name="playlist_saved">Saved</string>
+  <string name="playlist_private">Private video</string>
+  <string name="playlist_deleted">Deleted video</string>
+  <string name="playlist_members_only">Members only</string>
+  <string name="playlist_not_yet">Not available yet</string>
+  <string name="playlist_loading_more">Loading more…</string>
+  <plurals name="playlist_download_video">
+    <item quantity="one">Download %1$s video</item>
+    <item quantity="other">Download %1$s videos</item>
+  </plurals>
+  <plurals name="playlist_download_audio">
+    <item quantity="one">Download audio of %1$s video</item>
+    <item quantity="other">Download audio of %1$s videos</item>
+  </plurals>
+  <plurals name="playlist_confirm_title">
+    <item quantity="one">Download %1$s video?</item>
+    <item quantity="other">Download %1$s videos?</item>
+  </plurals>
+  <string name="playlist_confirm_message">This may take a long time and a lot of space.</string>
+  <string name="playlist_confirm_download">Download</string>
+  <string name="playlist_no_space">Not enough free space: about %1$s needed, %2$s free.</string>
+  <plurals name="playlist_queued">
+    <item quantity="one">%1$s video added to the queue</item>
+    <item quantity="other">%1$s videos added to the queue</item>
   </plurals>
 </resources>
