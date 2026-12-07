@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.myownware.perseid.core.engine.MediaPreview
 import app.myownware.perseid.core.engine.PreviewEngine
+import app.myownware.perseid.core.engine.PreviewError
+import app.myownware.perseid.core.engine.PreviewFailure
 import app.myownware.perseid.core.preferences.Preferences
 import app.myownware.perseid.core.preferences.ShareChoice
 import app.myownware.perseid.feature.download.firstSharedLink
@@ -101,6 +103,9 @@ internal class ShareViewModel(
                     showDetails(url, media.copy(thumbnail = thumbnail))
                 } catch (cancelled: CancellationException) {
                     throw cancelled
+                } catch (failure: PreviewFailure) {
+                    // Some sites only show that a link is a playlist once it is read.
+                    if (failure.error == PreviewError.Playlist) finish(ShareOutcome.Options(url))
                 } catch (_: Exception) {
                     // Details are only a preview: the site name stays, and the download reports its own errors.
                 }
