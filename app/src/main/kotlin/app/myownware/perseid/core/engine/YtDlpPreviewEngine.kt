@@ -17,6 +17,7 @@ import java.util.UUID
 
 internal class YtDlpPreviewEngine(
     private val context: Context,
+    private val cache: LinkMetadataCache,
 ) : PreviewEngine,
     PlaylistSource {
     override suspend fun prepare() {
@@ -26,14 +27,7 @@ internal class YtDlpPreviewEngine(
     override suspend fun thumbnail(url: String) = loadThumbnail(url)
 
     override suspend fun preview(url: String): MediaPreview {
-        val metadata =
-            if (isYoutubePreview(url)) {
-                val (result, client) = youtubePreviewMetadata { readMetadataFor(url, it) }
-                Log.d("PerseidPreview", "YouTube preview served by $client")
-                result
-            } else {
-                readMetadataFor(url)
-            }
+        val metadata = linkMetadata(url).metadata
         if (metadata.isPlaylist()) throw PreviewFailure(PreviewError.Playlist)
         val author = metadata.metadataText("uploader") ?: metadata.metadataText("channel")
         return MediaPreview(
@@ -48,6 +42,15 @@ internal class YtDlpPreviewEngine(
                     metadata.mediaOptions()
                 },
         )
+    }
+
+    /** Reads a link with the fastest working client; a second read within a few minutes reuses the first. */
+    suspend fun linkMetadata(url: String): LinkMetadata {
+        if (!isYoutubePreview(url)) return LinkMetadata(cache.read(url, null) { readMetadataFor(url) }, null)
+        val (result, client) =
+            youtubePreviewMetadata { client -> cache.read(url, client) { readMetadataFor(url, client) } }
+        Log.d("PerseidPreview", "YouTube preview served by $client")
+        return LinkMetadata(result, client)
     }
 
     private fun previewTitle(

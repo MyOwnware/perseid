@@ -1,6 +1,7 @@
 package app.myownware.perseid.core
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.room.Room
 import app.myownware.perseid.BuildConfig
 import app.myownware.perseid.core.download.DownloadCoordinator
@@ -9,6 +10,7 @@ import app.myownware.perseid.core.download.LinkResolver
 import app.myownware.perseid.core.download.YtDlpTransferEngine
 import app.myownware.perseid.core.download.freeBytes
 import app.myownware.perseid.core.engine.EngineUpdater
+import app.myownware.perseid.core.engine.LinkMetadataCache
 import app.myownware.perseid.core.engine.PreviewEngine
 import app.myownware.perseid.core.engine.YtDlpPreviewEngine
 import app.myownware.perseid.core.locale.LANGUAGE_PREFERENCES
@@ -37,9 +39,12 @@ class AppContainer(
     internal val playlistDao get() = database.playlists()
     internal val errorDetailDao get() = database.errorDetails()
     internal val downloads by lazy { DownloadCoordinator(context.applicationContext, database) }
-    internal val engineUpdater by lazy { EngineUpdater(context.applicationContext, downloads.execution) }
-    internal val transferEngine by lazy { YtDlpTransferEngine(context.applicationContext) }
-    private val ytDlpPreview = YtDlpPreviewEngine(context.applicationContext)
+    private val linkMetadata = LinkMetadataCache(SystemClock::elapsedRealtime)
+    internal val engineUpdater by lazy {
+        EngineUpdater(context.applicationContext, downloads.execution, linkMetadata::clear)
+    }
+    internal val transferEngine by lazy { YtDlpTransferEngine(context.applicationContext, ytDlpPreview::linkMetadata) }
+    private val ytDlpPreview = YtDlpPreviewEngine(context.applicationContext, linkMetadata)
     internal val previewEngine: PreviewEngine = ytDlpPreview
     internal val playlists by lazy {
         PlaylistInputs(ytDlpPreview, { database.storage().savedLinks() }, { freeBytes(context.applicationContext) })
