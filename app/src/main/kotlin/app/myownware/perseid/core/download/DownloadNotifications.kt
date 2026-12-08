@@ -163,7 +163,7 @@ internal class DownloadNotifications(
         )
         return NotificationCompat
             .Builder(local, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_download)
+            .setSmallIcon(R.drawable.ic_perseid_notification)
             .setContentTitle(title)
             .setContentIntent(openApp(context))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
