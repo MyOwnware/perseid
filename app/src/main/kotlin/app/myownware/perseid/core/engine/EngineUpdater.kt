@@ -33,6 +33,7 @@ internal interface EngineControl {
 internal class EngineUpdater(
     private val context: Context,
     private val execution: Mutex,
+    private val engineChanged: () -> Unit,
 ) : EngineControl {
     private val updates = Mutex()
     private val inUse = MutableStateFlow<EngineSelection?>(null)
@@ -67,7 +68,8 @@ internal class EngineUpdater(
                     network { remote.download(version, file) }
                     whenIdle(execution, waiting) {
                         runInterruptible { BundledEngine.activate(context, version, file) }
-                    }.published()
+                    }.also { engineChanged() }
+                        .published()
                 } finally {
                     file.delete()
                 }
@@ -84,7 +86,9 @@ internal class EngineUpdater(
 
     override suspend fun restore(waiting: () -> Unit): EngineSelection =
         withContext(Dispatchers.IO) {
-            whenIdle(execution, waiting) { runInterruptible { BundledEngine.restore(context) } }.published()
+            whenIdle(execution, waiting) { runInterruptible { BundledEngine.restore(context) } }
+                .also { engineChanged() }
+                .published()
         }
 
     private suspend fun <T> network(block: () -> T): T =

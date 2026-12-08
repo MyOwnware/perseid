@@ -2,6 +2,8 @@ package app.myownware.perseid.core.download
 
 import android.content.Context
 import app.myownware.perseid.core.engine.BundledEngine
+import app.myownware.perseid.core.engine.LinkMetadata
+import app.myownware.perseid.core.engine.PreviewFailure
 import app.myownware.perseid.core.engine.metadataText
 import app.myownware.perseid.core.engine.readMetadata
 import com.fasterxml.jackson.databind.JsonNode
@@ -9,6 +11,7 @@ import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.util.Locale
@@ -35,29 +38,46 @@ internal class DownloadFailure(
 
 internal class YtDlpTransferEngine(
     private val context: Context,
+    private val readLink: suspend (String) -> LinkMetadata,
 ) : TransferEngine {
     override suspend fun fetch(
         job: DownloadJob,
         format: String,
         index: Int,
         progress: (Progress) -> Unit,
-    ): File =
-        runInterruptible(Dispatchers.IO) {
-            val directory = File(job.stagingPath)
-            completedTrack(directory, index) ?: fetchTrack(job, format, index, progress)
+    ): File {
+        val directory = File(job.stagingPath)
+        withContext(Dispatchers.IO) { completedTrack(directory, index) }?.let { return it }
+        val link = linkOrNull(job.url)
+        return runInterruptible(Dispatchers.IO) { fetchTrack(job, format, index, link, progress) }
+    }
+
+    // A failed shared read falls back to the per-track read, which reports its own error.
+    private suspend fun linkOrNull(url: String): LinkMetadata? =
+        try {
+            runInterruptible(Dispatchers.IO) { BundledEngine.prepare(context) }
+            readLink(url)
+        } catch (_: PreviewFailure) {
+            null
+        } catch (_: IOException) {
+            null
+        } catch (_: YoutubeDLException) {
+            null
         }
 
     private fun fetchTrack(
         job: DownloadJob,
         format: String,
         index: Int,
+        link: LinkMetadata?,
         progress: (Progress) -> Unit,
     ): File {
         val directory = File(job.stagingPath)
         val staged = directory.listFiles().orEmpty().any { it.name.startsWith("track-$index.") && it.length() > 0 }
         return try {
             BundledEngine.prepare(context)
-            val source = resolveTrack(job, format, index)
+            val shared = link?.let { sharedTrack(it.metadata, format) }
+            val source = shared ?: resolveTrack(job, format, index)
             val file = File(directory, "track-$index.${source.extension}")
             val http = source.http
             if (http != null) {
@@ -65,7 +85,7 @@ internal class YtDlpTransferEngine(
                 HttpTransfer(http, file) { requireStorage(context, directory, it) }.download(progress)
             } else {
                 if (staged) cannotResume(ResumeRefusal.FragmentedTrack)
-                fetchFragmented(job, format, index, progress)
+                fetchFragmented(job, format, index, link?.client?.takeIf { shared != null }, progress)
             }
         } catch (failure: YoutubeDLException) {
             val message = failure.message.orEmpty()
@@ -95,10 +115,19 @@ internal class YtDlpTransferEngine(
     }
 }
 
-private data class ResolvedTrack(
+internal data class ResolvedTrack(
     val extension: String,
     val http: HttpSource?,
 )
+
+/** The track from a read of the whole link, or null when that read did not list the format. */
+internal fun sharedTrack(
+    metadata: JsonNode,
+    format: String,
+): ResolvedTrack? {
+    val listed = metadata.path("formats").any { it.metadataText("format_id") == format }
+    return if (listed) resolveTrack(metadata, format) else null
+}
 
 private fun resolveTrack(
     metadata: JsonNode,
@@ -125,10 +154,11 @@ private fun fetchFragmented(
     job: DownloadJob,
     format: String,
     index: Int,
+    client: String?,
     progress: (Progress) -> Unit,
 ): File {
     val directory = File(job.stagingPath)
-    val request = transferRequest(job.url, format, File(directory, "track-$index.%(ext)s"))
+    val request = transferRequest(job.url, format, File(directory, "track-$index.%(ext)s"), client)
     BundledEngine.execute(request, "${job.id}-$index") { _, _, line -> parseProgress(line)?.let(progress) }
     return completedTrack(directory, index) ?: throw DownloadFailure(DownloadError.Refused)
 }
@@ -145,8 +175,10 @@ private fun transferRequest(
     url: String,
     format: String,
     output: File,
+    client: String?,
 ): YoutubeDLRequest =
     baseRequest(url, format).apply {
+        if (client != null) addOption("--extractor-args", "youtube:player_client=$client")
         addOption("--output", output.absolutePath)
         addOption("--fragment-retries", 0)
         addOption("--progress-template", PROGRESS_TEMPLATE)
